@@ -277,8 +277,7 @@ export function ScannerResultCard({
 
   // 4. Status INVALID, UNPAID, or EXPIRED
   const invalidTitle = getInvalidResultTitle(result.errorCode);
-  const statusBadge =
-    result.errorCode || (result.httpStatus ? `HTTP ${result.httpStatus}` : null);
+  const statusBadge = result.errorCode || (result.httpStatus ? `HTTP ${result.httpStatus}` : null);
 
   return (
     <div className="mx-auto w-full max-w-sm rounded-2xl border border-neutral-800 bg-vercel-card/95 p-4 shadow-vercel-card backdrop-blur-md">

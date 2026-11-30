@@ -2,12 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 
 export type ScannerAudioMode = 'voice_and_sfx' | 'sfx_only' | 'muted';
 
-export type ScannerAudioEvent =
-  | 'success'
-  | 'duplicate'
-  | 'wrong_session'
-  | 'not_open'
-  | 'invalid';
+export type ScannerAudioEvent = 'success' | 'duplicate' | 'wrong_session' | 'not_open' | 'invalid';
 
 export interface UseScannerAudioReturn {
   audioMode: ScannerAudioMode;

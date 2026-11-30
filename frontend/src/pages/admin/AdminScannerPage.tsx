@@ -268,7 +268,8 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
           // Kegagalan jaringan / timeout (benar-benar tidak ada respons server)
           setScanResult({
             status: 'invalid',
-            message: err.message || 'Gagal memvalidasi tiket. Periksa koneksi internet perangkat scanner.',
+            message:
+              err.message || 'Gagal memvalidasi tiket. Periksa koneksi internet perangkat scanner.',
             rawHash: trimmed,
             timestamp: new Date().toISOString(),
             errorCode: err.code ?? 'NETWORK_ERROR',
@@ -320,9 +321,7 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                <h1 className="text-xs font-semibold text-white">
-                  Gate Scanner
-                </h1>
+                <h1 className="text-xs font-semibold text-white">Gate Scanner</h1>
                 <span className="rounded border border-neutral-800 bg-neutral-900 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-neutral-400">
                   Reguler
                 </span>

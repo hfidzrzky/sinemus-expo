@@ -33,6 +33,22 @@ const formatWibTime = (isoString?: string): string => {
   }
 };
 
+const INVALID_ERROR_TITLE_MAP: Record<string, string> = {
+  CHECKIN_NOT_OPEN_YET: 'Gate Belum Dibuka',
+  SESSION_EXPIRED: 'Sesi Telah Berakhir',
+  TICKET_UNPAID: 'Tiket Belum Dibayar',
+  EVENT_OR_SCHEDULE_INACTIVE: 'Sesi Nonaktif',
+  TICKET_NOT_FOUND: 'QR Tidak Terdaftar',
+  NETWORK_ERROR: 'Gangguan Koneksi',
+  ERR_NETWORK: 'Gangguan Koneksi',
+  ECONNABORTED: 'Koneksi Timeout',
+};
+
+const getInvalidResultTitle = (errorCode?: string): string => {
+  if (!errorCode) return 'Validasi Gagal';
+  return INVALID_ERROR_TITLE_MAP[errorCode] ?? 'Validasi Gagal';
+};
+
 export function ScannerResultCard({
   result,
   onReset,
@@ -60,9 +76,12 @@ export function ScannerResultCard({
         tabIndex={0}
         onClick={onReset}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') onReset();
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onReset();
+          }
         }}
-        className="mx-auto w-full max-w-sm cursor-pointer select-none rounded-2xl border border-emerald-500/40 bg-[#0B0E14]/95 p-4 shadow-2xl backdrop-blur-md transition-all active:scale-[0.99]"
+        className="mx-auto w-full max-w-sm cursor-pointer select-none rounded-2xl border border-emerald-500/40 bg-vercel-card/95 p-4 shadow-vercel-card backdrop-blur-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sinemus-blue active:scale-[0.98]"
       >
         {/* Top Header */}
         <div className="flex items-center justify-between border-b border-neutral-800 pb-2.5">
@@ -98,7 +117,7 @@ export function ScannerResultCard({
           </div>
 
           {/* Seats Box */}
-          <div className="rounded-xl border border-neutral-800 bg-[#0D111A] p-2.5 text-center">
+          <div className="rounded-xl border border-neutral-800 bg-neutral-900 p-2.5 text-center">
             <span className="mb-1.5 block font-mono text-[10px] uppercase text-neutral-400">
               {t.seat_codes && t.seat_codes.length > 0
                 ? `${t.ticket_quantity} Kursi Terpilih`
@@ -154,7 +173,7 @@ export function ScannerResultCard({
   if (result.status === 'wrong_session') {
     const ws = result.wrongSessionInfo;
     return (
-      <div className="mx-auto w-full max-w-sm rounded-2xl border border-amber-500/40 bg-[#0B0E14]/95 p-4 shadow-2xl backdrop-blur-md">
+      <div className="mx-auto w-full max-w-sm rounded-2xl border border-amber-500/40 bg-vercel-card/95 p-4 shadow-vercel-card backdrop-blur-md">
         <div className="flex items-center justify-between border-b border-neutral-800 pb-2.5">
           <div className="flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/20 text-amber-400">
@@ -196,7 +215,7 @@ export function ScannerResultCard({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-[#0D111A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#131926]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-vercel-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sinemus-blue active:scale-[0.98]"
             >
               <RotateCcw className="h-3 w-3" />
               <span>Pindai Tiket Berikutnya</span>
@@ -211,7 +230,7 @@ export function ScannerResultCard({
   if (result.status === 'duplicate') {
     const dup = result.duplicateInfo;
     return (
-      <div className="mx-auto w-full max-w-sm rounded-2xl border border-rose-500/40 bg-[#0B0E14]/95 p-4 shadow-2xl backdrop-blur-md">
+      <div className="mx-auto w-full max-w-sm rounded-2xl border border-rose-500/40 bg-vercel-card/95 p-4 shadow-vercel-card backdrop-blur-md">
         <div className="flex items-center justify-between border-b border-neutral-800 pb-2.5">
           <div className="flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-500/20 text-rose-400">
@@ -245,7 +264,7 @@ export function ScannerResultCard({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-[#0D111A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#131926]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-vercel-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sinemus-blue active:scale-[0.98]"
             >
               <RotateCcw className="h-3 w-3" />
               <span>Reset & Pindai Ulang</span>
@@ -257,22 +276,39 @@ export function ScannerResultCard({
   }
 
   // 4. Status INVALID, UNPAID, or EXPIRED
+  const invalidTitle = getInvalidResultTitle(result.errorCode);
+  const statusBadge =
+    result.errorCode || (result.httpStatus ? `HTTP ${result.httpStatus}` : null);
+
   return (
-    <div className="mx-auto w-full max-w-sm rounded-2xl border border-neutral-800 bg-[#0B0E14]/95 p-4 shadow-2xl backdrop-blur-md">
-      <div className="flex items-center justify-between border-b border-neutral-800 pb-2.5">
+    <div className="mx-auto w-full max-w-sm rounded-2xl border border-neutral-800 bg-vercel-card/95 p-4 shadow-vercel-card backdrop-blur-md">
+      <div className="flex items-center justify-between gap-2 border-b border-neutral-800 pb-2.5">
         <div className="flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/20 text-amber-400">
             <AlertTriangle className="h-4 w-4" />
           </span>
-          <span className="text-xs font-bold uppercase tracking-wider text-neutral-200">
-            Validasi Gagal
-          </span>
+          <span className="text-xs font-bold text-neutral-100">{invalidTitle}</span>
         </div>
+        <span className="font-mono text-[10px] text-neutral-400">
+          {formatWibTime(result.timestamp)}
+        </span>
       </div>
 
       <div className="mt-3 space-y-3 text-xs">
-        <div className="rounded-xl border border-neutral-800 bg-[#0D111A] p-3">
-          <p className="text-[11px] leading-relaxed text-neutral-300">
+        <div className="space-y-2 rounded-xl border border-neutral-800 bg-neutral-900 p-3">
+          {statusBadge && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
+                {statusBadge}
+              </span>
+              {result.httpStatus && (
+                <span className="font-mono text-[10px] text-neutral-500">
+                  Status {result.httpStatus}
+                </span>
+              )}
+            </div>
+          )}
+          <p className="text-[11px] leading-relaxed text-neutral-200">
             {result.message || 'Kode QR tidak dikenali atau bukan tiket screening reguler Sinemus.'}
           </p>
         </div>
@@ -281,7 +317,7 @@ export function ScannerResultCard({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-[#0D111A] px-4 py-2 text-xs font-medium text-neutral-300 transition hover:bg-[#131926] hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2 text-xs font-medium text-neutral-200 transition hover:bg-vercel-overlay hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sinemus-blue active:scale-[0.98]"
           >
             <RotateCcw className="h-3 w-3" />
             <span>Pindai Ulang</span>

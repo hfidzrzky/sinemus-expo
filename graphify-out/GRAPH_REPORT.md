@@ -1,94 +1,94 @@
-# Graph Report - sinemus-expo  (2026-11-21)
+# Graph Report - sinemus-expo  (2026-11-30)
 
 ## Corpus Check
-- 589 files · ~280,991 words
+- 591 files · ~284,097 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 4144 nodes · 8399 edges · 236 communities (168 shown, 25 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 53 edges (avg confidence: 0.85)
+- 4168 nodes · 8423 edges · 235 communities (168 shown, 24 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 54 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `efb1f7dc`
+- Built from commit: `ddc8b897`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Seat
-- CloudflareStreamService
+- Voucher
+- AdminMovieService
 - features/events/index.ts
 - Movie
 - TicketPdfService
 - Sinemus Screen — Design System & Engineering Protocol (`DESIGN.md`)
-- AdminVoucherTest
+- sonner
 - Event
 - Illuminate\Http\JsonResponse
 - features/movies/index.ts
-- @tanstack/react-query
+- auth/index.ts
 - useAdminUsersQuery.ts
-- checkout/index.ts
-- User
-- Illuminate\Support\Str
+- @tanstack/react-query
+- Carbon
+- Illuminate\Console\Command
 - tickets/index.ts
 - properties
-- admin/components/common/index.ts
-- Controller
+- features/admin/index.ts
+- AdminEventController.php
 - Illuminate\Foundation\Http\FormRequest
 - properties
 - Banner
 - AdminSettingController
 - lucide-react
 - EventTabVenue.tsx
-- Illuminate\Http\Request
+- 3. Naskah Terstruktur & Storyboard (Scene-by-Scene)
 - required
-- Illuminate\Database\Eloquent\Relations\HasMany
+- EventController
 - properties
 - listMyTickets
 - ListMoviesRequest
 - useAdminOrdersQuery.ts
-- CloudflareImageService
+- CloudflareStreamService
 - admin/types/index.ts
 - AdminLayout.tsx
 - Mockery
 - SinemusCinemaPlayer.tsx
-- UpdateProfileRequest
+- Controller
 - endpoints
 - properties
 - properties
 - AdminOrderAuditService
-- AdminUserTest
+- auth/hooks/index.ts
 - admin.handler.ts
 - BannerFormModal.tsx
 - EventTransaction
-- Voucher
+- AdminVoucherTest
 - properties
 - useSettingsQueries.ts
 - RevenueTrendChart.tsx
 - properties
 - package.json
 - Illuminate\Database\Eloquent\Relations\BelongsTo
-- EventController
+- Illuminate\Http\Request
 - properties
 - properties
 - properties
 - properties
-- OrderFilterBar.tsx
-- ConcurrencyBookingTest
+- AdminVoucherController
+- User
 - properties
-- api/index.ts
+- VoucherFormModal.tsx
 - properties
 - status-dot.tsx
-- AdminEventController.php
+- Illuminate\Database\Eloquent\Casts\Attribute
 - Authorization
-- ReserveSeatsRequest
+- MovieRentalOrderTest
 - DashboardAnalyticsService
 - listAdminUsers
 - properties
 - properties
 - CloudflareStreamInput.tsx
 - listScannerSessions
-- Illuminate\Database\Eloquent\Builder
+- TicketPdfService.php
 - compilerOptions
 - events.contract.json
 - properties
@@ -106,22 +106,22 @@
 - properties
 - dependencies
 - compilerOptions
-- useEventMutations.ts
+- useScannerAudio.ts
 - properties
 - properties
 - getStreamAccess
 - queryParameters
 - 📖 Dokumentasi Rinci per Domain Kontrak
-- DashboardAnalyticsTest
-- sonner
+- RootLayout.tsx
+- react
 - SystemSettingService
 - endpoints
 - movies.contract.json
-- react
+- pages/index.ts
 - src/hooks/index.ts
-- VoucherInvalidException
+- api/index.ts
 - GateSessionPicker.tsx
-- MidtransWebhookDispatcherService
+- AdminVoucherService
 - config
 - require
 - MidtransWebhookTest
@@ -180,10 +180,10 @@
 - AdminTicketScannerController.php
 - expires_at
 - validateTicketQR
-- TicketController.php
+- app.php
 - vite.config.ts
-- AdminDashboardPage.tsx
-- MovieRentalOrderTest
+- VoucherService
+- tailwind.config.ts
 - Illuminate\Support\Facades\Schema
 - age_rating
 - badge_text
@@ -198,7 +198,6 @@
 - title
 - checkin_status
 - vite-env.d.ts
-- tailwind.config.ts
 - tsconfig.json
 - graphify.md
 - regular-event.blade.php
@@ -212,7 +211,7 @@
 ## God Nodes (most connected - your core abstractions)
 1. `User` - 190 edges
 2. `Event` - 153 edges
-3. `react` - 149 edges
+3. `react` - 150 edges
 4. `EventTransaction` - 133 edges
 5. `Schedule` - 120 edges
 6. `Movie` - 118 edges
@@ -222,29 +221,25 @@
 10. `MovieTransaction` - 71 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `GoogleAuthModalProps` --references--> `AuthModalContextInfo`  [EXTRACTED]
+  frontend/src/features/auth/components/GoogleAuthModal.tsx → frontend/src/features/auth/types/index.ts
 - `AdminBannerController` --inherits--> `Controller`  [EXTRACTED]
   backend/app/Http/Controllers/Admin/V1/Banners/AdminBannerController.php → backend/app/Http/Controllers/Controller.php
 - `AdminBannerController` --references--> `AdminBannerService`  [EXTRACTED]
   backend/app/Http/Controllers/Admin/V1/Banners/AdminBannerController.php → backend/app/Services/Admin/Banners/AdminBannerService.php
 - `AdminCloudflareController` --inherits--> `Controller`  [EXTRACTED]
   backend/app/Http/Controllers/Admin/V1/Cloudflare/AdminCloudflareController.php → backend/app/Http/Controllers/Controller.php
-- `AdminCloudflareController` --references--> `CloudflareStreamService`  [EXTRACTED]
-  backend/app/Http/Controllers/Admin/V1/Cloudflare/AdminCloudflareController.php → backend/app/Services/Cloudflare/CloudflareStreamService.php
 - `AdminDashboardController` --references--> `DashboardAnalyticsService`  [EXTRACTED]
   backend/app/Http/Controllers/Admin/V1/Dashboard/AdminDashboardController.php → backend/app/Services/Admin/Dashboard/DashboardAnalyticsService.php
 
 ## Import Cycles
 - None detected.
 
-## Communities (236 total, 25 thin omitted)
+## Communities (235 total, 24 thin omitted)
 
-### Community 0 - "Seat"
-Cohesion: 0.11
-Nodes (7): SeatUnavailableException, Seat, SeatLock, SeatReservationService, EventSeeder, ScheduleSeatMapTest, Carbon\Carbon
-
-### Community 1 - "CloudflareStreamService"
-Cohesion: 0.05
-Nodes (10): StreamVideoMetadata, AdminMovieController, AdminMovieFilterRequest, StoreMovieRequest, UpdateMovieRequest, AdminMovieDetailResource, AdminMovieResource, AdminMovieService (+2 more)
+### Community 1 - "AdminMovieService"
+Cohesion: 0.06
+Nodes (9): AdminMovieController, AdminMovieFilterRequest, RevokeMovieAccessRequest, StoreMovieRequest, UpdateMovieRequest, AdminMovieDetailResource, AdminMovieResource, AdminMovieService (+1 more)
 
 ### Community 2 - "features/events/index.ts"
 Cohesion: 0.06
@@ -252,47 +247,51 @@ Nodes (59): EVENT_DETAIL_QUERY_KEY, fetchEventDetail(), useEventDetailQuery(), E
 
 ### Community 3 - "Movie"
 Cohesion: 0.03
-Nodes (11): Movie, UserMovieAccess, AdminMovieAccessService, AdminMovieCrudTest, MovieCatalogTest, MovieStreamTest, UserFilmTest, AdminMovieAccessServiceTest (+3 more)
+Nodes (10): Movie, UserMovieAccess, AdminMovieAccessService, AdminMovieCrudTest, DashboardAnalyticsTest, MovieCatalogTest, MovieStreamTest, PruneExpiredMovieRentalsCommandTest (+2 more)
 
 ### Community 4 - "TicketPdfService"
-Cohesion: 0.06
-Nodes (20): TicketEmailPayloadBuilder, TicketPdfService, BaconQrCode\Common\ErrorCorrectionLevel, BaconQrCode\Encoder\Encoder, BaconQrCode\Renderer\Image\SvgImageBackEnd, BaconQrCode\Renderer\ImageRenderer, BaconQrCode\Renderer\RendererStyle\RendererStyle, BaconQrCode\Writer (+12 more)
+Cohesion: 0.07
+Nodes (21): GenerateTicketPdfJob, SendTransactionEmailJob, TicketConfirmationMail, TicketEmailPayloadBuilder, TicketPdfService, Content, Envelope, Illuminate\Bus\Queueable (+13 more)
 
 ### Community 5 - "Sinemus Screen — Design System & Engineering Protocol (`DESIGN.md`)"
 Cohesion: 0.07
 Nodes (26): 1.1 Aesthetic Direction: Obsidian Dark Cinema & High-Performance Minimalist, 1.2 Anti-Patterns & Zero Visual Slop Mandates (STRICT), 1. Brand Identity & Visual Vibe, 2.1 Type Scale & Application Specs, 2. Typography Hierarchy, 3.1 Primitive Hex & Tailwind Palette Foundations, 3.2 Shadcn UI CSS Variables Integration (`src/index.css`), 3. Color System & Tokens (+18 more)
 
+### Community 6 - "sonner"
+Cohesion: 0.06
+Nodes (25): useCreateImageDirectUploadMutation(), useDeleteCloudflareImageMutation(), AdminMediaUploadCardProps, CloudflareImageUpload(), CloudflareImageUploadProps, GrantAccessModalProps, RevokeAccessModalProps, MovieLookFilmsUploader() (+17 more)
+
 ### Community 7 - "Event"
-Cohesion: 0.05
-Nodes (9): Event, EventVenue, Carbon, AdminEventService, EventCatalogService, AdminEventTest, EventSalesWindowAndAutoDraftTest, MultiVenueEventSchemaTest (+1 more)
+Cohesion: 0.04
+Nodes (11): ReconcileSeatOccupancyCommand, Event, Seat, SeatLock, AdminEventService, AdminScheduleSeatService, EventSeeder, AdminEventTest (+3 more)
 
 ### Community 8 - "Illuminate\Http\JsonResponse"
 Cohesion: 0.04
-Nodes (18): PhoneLockedException, InvalidWebhookSignatureException, EventNotFoundException, ScheduleNotFoundException, MovieAlreadyRentedException, MovieNotRentableException, MovieRentalFrozenException, MovieStreamForbiddenException (+10 more)
+Nodes (20): InvalidGoogleTokenException, PhoneLockedException, InvalidWebhookSignatureException, VoucherInvalidException, EventNotFoundException, ScheduleNotFoundException, MovieAlreadyRentedException, MovieNotRentableException (+12 more)
 
 ### Community 9 - "features/movies/index.ts"
 Cohesion: 0.07
 Nodes (58): getAdminMoviesState(), fetchMovieDetail(), MOVIE_DETAIL_QUERY_KEY, useMovieDetailQuery(), fetchMovies(), MOVIES_QUERY_KEY, useMoviesQuery(), fetchMovieStreamAccess() (+50 more)
 
-### Community 10 - "@tanstack/react-query"
-Cohesion: 0.08
-Nodes (49): CURRENT_USER_QUERY_KEY, fetchCurrentUser(), useCurrentUserQuery(), loginWithGoogle(), useGoogleAuthMutation(), logoutUser(), useLogoutMutation(), updateUserProfile() (+41 more)
+### Community 10 - "auth/index.ts"
+Cohesion: 0.16
+Nodes (25): CURRENT_USER_QUERY_KEY, fetchCurrentUser(), useCurrentUserQuery(), loginWithGoogle(), useGoogleAuthMutation(), logoutUser(), useLogoutMutation(), updateUserProfile() (+17 more)
 
 ### Community 11 - "useAdminUsersQuery.ts"
 Cohesion: 0.11
 Nodes (20): fetchAdminUserDetail(), useAdminUserDetailQuery(), ADMIN_USERS_QUERY_KEY, AdminUsersResult, fetchAdminUsers(), useAdminUsersQuery(), useUpdateUserRoleMutation(), TabType (+12 more)
 
-### Community 12 - "checkout/index.ts"
-Cohesion: 0.10
-Nodes (46): applyVoucher(), useApplyVoucherMutation(), cancelOrder(), CancelOrderPayload, useCancelOrderMutation(), fetchPaymentStatus(), PAYMENT_STATUS_QUERY_KEY, usePaymentStatusQuery() (+38 more)
+### Community 12 - "@tanstack/react-query"
+Cohesion: 0.06
+Nodes (61): ADMIN_EVENT_DETAIL_QUERY_KEY, fetchAdminEventDetail(), useAdminEventDetailQuery(), ADMIN_EVENTS_QUERY_KEY, AdminEventsFilterParams, fetchAdminEvents(), useAdminEventsQuery(), EventVenueCell() (+53 more)
 
-### Community 13 - "User"
-Cohesion: 0.05
-Nodes (21): User, UserProfileService, AdminCloudflareImageUploadTest, AdminCloudflareStreamVerifyTest, SystemSettingsIntegrationTest, GeneralAdmissionQuotaTest, PruneExpiredMovieRentalsCommandTest, TestCase (+13 more)
+### Community 13 - "Carbon"
+Cohesion: 0.19
+Nodes (3): Carbon, EventSalesWindowAndAutoDraftTest, MultiVenueEventSchemaTest
 
-### Community 14 - "Illuminate\Support\Str"
-Cohesion: 0.08
-Nodes (23): CloseExpiredEventsCommand, GenerateAdminTestToken, GenerateDevTokenCommand, PruneExpiredMovieRentalsCommand, PruneExpiredSeatLocksCommand, TestMailCommand, GenerateTicketPdfJob, SendTransactionEmailJob (+15 more)
+### Community 14 - "Illuminate\Console\Command"
+Cohesion: 0.13
+Nodes (9): CloseExpiredEventsCommand, GenerateAdminTestToken, GenerateDevTokenCommand, PruneExpiredSeatLocksCommand, SyncPlatformDatabaseCommand, Command, Illuminate\Console\Command, PDO (+1 more)
 
 ### Community 15 - "tickets/index.ts"
 Cohesion: 0.12
@@ -302,17 +301,17 @@ Nodes (33): fetchMyFilms(), MY_FILMS_QUERY_KEY, useMyFilmsQuery(), fetchMyTicket
 Cohesion: 0.05
 Nodes (43): properties, access_id, access_status, active_movies_count, audit_meta, business_policies, buyer_name, checkin_status (+35 more)
 
-### Community 17 - "admin/components/common/index.ts"
+### Community 17 - "features/admin/index.ts"
 Cohesion: 0.09
-Nodes (19): useCreateImageDirectUploadMutation(), useDeleteCloudflareImageMutation(), fetchPublicSettings(), usePublicSettingsQuery(), AdminConfirmModal(), AdminConfirmModalProps, AdminMediaUploadCardProps, CloudflareImageUpload() (+11 more)
+Nodes (17): fetchPublicSettings(), usePublicSettingsQuery(), AdminConfirmModal(), AdminConfirmModalProps, CastInput(), CastInputProps, normalizeItem(), TagInputProps (+9 more)
 
-### Community 18 - "Controller"
-Cohesion: 0.07
-Nodes (14): AdminDashboardController, AdminMovieAccessController, BannerController, Controller, ScheduleController, MovieRentalOrderController, UserFilmController, PublicSettingController (+6 more)
+### Community 18 - "AdminEventController.php"
+Cohesion: 0.08
+Nodes (8): AdminEventController, AdminEventFilterRequest, GenerateSeatMapRequest, StoreEventRequest, StoreScheduleRequest, UpdateEventRequest, AdminEventDetailResource, AdminEventListResource
 
 ### Community 19 - "Illuminate\Foundation\Http\FormRequest"
 Cohesion: 0.07
-Nodes (6): AdminVoucherFilterRequest, StoreVoucherRequest, UpdateVoucherRequest, Illuminate\Contracts\Validation\ValidationRule, Illuminate\Foundation\Http\FormRequest, Illuminate\Validation\Rule
+Nodes (6): DirectUploadImageRequest, GrantMovieAccessRequest, ApplyVoucherRequest, Illuminate\Contracts\Validation\ValidationRule, Illuminate\Foundation\Http\FormRequest, Illuminate\Validation\Rule
 
 ### Community 20 - "properties"
 Cohesion: 0.06
@@ -320,31 +319,31 @@ Nodes (46): endpoints, getEventDetail, getScheduleSeats, listCities, listEvents,
 
 ### Community 21 - "Banner"
 Cohesion: 0.05
-Nodes (10): Banner, Attribute, Attribute, Attribute, Attribute, AdminBannerService, AdminBannerTest, BannerTest (+2 more)
+Nodes (12): Banner, AdminBannerService, UserFilmService, AdminBannerTest, DomainException, Illuminate\Contracts\Pagination\LengthAwarePaginator, Illuminate\Database\Eloquent\Collection, Illuminate\Http\UploadedFile (+4 more)
 
 ### Community 22 - "AdminSettingController"
 Cohesion: 0.11
 Nodes (4): AdminSettingController, UpdateBusinessPoliciesRequest, UpdateEmergencyControlsRequest, UpdatePublicContactRequest
 
 ### Community 23 - "lucide-react"
-Cohesion: 0.06
-Nodes (34): AdminMaintenancePreviewBanner(), AdminMaintenancePreviewBannerProps, CinemaMaintenanceScreen(), CinemaMaintenanceScreenProps, CloudflareStreamPlayer(), CloudflareStreamPlayerProps, EmergencyAnnouncementBanner(), EmergencyAnnouncementBannerProps (+26 more)
+Cohesion: 0.08
+Nodes (22): AdminMaintenancePreviewBanner(), AdminMaintenancePreviewBannerProps, CinemaMaintenanceScreen(), CinemaMaintenanceScreenProps, CloudflareStreamPlayer(), CloudflareStreamPlayerProps, EmergencyAnnouncementBanner(), EmergencyAnnouncementBannerProps (+14 more)
 
 ### Community 24 - "EventTabVenue.tsx"
 Cohesion: 0.07
 Nodes (30): DateTimePicker24(), DateTimePicker24Props, formatIndonesianDateTime(), getTodayDateStr(), HOUR_OPTIONS, MINUTE_OPTIONS, parseDateTimeParts(), EventLivePreviewCardProps (+22 more)
 
-### Community 25 - "Illuminate\Http\Request"
-Cohesion: 0.05
-Nodes (20): CheckoutController, MovieStreamController, ApplyVoucherRequest, DashboardStatsResource, AdminEventListResource, AdminEventVenueResource, AdminScheduleResource, AdminMovieAccessResource (+12 more)
+### Community 25 - "3. Naskah Terstruktur & Storyboard (Scene-by-Scene)"
+Cohesion: 0.15
+Nodes (12): 1. Spesifikasi Teknis & Gaya Visual, 2. Daftar Aset Rekaman Mentah (`docs/video/assets/`), 3. Naskah Terstruktur & Storyboard (Scene-by-Scene), 4. Arahan Audio & Editing untuk AI Agent, Act 1 — `0:00 – 0:14` | Realita Filmmaker Indie (*The Why*), Act 2 — `0:14 – 0:24` | Jembatan Solusi (*Dua Panggung dalam Satu Tempat*), Act 3A — `0:24 – 0:36` | Fitur 1: Jadwal Acara & Pilih Kursi Langsung, Act 3B — `0:36 – 0:48` | Fitur 2: Bayar Mudah & Tiket Digital QR (+4 more)
 
 ### Community 26 - "required"
 Cohesion: 0.09
 Nodes (24): description, method, path, response, deleteCloudflareImage, getDashboardStats, grantMovieAccess, revokeMovieAccess (+16 more)
 
-### Community 27 - "Illuminate\Database\Eloquent\Relations\HasMany"
-Cohesion: 0.09
-Nodes (3): Illuminate\Database\Eloquent\Relations\HasMany, Illuminate\Notifications\Notifiable, Laravel\Sanctum\HasApiTokens
+### Community 27 - "EventController"
+Cohesion: 0.21
+Nodes (3): EventController, ListEventsRequest, EventCatalogService
 
 ### Community 28 - "properties"
 Cohesion: 0.07
@@ -359,32 +358,32 @@ Cohesion: 0.08
 Nodes (7): MovieController, ListMoviesRequest, RentMovieRequest, MovieDetailResource, MovieSummaryResource, MovieCatalogService, MovieRequestsAndResourcesTest
 
 ### Community 31 - "useAdminOrdersQuery.ts"
-Cohesion: 0.13
-Nodes (19): fetchAdminOrderDetail(), useAdminOrderDetailQuery(), ADMIN_ORDERS_QUERY_KEY, AdminOrdersResult, fetchAdminOrders(), useAdminOrdersQuery(), ResendNotificationArgs, useResendOrderNotificationMutation() (+11 more)
+Cohesion: 0.10
+Nodes (22): fetchAdminOrderDetail(), useAdminOrderDetailQuery(), ADMIN_ORDERS_QUERY_KEY, AdminOrdersResult, fetchAdminOrders(), useAdminOrdersQuery(), ResendNotificationArgs, useResendOrderNotificationMutation() (+14 more)
 
-### Community 32 - "CloudflareImageService"
-Cohesion: 0.09
-Nodes (6): AdminCloudflareController, DirectUploadImageRequest, VerifyStreamUidRequest, StreamVerificationResource, CloudflareImageService, static
+### Community 32 - "CloudflareStreamService"
+Cohesion: 0.07
+Nodes (8): StreamVideoMetadata, AdminCloudflareController, VerifyStreamUidRequest, StreamVerificationResource, CloudflareImageService, CloudflareStreamService, MovieStreamService, static
 
 ### Community 33 - "admin/types/index.ts"
 Cohesion: 0.06
-Nodes (37): ADMIN_MOVIE_ACCESS_QUERY_KEY, AdminMovieAccessQueryParams, fetchAdminMovieAccess(), useAdminMovieAccessQuery(), TicketValidationMutationResult, CastInput(), CastInputProps, normalizeItem() (+29 more)
+Nodes (35): ADMIN_MOVIE_ACCESS_QUERY_KEY, AdminMovieAccessQueryParams, fetchAdminMovieAccess(), useAdminMovieAccessQuery(), fetchScannerSessions(), SCANNER_SESSIONS_QUERY_KEY, useScannerSessionsQuery(), TicketValidationMutationResult (+27 more)
 
 ### Community 34 - "AdminLayout.tsx"
 Cohesion: 0.17
 Nodes (8): AdminLayoutProps, AdminRouteGuardProps, AdminSidebar(), AdminSidebarProps, NavGroup, NavItem, AdminTopBar(), AdminTopBarProps
 
 ### Community 35 - "Mockery"
-Cohesion: 0.08
-Nodes (10): SyncPlatformDatabaseCommand, InvalidGoogleTokenException, GoogleAuthService, AuthEndpointsTest, GoogleAuthServiceTest, Google\Auth\Cache\FileSystemCacheItemPool, Google_Client, Mockery (+2 more)
+Cohesion: 0.07
+Nodes (9): MidtransWebhookController, MidtransWebhookRequest, GoogleAuthService, MidtransWebhookDispatcherService, AuthEndpointsTest, GoogleAuthServiceTest, InvalidArgumentException, Mockery (+1 more)
 
 ### Community 36 - "SinemusCinemaPlayer.tsx"
 Cohesion: 0.12
 Nodes (21): SinemusCenterControls(), SinemusCenterControlsProps, formatTime(), SinemusPlayerControls(), SinemusPlayerControlsProps, SinemusPlayerHeader(), SinemusPlayerHeaderProps, SinemusPlayerOverlay() (+13 more)
 
-### Community 37 - "UpdateProfileRequest"
-Cohesion: 0.13
-Nodes (5): AuthController, UserProfileController, GoogleAuthRequest, UpdateProfileRequest, UserResource
+### Community 37 - "Controller"
+Cohesion: 0.05
+Nodes (20): AdminDashboardController, AuthController, BannerController, BookingController, Controller, ScheduleController, MovieRentalOrderController, MovieStreamController (+12 more)
 
 ### Community 38 - "endpoints"
 Cohesion: 0.08
@@ -402,21 +401,21 @@ Nodes (32): description, format, type, description, format, type, description, f
 Cohesion: 0.10
 Nodes (9): AdminOrderController, AdminOrderFilterRequest, ResendNotificationRequest, AdminOrderDetailResource, AdminOrderListResource, AdminOrderAuditService, AdminOrderExportService, Illuminate\Database\Query\Builder (+1 more)
 
+### Community 42 - "auth/hooks/index.ts"
+Cohesion: 0.16
+Nodes (19): GoogleAuthModal(), GoogleAuthModalProps, PhoneCompletionModal(), PhoneCompletionModalProps, UserProfileDrawer(), UserProfileDrawerProps, useAuth(), useEscapeKey() (+11 more)
+
 ### Community 43 - "admin.handler.ts"
-Cohesion: 0.08
-Nodes (25): VoucherQuotaProgressProps, getMockAdminStats(), mockAdminBanners, mockAdminEvents, mockAdminMovieAccess, mockAdminMovies, mockAdminOrders, mockAdminStats (+17 more)
+Cohesion: 0.11
+Nodes (24): getMockAdminStats(), mockAdminBanners, mockAdminEvents, mockAdminMovieAccess, mockAdminMovies, mockAdminOrders, mockAdminStats, mockAdminUsers (+16 more)
 
 ### Community 44 - "BannerFormModal.tsx"
 Cohesion: 0.12
 Nodes (21): ADMIN_BANNERS_QUERY_KEY, fetchAdminBanners(), useAdminBannersQuery(), useCreateBannerMutation(), useDeleteBannerMutation(), useReorderBannersMutation(), useUpdateBannerMutation(), BannerFormModalContent() (+13 more)
 
 ### Community 45 - "EventTransaction"
-Cohesion: 0.05
-Nodes (8): ReconcileSeatOccupancyCommand, EventTransaction, Schedule, AdminScheduleSeatService, UserTicketScenarioSeeder, AdminOrderAuditTest, TicketScannerTest, UserTicketTest
-
-### Community 46 - "Voucher"
-Cohesion: 0.09
-Nodes (4): Voucher, AdminVoucherService, VoucherService, VoucherTest
+Cohesion: 0.07
+Nodes (9): TestMailCommand, SeatUnavailableException, EventTransaction, Schedule, SeatReservationService, UserTicketScenarioSeeder, TicketScannerTest, UserTicketTest (+1 more)
 
 ### Community 47 - "properties"
 Cohesion: 0.08
@@ -439,12 +438,12 @@ Cohesion: 0.08
 Nodes (25): allowScripts, msw, workerDirectory, name, private, type, version, autoprefixer (+17 more)
 
 ### Community 52 - "Illuminate\Database\Eloquent\Relations\BelongsTo"
-Cohesion: 0.07
-Nodes (7): TicketCheckin, Illuminate\Database\Eloquent\Factories\HasFactory, Illuminate\Database\Eloquent\Model, Illuminate\Database\Eloquent\Relations\BelongsTo, Illuminate\Database\Eloquent\Relations\HasManyThrough, Illuminate\Database\Eloquent\Relations\HasOne, Illuminate\Database\Eloquent\SoftDeletes
+Cohesion: 0.03
+Nodes (10): EventVenue, TicketCheckin, Illuminate\Database\Eloquent\Builder, Illuminate\Database\Eloquent\Factories\HasFactory, Illuminate\Database\Eloquent\Model, Illuminate\Database\Eloquent\Relations\BelongsTo, Illuminate\Database\Eloquent\Relations\HasMany, Illuminate\Database\Eloquent\Relations\HasOne (+2 more)
 
-### Community 53 - "EventController"
-Cohesion: 0.15
-Nodes (4): EventController, ListEventsRequest, EventDetailResource, EventSummaryResource
+### Community 53 - "Illuminate\Http\Request"
+Cohesion: 0.05
+Nodes (23): CheckoutController, TicketController, GetUserTicketsRequest, AdminEventVenueResource, AdminScheduleResource, AdminMovieAccessResource, ScannerSessionResource, TicketValidationResource (+15 more)
 
 ### Community 54 - "properties"
 Cohesion: 0.10
@@ -462,17 +461,21 @@ Nodes (25): enum, type, description, type, description, type, type, properties (
 Cohesion: 0.08
 Nodes (25): type, type, type, type, type, type, enum, type (+17 more)
 
-### Community 58 - "OrderFilterBar.tsx"
-Cohesion: 0.50
-Nodes (3): formatDateYMD(), OrderFilterBar(), OrderFilterBarProps
+### Community 58 - "AdminVoucherController"
+Cohesion: 0.10
+Nodes (5): AdminVoucherController, AdminVoucherFilterRequest, StoreVoucherRequest, UpdateVoucherRequest, AdminVoucherResource
+
+### Community 59 - "User"
+Cohesion: 0.03
+Nodes (32): User, UserProfileService, SystemSettingSeeder, AdminCloudflareImageUploadTest, AdminCloudflareStreamVerifyTest, SystemSettingsIntegrationTest, AdminUserTest, BannerTest (+24 more)
 
 ### Community 60 - "properties"
 Cohesion: 0.08
 Nodes (24): type, type, format, type, type, enum, type, type (+16 more)
 
-### Community 61 - "api/index.ts"
-Cohesion: 0.07
-Nodes (28): ADMIN_MOVIE_DETAIL_QUERY_KEY, fetchAdminMovieDetail(), useAdminMovieDetailQuery(), ADMIN_MOVIES_QUERY_KEY, AdminMoviesQueryParams, fetchAdminMovies(), useAdminMoviesQuery(), ADMIN_VOUCHERS_QUERY_KEY (+20 more)
+### Community 61 - "VoucherFormModal.tsx"
+Cohesion: 0.11
+Nodes (18): fetchAdminMovies(), useAdminMoviesQuery(), ADMIN_VOUCHERS_QUERY_KEY, AdminVouchersFilters, fetchAdminVouchers(), useAdminVouchersQuery(), DeleteVoucherResponse, useCreateVoucherMutation() (+10 more)
 
 ### Community 62 - "properties"
 Cohesion: 0.12
@@ -482,21 +485,13 @@ Nodes (17): getAdminUserDetail, description, headers, method, path, response, ty
 Cohesion: 0.13
 Nodes (18): ensureStatusDotStyles(), getStatusDotConfig(), ResolvedStatusDotConfig, resolveStatusDotA11yProps(), resolveStatusDotAccessibleName(), resolveStatusDotLabel(), RIPPLE_DELAYS, StatusDot (+10 more)
 
-### Community 64 - "AdminEventController.php"
-Cohesion: 0.08
-Nodes (7): AdminEventController, AdminEventFilterRequest, GenerateSeatMapRequest, StoreEventRequest, StoreScheduleRequest, UpdateEventRequest, AdminEventDetailResource
+### Community 64 - "Illuminate\Database\Eloquent\Casts\Attribute"
+Cohesion: 0.18
+Nodes (5): Attribute, Attribute, Attribute, Attribute, Illuminate\Database\Eloquent\Casts\Attribute
 
 ### Community 65 - "Authorization"
 Cohesion: 0.11
 Nodes (19): headers, getSystemSettings, listVouchers, description, headers, method, path, response (+11 more)
-
-### Community 66 - "ReserveSeatsRequest"
-Cohesion: 0.20
-Nodes (4): BookingController, ReserveSeatsRequest, SeatReservationResource, Illuminate\Validation\Validator
-
-### Community 67 - "DashboardAnalyticsService"
-Cohesion: 0.22
-Nodes (3): DashboardAnalyticsService, Illuminate\Support\Carbon, Illuminate\Support\Collection
 
 ### Community 68 - "listAdminUsers"
 Cohesion: 0.11
@@ -517,6 +512,10 @@ Nodes (7): STREAM_METADATA_QUERY_KEY, useStreamVideoMetadataQuery(), CloudflareS
 ### Community 72 - "listScannerSessions"
 Cohesion: 0.15
 Nodes (13): listScannerSessions, description, headers, method, path, queryParameters, response, scope (+5 more)
+
+### Community 73 - "TicketPdfService.php"
+Cohesion: 0.29
+Nodes (8): BaconQrCode\Common\ErrorCorrectionLevel, BaconQrCode\Encoder\Encoder, BaconQrCode\Renderer\Image\SvgImageBackEnd, BaconQrCode\Renderer\ImageRenderer, BaconQrCode\Renderer\RendererStyle\RendererStyle, BaconQrCode\Writer, Barryvdh\DomPDF\PDF, Illuminate\Contracts\Cache\LockTimeoutException
 
 ### Community 74 - "compilerOptions"
 Cohesion: 0.11
@@ -559,8 +558,8 @@ Cohesion: 0.12
 Nodes (16): aliases, components, hooks, lib, ui, utils, rsc, $schema (+8 more)
 
 ### Community 84 - "Illuminate\Database\Seeder"
-Cohesion: 0.21
-Nodes (5): BannerSeeder, DatabaseSeeder, SystemSettingSeeder, VoucherSeeder, Illuminate\Database\Seeder
+Cohesion: 0.24
+Nodes (4): BannerSeeder, DatabaseSeeder, VoucherSeeder, Illuminate\Database\Seeder
 
 ### Community 85 - "AdminBannerController"
 Cohesion: 0.09
@@ -586,9 +585,9 @@ Nodes (16): dependencies, axios, clsx, embla-carousel-react, html5-qrcode, lucid
 Cohesion: 0.12
 Nodes (15): compilerOptions, allowImportingTsExtensions, isolatedModules, lib, module, moduleDetection, moduleResolution, noEmit (+7 more)
 
-### Community 91 - "useEventMutations.ts"
-Cohesion: 0.11
-Nodes (13): ADMIN_EVENT_DETAIL_QUERY_KEY, fetchAdminEventDetail(), useAdminEventDetailQuery(), ADMIN_EVENTS_QUERY_KEY, AdminEventsFilterParams, fetchAdminEvents(), useAdminEventsQuery(), EventVenueCell() (+5 more)
+### Community 91 - "useScannerAudio.ts"
+Cohesion: 0.24
+Nodes (9): AUDIO_ASSET_MAP, FALLBACK_SPEECH_MAP, getAudioContextConstructor(), getInitialAudioMode(), ScannerAudioEvent, ScannerAudioMode, useScannerAudio(), UseScannerAudioReturn (+1 more)
 
 ### Community 92 - "properties"
 Cohesion: 0.19
@@ -610,13 +609,17 @@ Nodes (15): type, type, queryParameters, default, type, default, type, genre (+7
 Cohesion: 0.13
 Nodes (14): 1. [`auth.contract.json`](./auth.contract.json) — Autentikasi & Profil Pengguna, 2. [`banners.contract.json`](./banners.contract.json) — Banner Promo & Hero Carousel, 3. [`movies.contract.json`](./movies.contract.json) — Video on Demand (VoD), 4. [`events.contract.json`](./events.contract.json) — Screening Bioskop & Denah Kursi, 5. [`checkout.contract.json`](./checkout.contract.json) — Pembayaran & Gateway Midtrans, 6. [`tickets.contract.json`](./tickets.contract.json) — Tiket Saya & Akses Sewa, 7. [`admin.contract.json`](./admin.contract.json) — Super Admin & Petugas Scanner, 📖 Dokumentasi Rinci per Domain Kontrak (+6 more)
 
-### Community 98 - "sonner"
-Cohesion: 0.03
-Nodes (34): GrantAccessModalProps, RevokeAccessModalProps, apiClient, ApiError, extractRetryAfterSeconds(), getFriendlyErrorMessage(), AdminBannerEditorFormProps, AdminBannerEditorPageProps (+26 more)
+### Community 97 - "RootLayout.tsx"
+Cohesion: 0.20
+Nodes (12): Footer(), FooterProps, getModalContent(), InfoModalContent, InfoModalType, MobileNavDrawer(), MobileNavDrawerProps, NAV_LINKS (+4 more)
+
+### Community 98 - "react"
+Cohesion: 0.05
+Nodes (27): App(), AdminBannerEditorFormProps, AdminBannerEditorPageProps, AdminBannersPageProps, AdminDashboardPage(), AdminDashboardPageProps, calculatePresetDates(), EMPTY_STATS (+19 more)
 
 ### Community 99 - "SystemSettingService"
-Cohesion: 0.08
-Nodes (4): SystemSetting, SystemSettingService, AdminSettingsTest, PublicEndpointSecurityTest
+Cohesion: 0.07
+Nodes (6): SystemSetting, SystemSettingService, UserTicketService, AdminSettingsTest, PublicEndpointSecurityTest, Illuminate\Support\Collection
 
 ### Community 100 - "endpoints"
 Cohesion: 0.14
@@ -626,21 +629,21 @@ Nodes (13): description, endpoints, getPaymentStatus, midtransWebhook, descripti
 Cohesion: 0.14
 Nodes (13): definitions, MovieDetail, MovieSummary, description, description, required, type, description (+5 more)
 
-### Community 102 - "react"
+### Community 102 - "pages/index.ts"
 Cohesion: 0.09
-Nodes (22): App(), EventDetailPage(), EventDetailPageProps, EventsCataloguePage(), EventsCataloguePageProps, HomePage(), HomePageProps, MovieDetailPage() (+14 more)
+Nodes (20): EventDetailPage(), EventDetailPageProps, EventsCataloguePage(), EventsCataloguePageProps, HomePage(), HomePageProps, MovieDetailPage(), MovieDetailPageProps (+12 more)
 
 ### Community 103 - "src/hooks/index.ts"
 Cohesion: 0.27
 Nodes (9): useDebounce(), useDebouncedSearch(), UseDebouncedSearchOptions, UseDebouncedSearchResult, useRateLimitCooldown(), UseRateLimitCooldownOptions, UseRateLimitCooldownReturn, useRecentSearches() (+1 more)
 
-### Community 105 - "GateSessionPicker.tsx"
-Cohesion: 0.09
-Nodes (25): fetchScannerSessions(), SCANNER_SESSIONS_QUERY_KEY, useScannerSessionsQuery(), formatWibDate(), formatWibTime(), GateSessionPicker(), GateSessionPickerProps, getStatusBadge() (+17 more)
+### Community 104 - "api/index.ts"
+Cohesion: 0.15
+Nodes (11): ADMIN_MOVIE_DETAIL_QUERY_KEY, fetchAdminMovieDetail(), useAdminMovieDetailQuery(), ADMIN_MOVIES_QUERY_KEY, AdminMoviesQueryParams, StreamPreviewTokenResponse, useGenerateStreamPreviewTokenMutation(), AdminStreamTestModal() (+3 more)
 
-### Community 106 - "MidtransWebhookDispatcherService"
-Cohesion: 0.21
-Nodes (5): MidtransWebhookController, MidtransWebhookRequest, MidtransWebhookDispatcherService, InvalidArgumentException, RuntimeException
+### Community 105 - "GateSessionPicker.tsx"
+Cohesion: 0.10
+Nodes (23): formatWibDate(), formatWibTime(), GateSessionPicker(), GateSessionPickerProps, getStatusBadge(), GroupedSessions, isSessionToday(), formatWibDateTime() (+15 more)
 
 ### Community 107 - "config"
 Cohesion: 0.15
@@ -739,7 +742,7 @@ Cohesion: 0.33
 Nodes (6): scripts, format, lint, post-autoload-dump, post-install-cmd, pre-autoload-dump
 
 ### Community 139 - "AdminUserController.php"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (6): AdminUserController, AdminUserFilterRequest, UpdateUserRoleRequest, AdminUserDetailResource, AdminUserListResource, AdminUserService
 
 ### Community 141 - "updateAdminUserRole"
@@ -835,8 +838,8 @@ Cohesion: 0.50
 Nodes (3): ROLE_KEY, TOKEN_KEY, tokenStorage
 
 ### Community 175 - "AdminTicketScannerController.php"
-Cohesion: 0.15
-Nodes (5): AdminTicketScannerController, ScannerSessionsFilterRequest, ValidateTicketQrRequest, TicketValidationResource, TicketValidationService
+Cohesion: 0.19
+Nodes (4): AdminTicketScannerController, ScannerSessionsFilterRequest, ValidateTicketQrRequest, TicketValidationService
 
 ### Community 176 - "expires_at"
 Cohesion: 0.67
@@ -846,13 +849,9 @@ Nodes (3): format, type, expires_at
 Cohesion: 0.33
 Nodes (6): validateTicketQR, description, headers, method, path, response
 
-### Community 182 - "TicketController.php"
-Cohesion: 0.08
-Nodes (16): TicketController, CheckMaintenanceMode, EnsureUserHasRole, GetUserTicketsRequest, TicketDetailResource, UserTicketService, Closure, Illuminate\Auth\AuthenticationException (+8 more)
-
-### Community 185 - "AdminDashboardPage.tsx"
-Cohesion: 0.40
-Nodes (5): AdminDashboardPage(), AdminDashboardPageProps, calculatePresetDates(), EMPTY_STATS, PERIOD_OPTIONS
+### Community 182 - "app.php"
+Cohesion: 0.15
+Nodes (12): CheckMaintenanceMode, EnsureUserHasRole, Closure, Illuminate\Auth\AuthenticationException, Illuminate\Foundation\Application, Illuminate\Foundation\Configuration\Exceptions, Illuminate\Foundation\Configuration\Middleware, Illuminate\Validation\ValidationException (+4 more)
 
 ### Community 195 - "age_rating"
 Cohesion: 0.67
@@ -903,32 +902,32 @@ Cohesion: 0.67
 Nodes (3): enum, type, checkin_status
 
 ### Community 238 - "MovieTransaction"
-Cohesion: 0.06
-Nodes (16): App\Services\Checkout\MidtransPaymentService, OrderNotFoundException, MovieNotFoundException, MovieTransaction, MidtransSnapService, MovieRentalPaymentService, OrderStatusService, TicketPaymentService (+8 more)
+Cohesion: 0.05
+Nodes (13): PruneExpiredMovieRentalsCommand, OrderNotFoundException, MovieNotFoundException, MovieTransaction, MidtransSnapService, MovieRentalPaymentService, OrderStatusService, TicketPaymentService (+5 more)
 
 ### Community 250 - "Visual & UI Design Engineering Protocol (Anti-Slop & DESIGN.md SSOT)"
 Cohesion: 0.40
 Nodes (4): 1. Wajib Baca & Patuhi `DESIGN.md` Terlebih Dahulu, 2. Zero AI Visual Slop (Anti-Slop Rules), 3. Disiplin Layout & Micro-Interactions, Visual & UI Design Engineering Protocol (Anti-Slop & DESIGN.md SSOT)
 
 ## Knowledge Gaps
-- **1009 isolated node(s):** `name`, `version`, `type`, `description`, `keywords` (+1004 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1551 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1026 isolated node(s):** `name`, `version`, `type`, `description`, `keywords` (+1021 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1568 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `features/events/index.ts`, `features/movies/index.ts`, `@tanstack/react-query`, `useAdminUsersQuery.ts`, `checkout/index.ts`, `tickets/index.ts`, `admin/components/common/index.ts`, `useCameraScanner.ts`, `lucide-react`, `EventTabVenue.tsx`, `useAdminOrdersQuery.ts`, `admin/types/index.ts`, `AdminLayout.tsx`, `SinemusCinemaPlayer.tsx`, `admin.handler.ts`, `BannerFormModal.tsx`, `useSettingsQueries.ts`, `RevenueTrendChart.tsx`, `package.json`, `AdminDashboardPage.tsx`, `OrderFilterBar.tsx`, `api/index.ts`, `status-dot.tsx`, `CloudflareStreamInput.tsx`, `features/banners/index.ts`, `useEventMutations.ts`, `sonner`, `src/hooks/index.ts`, `GateSessionPicker.tsx`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
-- **Why does `User` connect `User` to `Seat`, `Movie`, `AdminVoucherTest`, `Event`, `Illuminate\Http\JsonResponse`, `AdminUserController.php`, `Illuminate\Support\Str`, `Banner`, `Illuminate\Database\Eloquent\Relations\HasMany`, `Mockery`, `UpdateProfileRequest`, `AdminUserTest`, `EventTransaction`, `Voucher`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `TicketController.php`, `ConcurrencyBookingTest`, `MovieRentalOrderTest`, `Illuminate\Database\Seeder`, `DashboardAnalyticsTest`, `SystemSettingService`, `MidtransWebhookTest`, `MovieTransaction`, `UserFactory.php`?**
+- **Why does `react` connect `react` to `features/events/index.ts`, `sonner`, `features/movies/index.ts`, `auth/index.ts`, `useAdminUsersQuery.ts`, `@tanstack/react-query`, `tickets/index.ts`, `features/admin/index.ts`, `useCameraScanner.ts`, `lucide-react`, `EventTabVenue.tsx`, `useAdminOrdersQuery.ts`, `AdminLayout.tsx`, `SinemusCinemaPlayer.tsx`, `auth/hooks/index.ts`, `BannerFormModal.tsx`, `useSettingsQueries.ts`, `RevenueTrendChart.tsx`, `package.json`, `VoucherFormModal.tsx`, `status-dot.tsx`, `CloudflareStreamInput.tsx`, `features/banners/index.ts`, `useScannerAudio.ts`, `RootLayout.tsx`, `pages/index.ts`, `src/hooks/index.ts`, `api/index.ts`, `GateSessionPicker.tsx`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **Why does `User` connect `User` to `Voucher`, `Movie`, `Event`, `Illuminate\Http\JsonResponse`, `AdminUserController.php`, `Carbon`, `Illuminate\Console\Command`, `Banner`, `Mockery`, `EventTransaction`, `AdminVoucherTest`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `app.php`, `Illuminate\Database\Eloquent\Casts\Attribute`, `MovieRentalOrderTest`, `DashboardAnalyticsService`, `Illuminate\Database\Seeder`, `SystemSettingService`, `MidtransWebhookTest`, `MovieTransaction`, `UserFactory.php`?**
   _High betweenness centrality (0.025) - this node is a cross-community bridge._
-- **Why does `EventTransaction` connect `EventTransaction` to `Seat`, `Movie`, `TicketPdfService`, `Event`, `User`, `Illuminate\Support\Str`, `Illuminate\Http\Request`, `Illuminate\Database\Eloquent\Relations\HasMany`, `AdminOrderAuditService`, `AdminUserTest`, `AdminTicketScannerController.php`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `TicketController.php`, `ConcurrencyBookingTest`, `DashboardAnalyticsService`, `Illuminate\Database\Seeder`, `DashboardAnalyticsTest`, `MidtransWebhookTest`, `MovieTransaction`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `EventTransaction` connect `EventTransaction` to `Movie`, `TicketPdfService`, `DashboardAnalyticsService`, `SystemSettingService`, `Event`, `AdminOrderAuditService`, `TicketPdfService.php`, `Carbon`, `Illuminate\Console\Command`, `MovieTransaction`, `MidtransWebhookTest`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `Illuminate\Http\Request`, `Banner`, `Illuminate\Database\Seeder`, `User`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `type` to the rest of the system?**
-  _1009 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Seat` be split into smaller, more focused modules?**
-  _Cohesion score 0.10810810810810811 - nodes in this community are weakly interconnected._
-- **Should `CloudflareStreamService` be split into smaller, more focused modules?**
-  _Cohesion score 0.05185185185185185 - nodes in this community are weakly interconnected._
+  _1026 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Voucher` be split into smaller, more focused modules?**
+  _Cohesion score 0.13438735177865613 - nodes in this community are weakly interconnected._
+- **Should `AdminMovieService` be split into smaller, more focused modules?**
+  _Cohesion score 0.060129509713228495 - nodes in this community are weakly interconnected._
 - **Should `features/events/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.062317429406037 - nodes in this community are weakly interconnected._

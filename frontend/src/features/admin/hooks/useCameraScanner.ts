@@ -23,7 +23,6 @@ export interface UseCameraScannerReturn {
   pauseDecoding: () => void;
   resumeDecoding: () => void;
   resetCooldown: () => void;
-  playBeep: (type: 'success' | 'duplicate' | 'error') => void;
 }
 
 // Filter out virtual camera software (OBS Virtual Camera, DroidCam, etc.)
@@ -56,68 +55,6 @@ export function useCameraScanner({
   useEffect(() => {
     onScanRef.current = onScan;
   }, [onScan]);
-
-  // Web Audio Context synthesizer for audio feedback without external audio assets
-  const playBeep = useCallback((type: 'success' | 'duplicate' | 'error') => {
-    try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      const now = ctx.currentTime;
-
-      if (type === 'success') {
-        // High upbeat double beep (880Hz -> 1320Hz)
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, now);
-        osc.frequency.setValueAtTime(1320, now + 0.08);
-        gain.gain.setValueAtTime(0.3, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
-        osc.start(now);
-        osc.stop(now + 0.22);
-
-        // Haptic feedback
-        if ('vibrate' in navigator) {
-          navigator.vibrate(80);
-        }
-      } else if (type === 'duplicate') {
-        // Warning buzz (300Hz saw-tooth double pulse)
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.setValueAtTime(280, now + 0.15);
-        gain.gain.setValueAtTime(0.4, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-        osc.start(now);
-        osc.stop(now + 0.4);
-
-        if ('vibrate' in navigator) {
-          navigator.vibrate([150, 80, 250]);
-        }
-      } else {
-        // Low error buzz (180Hz)
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(180, now);
-        gain.gain.setValueAtTime(0.4, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-        osc.start(now);
-        osc.stop(now + 0.35);
-
-        if ('vibrate' in navigator) {
-          navigator.vibrate([200, 100, 200]);
-        }
-      }
-    } catch {
-      // Audio playback silently suppressed if blocked by autoplay policy
-    }
-  }, []);
 
   const handleScanSuccess = useCallback(
     (decodedText: string) => {
@@ -324,6 +261,5 @@ export function useCameraScanner({
     pauseDecoding,
     resumeDecoding,
     resetCooldown,
-    playBeep,
   };
 }

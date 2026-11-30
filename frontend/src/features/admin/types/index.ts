@@ -805,6 +805,8 @@ export interface ScannerScanResult {
   ticket?: TicketValidationResponse;
   rawHash?: string;
   timestamp: string;
+  errorCode?: string;
+  httpStatus?: number;
   duplicateInfo?: DuplicateCheckinInfo;
   wrongSessionInfo?: WrongSessionInfo;
 }

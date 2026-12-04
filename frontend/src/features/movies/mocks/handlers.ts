@@ -109,7 +109,7 @@ export const moviesHandlers = [
 
     return HttpResponse.json({
       success: true,
-      message: 'Katalog film VoD berhasil diambil.',
+      message: 'Katalog streaming film berhasil diambil.',
       data: filtered,
       meta: {
         current_page: 1,
@@ -132,7 +132,7 @@ export const moviesHandlers = [
       return HttpResponse.json(
         {
           success: false,
-          message: 'Film VoD tidak ditemukan.',
+          message: 'Film tidak ditemukan.',
           server_time: new Date().toISOString(),
         },
         { status: 404 }
@@ -168,7 +168,7 @@ export const moviesHandlers = [
       return HttpResponse.json(
         {
           success: false,
-          message: 'Film VoD yang akan disewa tidak ditemukan.',
+          message: 'Film yang akan disewa tidak ditemukan.',
           server_time: new Date().toISOString(),
         },
         { status: 404 }

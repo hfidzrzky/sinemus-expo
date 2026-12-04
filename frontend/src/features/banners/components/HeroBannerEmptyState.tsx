@@ -64,7 +64,7 @@ export const HeroBannerEmptyState: React.FC<HeroBannerEmptyStateProps> = ({
             </h1>
             <p className="max-w-xl text-xs font-normal leading-relaxed text-neutral-300 sm:text-sm sm:leading-relaxed md:text-base">
               Kurasi penayangan bioskop alternatif, reservasi kursi studio eksklusif kampus, dan
-              koleksi streaming VoD legal karya sineas independen Indonesia.
+              koleksi streaming film legal karya sineas independen Indonesia.
             </p>
           </div>
 
@@ -86,7 +86,7 @@ export const HeroBannerEmptyState: React.FC<HeroBannerEmptyStateProps> = ({
               className="inline-flex items-center gap-2 rounded-xl border border-neutral-700/80 bg-neutral-900/80 px-4 py-2.5 text-xs font-semibold text-neutral-200 backdrop-blur-md transition-all duration-200 hover:border-neutral-500 hover:bg-neutral-800 hover:text-white active:scale-95 sm:px-5 sm:py-3 sm:text-sm"
             >
               <Film className="h-4 w-4 text-blue-400" />
-              <span>Katalog Streaming VoD</span>
+              <span>Katalog Streaming Film</span>
             </button>
           </div>
         </div>

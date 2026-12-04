@@ -108,7 +108,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
           className="inline-flex items-center gap-2 rounded-xl border border-neutral-800 bg-neutral-900 px-5 py-2.5 text-xs font-medium text-neutral-300 transition-all hover:border-neutral-700 hover:text-white"
         >
           <Film className="h-4 w-4 text-neutral-400" />
-          Katalog Film VoD
+          Katalog Streaming Film
         </button>
       </div>
     </main>

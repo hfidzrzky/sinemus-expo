@@ -44,7 +44,7 @@ export const checkoutHandlers = [
 
     // Validasi kesesuaian kategori item (tiket vs rental VoD)
     if (voucher.item_type !== 'all' && voucher.item_type !== body.item_type) {
-      const targetLabel = body.item_type === 'ticket' ? 'tiket bioskop' : 'sewa film VoD';
+      const targetLabel = body.item_type === 'ticket' ? 'tiket bioskop' : 'sewa streaming film';
       return HttpResponse.json(
         {
           success: false,
@@ -132,7 +132,7 @@ export const checkoutHandlers = [
     return HttpResponse.json(
       {
         success: true,
-        message: 'Sewa film VoD berhasil diinisialisasi. Silakan selesaikan pembayaran.',
+        message: 'Sewa streaming film berhasil diinisialisasi. Silakan selesaikan pembayaran.',
         data: {
           order_id: orderId,
           snap_token: `SNAP-MOCK-VOD-${Math.random().toString(36).substring(2, 10)}`,

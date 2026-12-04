@@ -73,7 +73,7 @@ export const mockVouchersList: MockVoucherItem[] = [
     min_purchase: 20000,
     max_discount: null,
     item_type: 'movie_rental',
-    description: 'Potongan Rp 5.000 khusus Sewa Film VoD',
+    description: 'Potongan Rp 5.000 khusus Streaming Film',
   },
 ];
 

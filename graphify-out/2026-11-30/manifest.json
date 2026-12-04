@@ -2370,15 +2370,15 @@
     "semantic_hash": ""
   },
   "frontend/src/features/admin/hooks/index.ts": {
-    "mtime": 1791855875.3091867,
-    "seen": 1795256293.6141796,
-    "ast_hash": "21089e36c014cf6beade62cd6d3327d0",
+    "mtime": 1796041824.5684862,
+    "seen": 1796041939.194456,
+    "ast_hash": "63860d9f868db582667bec00df5cf1ad",
     "semantic_hash": ""
   },
   "frontend/src/features/admin/hooks/useCameraScanner.ts": {
-    "mtime": 1795277430.1158962,
-    "seen": 1796041111.3069851,
-    "ast_hash": "c05d930a76e9812aabcef92498bcf7f0",
+    "mtime": 1796041828.7734501,
+    "seen": 1796041939.1944587,
+    "ast_hash": "7e558c20ffabdd793c6ff6f99001b489",
     "semantic_hash": ""
   },
   "frontend/src/features/admin/hooks/useMultiTabForm.ts": {
@@ -3210,9 +3210,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/AdminScannerPage.tsx": {
-    "mtime": 1796041002.6977503,
-    "seen": 1796041111.3172119,
-    "ast_hash": "7309c923d27a6efcd5ad76c0fe4431aa",
+    "mtime": 1796041855.6085489,
+    "seen": 1796041939.2076123,
+    "ast_hash": "27781d35df3e0a29898e4e520966d342",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/AdminSettingsPage.tsx": {
@@ -3543,6 +3543,18 @@
     "mtime": 1795277430.0969698,
     "seen": 1796041111.2962036,
     "ast_hash": "3b9fae65b505b0d4e8fa1d2a191bc5e2",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/admin/hooks/useScannerAudio.ts": {
+    "mtime": 1796041823.5944734,
+    "seen": 1796041939.1947303,
+    "ast_hash": "d41930887d3297b379b066956477a579",
+    "semantic_hash": ""
+  },
+  "docs/video/VIDEO_BRIEF.md": {
+    "mtime": 1796041652.0723119,
+    "seen": 1796041939.2096279,
+    "ast_hash": "73025aef1b71144f3bb1867f54f68543",
     "semantic_hash": ""
   }
 }

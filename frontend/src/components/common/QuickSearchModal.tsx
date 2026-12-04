@@ -102,8 +102,8 @@ export function QuickSearchModal({
         title: m.title,
         subtitle: `${genreText}${formatMovieDuration(m.duration_minutes) ? ` • ${formatMovieDuration(m.duration_minutes)}` : ''}`,
         type: 'movie' as const,
-        categoryLabel: 'Film & VoD',
-        badgeText: 'VoD Streaming',
+        categoryLabel: 'Streaming Film',
+        badgeText: 'Streaming Film',
         imageUrl: m.poster_url,
       };
     });

@@ -3,11 +3,11 @@ import type { BannerItem } from '../types';
 export const MOCK_BANNERS: BannerItem[] = [
   {
     id: 1,
-    title: 'CINTA DAN SEJARAH',
+    title: 'CAHAYA DI LANGIT CORDOBA',
     subtitle:
-      'Penayangan Perdana November 2026 di Cinema XXI Plaza Senayan. Jangan lewatkan karya monumental sutradara peraih penghargaan festival.',
-    badge_text: 'PROMO SPESIAL / PREMIERE CDS',
-    image_url: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1920&q=80',
+      'Penayangan Perdana November 2026 di Cinema XXI Plaza Senayan. Menelusuri jejak keindahan peradaban ilmu dan seni Islam di Andalusia.',
+    badge_text: 'SPECIAL CINEMA PREMIERE',
+    image_url: '/images/movies/backdrop-101.jpg',
     display_mode: 'rich_content',
     link_type: 'event',
     event_slug: 'cinta-dan-sejarah-xxi-plaza-senayan',
@@ -16,11 +16,11 @@ export const MOCK_BANNERS: BannerItem[] = [
   },
   {
     id: 2,
-    title: 'IMTIHAN',
+    title: 'IMTIHAN: PENJAGA CAHAYA',
     subtitle:
-      'Special Premiere + Sesi Diskusi Tanya Jawab (Q&A) langsung bersama Sutradara & Para Pemeran Utama.',
+      'Premiere Eksklusif + Sesi Diskusi Tanya Jawab (Q&A) langsung bersama Sutradara & Pengasuh Pesantren.',
     badge_text: 'COMMUNITY PREMIERE',
-    image_url: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1920&q=80',
+    image_url: '/images/movies/backdrop-102.jpg',
     display_mode: 'rich_content',
     link_type: 'event',
     event_slug: 'imtihan-ifi-thamrin',
@@ -29,11 +29,11 @@ export const MOCK_BANNERS: BannerItem[] = [
   },
   {
     id: 3,
-    title: 'Streaming VoD: Cinta dan Sejarah',
+    title: 'Streaming Film: Cahaya di Langit Cordoba',
     subtitle:
-      'Tonton streaming film bioskop resmi Sinemus dengan kualitas Full HD dari mana saja secara fleksibel.',
+      'Nikmati sinema independen bernapas keindahan Islam resmi di Sinemus Screen dengan kualitas Full HD dari mana saja.',
     badge_text: 'SEWA FILM ONLINE',
-    image_url: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1920&q=80',
+    image_url: '/images/movies/backdrop-103.jpg',
     display_mode: 'rich_content',
     link_type: 'movie',
     movie_slug: 'cinta-dan-sejarah',

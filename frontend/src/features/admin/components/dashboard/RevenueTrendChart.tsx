@@ -181,7 +181,7 @@ export function RevenueTrendChart({
   };
 
   return (
-    <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3.5 sm:p-6">
+    <div className="rounded-2xl border border-neutral-800 bg-vercel-card p-3.5 sm:p-6">
       {/* Header & Controls */}
       <div className="flex flex-col gap-3 border-b border-neutral-800/80 pb-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-5">
         <div className="min-w-0 flex-1">
@@ -337,7 +337,7 @@ export function RevenueTrendChart({
               >
                 {/* Tooltip on hover */}
                 {isHovered && (
-                  <div className="animate-in fade-in zoom-in-95 absolute -top-16 z-20 whitespace-nowrap rounded-xl border border-neutral-700 bg-[#0F141F] px-2.5 py-1 text-center shadow-xl sm:px-3 sm:py-1.5">
+                  <div className="animate-in fade-in zoom-in-95 absolute -top-16 z-20 whitespace-nowrap rounded-xl border border-neutral-700 bg-vercel-elevated px-2.5 py-1 text-center shadow-xl sm:px-3 sm:py-1.5">
                     <p className="text-[10px] font-bold text-white sm:text-[11px]">
                       {item.label} ({item.date})
                     </p>
@@ -404,7 +404,7 @@ export function RevenueTrendChart({
         </div>
 
         {/* Footer info breakdown */}
-        <div className="mt-3.5 flex flex-col gap-2 rounded-xl border border-neutral-800/80 bg-[#0D111A] p-2.5 text-[11px] sm:mt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:p-3 sm:text-xs">
+        <div className="mt-3.5 flex flex-col gap-2 rounded-xl border border-neutral-800/80 bg-vercel-elevated p-2.5 text-[11px] sm:mt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:p-3 sm:text-xs">
           <div className="flex items-center gap-1.5 text-neutral-400 sm:gap-2">
             <Info className="h-3.5 w-3.5 text-blue-400 sm:h-4 sm:w-4" />
             <span>

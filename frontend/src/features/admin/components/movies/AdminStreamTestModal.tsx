@@ -38,7 +38,7 @@ export function AdminStreamTestModal({
 
   return (
     <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-      <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] shadow-2xl">
+      <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
@@ -96,7 +96,7 @@ export function AdminStreamTestModal({
         </div>
 
         {/* Footer info */}
-        <div className="flex items-center justify-between bg-[#0D111A] px-5 py-3 text-xs text-neutral-400">
+        <div className="flex items-center justify-between bg-vercel-elevated px-5 py-3 text-xs text-neutral-400">
           <div className="flex items-center gap-2">
             <span>Pemutaran dialirkan aman via Cloudflare Stream CDN.</span>
             {signedToken && (

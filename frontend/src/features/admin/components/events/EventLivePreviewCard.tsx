@@ -40,7 +40,7 @@ export function EventLivePreviewCard({ formData }: EventLivePreviewCardProps): R
   }, [formData.venues, formData.venue_name, formData.city]);
 
   return (
-    <div className="sticky top-6 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5 shadow-xl">
+    <div className="sticky top-6 rounded-2xl border border-neutral-800 bg-vercel-card p-5 shadow-xl">
       {/* Header: Title, Live Status & Tab Switcher */}
       <div className="space-y-3 border-b border-neutral-800/80 pb-3.5">
         <div className="flex items-center justify-between">
@@ -51,7 +51,7 @@ export function EventLivePreviewCard({ formData }: EventLivePreviewCardProps): R
         </div>
 
         {/* Dual Tab Mode Switcher: Banner vs Poster */}
-        <div className="grid grid-cols-2 gap-1 rounded-xl border border-neutral-800 bg-[#0D111A] p-1 text-xs">
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-neutral-800 bg-vercel-elevated p-1 text-xs">
           <button
             type="button"
             onClick={() => setPreviewMode('banner')}
@@ -81,7 +81,7 @@ export function EventLivePreviewCard({ formData }: EventLivePreviewCardProps): R
 
       {/* VIEW 1: Banner Landscape (16:9) Mode */}
       {previewMode === 'banner' && (
-        <div className="mt-4 overflow-hidden rounded-xl border border-neutral-800 bg-[#0D111A] transition-all">
+        <div className="mt-4 overflow-hidden rounded-xl border border-neutral-800 bg-vercel-elevated transition-all">
           {/* Backdrop Visual Container */}
           <div className="relative aspect-video w-full overflow-hidden bg-neutral-900">
             {formData.backdrop_url ? (
@@ -92,7 +92,7 @@ export function EventLivePreviewCard({ formData }: EventLivePreviewCardProps): R
               />
             ) : (
               /* Empty State Premium */
-              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-neutral-900/60 to-[#0A0D14] p-6 text-center">
+              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-neutral-900/60 to-vercel-canvas p-6 text-center">
                 <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-500">
                   <Film className="h-5 w-5" />
                 </div>
@@ -194,7 +194,7 @@ export function EventLivePreviewCard({ formData }: EventLivePreviewCardProps): R
 
       {/* VIEW 2: Poster Portrait (2:3) Cinema Showcase Mode */}
       {previewMode === 'poster' && (
-        <div className="mt-4 overflow-hidden rounded-xl border border-neutral-800 bg-[#0D111A] p-4 transition-all">
+        <div className="mt-4 overflow-hidden rounded-xl border border-neutral-800 bg-vercel-elevated p-4 transition-all">
           <div className="flex flex-col items-center">
             {/* Poster Frame (2:3) */}
             <div className="relative aspect-[2/3] w-48 overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900 shadow-2xl">
@@ -206,7 +206,7 @@ export function EventLivePreviewCard({ formData }: EventLivePreviewCardProps): R
                 />
               ) : (
                 /* Empty State Poster */
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-neutral-900/60 to-[#0A0D14] p-4 text-center">
+                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-neutral-900/60 to-vercel-canvas p-4 text-center">
                   <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-500">
                     <ImagePlus className="h-5 w-5" />
                   </div>
@@ -281,7 +281,7 @@ export function EventLivePreviewCard({ formData }: EventLivePreviewCardProps): R
                 <span>{venueLocationSummary}</span>
               </div>
               <div className="pt-2">
-                <span className="inline-block rounded-xl bg-blue-600 px-4 py-1.5 text-xs font-bold text-white shadow-lg shadow-blue-500/20">
+                <span className="inline-block rounded-xl bg-sinemus-blue px-4 py-1.5 text-xs font-semibold text-white shadow-vercel-card">
                   {formData.seating_type === 'assigned_seating'
                     ? 'Pilih Kursi Event'
                     : 'Beli Tiket'}

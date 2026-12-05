@@ -13,7 +13,8 @@ import {
   Lock,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn, acquireBodyScrollLock } from '@/lib/utils';
+import { useScrollReveal } from '@/hooks';
 import {
   useEventDetailQuery,
   useScheduleSeatsQuery,
@@ -40,6 +41,7 @@ interface EventDetailPageProps {
 }
 
 export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNavigate }) => {
+  const pageRef = useRef<HTMLDivElement>(null);
   const { data: event, isLoading: isEventLoading, isError } = useEventDetailQuery(slug);
   const { data: publicSettings } = usePublicSettingsQuery();
 
@@ -128,6 +130,23 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
     selectedSchedule?.id,
     Boolean(isAssignedSeating && selectedSchedule?.id)
   );
+
+  useScrollReveal(pageRef, [slug, isEventLoading, isError, Boolean(event)]);
+
+  useEffect(() => {
+    if (!isTeaserModalOpen) return;
+    const releaseLock = acquireBodyScrollLock();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsTeaserModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      releaseLock();
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isTeaserModalOpen]);
 
   // Toggle seat selection
   const handleToggleSeat = (seat: SeatItem) => {
@@ -259,7 +278,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
   if (isEventLoading) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center space-y-4">
-        <Loader2 className="h-8 w-8 animate-spin text-[#0066FF]" />
+        <Loader2 className="h-8 w-8 animate-spin text-sinemus-blue" />
         <p className="text-sm text-neutral-400">Memuat data screening & denah studio...</p>
       </div>
     );
@@ -268,7 +287,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
   if (isError || !event) {
     return (
       <div className="mx-auto max-w-xl space-y-4 px-4 py-20 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-red-900/50 bg-red-950/40 text-red-400">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400">
           <AlertCircle className="h-6 w-6" />
         </div>
         <h2 className="text-xl font-bold text-white">Screening Tidak Ditemukan</h2>
@@ -278,7 +297,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
         <button
           type="button"
           onClick={() => onNavigate?.('/events')}
-          className="rounded-xl bg-[#0066FF] px-4 py-2 text-xs font-bold text-white transition-all hover:bg-[#0052D4]"
+          className="rounded-xl bg-sinemus-blue px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-sinemus-blue-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sinemus-blue active:scale-[0.98]"
         >
           ← Kembali ke Jadwal Screening
         </button>
@@ -287,9 +306,12 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
   }
 
   return (
-    <div className="min-h-screen bg-black pb-24 sm:pb-32">
+    <div ref={pageRef} className="min-h-screen bg-black pb-24 sm:pb-32">
       {/* 1. EVENT HEADER SECTION (Compact & Unified on Mobile & Desktop) */}
-      <div className="border-b border-neutral-900 bg-neutral-950/80 py-4 sm:py-6">
+      <div
+        data-reveal="heading"
+        className="border-b border-neutral-900 bg-neutral-950/80 py-4 sm:py-6"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-start gap-4 sm:gap-6">
             {/* Poster (Aspect 2:3, scaled to tightly match adjacent metadata height) */}
@@ -314,73 +336,81 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
                   {event.title}
                 </h1>
 
-                {/* Baris Metadata Badges Film (Genre, Durasi, Tahun, Usia Sensor) identik sinemus-platform */}
-                {(event.release_year ||
-                  event.duration_minutes ||
-                  (event.genre && event.genre.length > 0) ||
-                  event.age_rating) && (
-                  <div className="flex flex-wrap items-center gap-1 text-[10px] text-neutral-300 sm:gap-1.5 sm:text-[11px]">
-                    {/* Genre */}
-                    {event.genre && event.genre.length > 0 && (
-                      <span className="rounded-md border border-neutral-800 bg-neutral-900/90 px-2 py-0.5 font-medium shadow-sm backdrop-blur-sm">
-                        {Array.isArray(event.genre) ? event.genre.join(', ') : event.genre}
-                      </span>
-                    )}
+                {/* Baris Metadata Film Editorial (selaras dengan EventCard tanpa kotak border bertumpuk) */}
+                {(() => {
+                  const durationLabel = event.duration_minutes
+                    ? formatMovieDuration(event.duration_minutes)
+                    : '';
+                  const genreLabel =
+                    event.genre && event.genre.length > 0
+                      ? Array.isArray(event.genre)
+                        ? event.genre.join(', ')
+                        : event.genre
+                      : '';
+                  const specItems: Array<{ key: string; label: string; isMono?: boolean }> = [];
 
-                    {/* Durasi */}
-                    {Boolean(
-                      event.duration_minutes && formatMovieDuration(event.duration_minutes)
-                    ) && (
-                      <span className="flex items-center gap-1 rounded-md border border-neutral-800 bg-neutral-900/90 px-2 py-0.5 font-medium shadow-sm backdrop-blur-sm">
-                        <Clock className="h-3 w-3 text-neutral-400 sm:h-3.5 sm:w-3.5" />
-                        {formatMovieDuration(event.duration_minutes)}
-                      </span>
-                    )}
+                  if (event.age_rating) {
+                    specItems.push({ key: 'age', label: event.age_rating, isMono: true });
+                  }
+                  if (event.release_year) {
+                    specItems.push({
+                      key: 'year',
+                      label: String(event.release_year),
+                      isMono: true,
+                    });
+                  }
+                  if (durationLabel) {
+                    specItems.push({ key: 'duration', label: durationLabel });
+                  }
+                  if (genreLabel) {
+                    specItems.push({ key: 'genre', label: genreLabel });
+                  }
 
-                    {/* Tahun Rilis */}
-                    {event.release_year && (
-                      <span className="rounded-md border border-neutral-800 bg-neutral-900/90 px-2 py-0.5 font-medium shadow-sm backdrop-blur-sm">
-                        {event.release_year}
-                      </span>
-                    )}
+                  if (specItems.length === 0) return null;
 
-                    {/* Klasifikasi Usia */}
-                    {event.age_rating && (
-                      <span className="rounded-md border border-neutral-800 bg-neutral-900/90 px-2 py-0.5 font-mono font-bold text-neutral-200 shadow-sm backdrop-blur-sm">
-                        {event.age_rating}
-                      </span>
-                    )}
-                  </div>
-                )}
+                  return (
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-400">
+                      {specItems.map((item, idx) => (
+                        <React.Fragment key={item.key}>
+                          {idx > 0 && (
+                            <span aria-hidden="true" className="text-neutral-700">
+                              &bull;
+                            </span>
+                          )}
+                          <span
+                            className={cn(
+                              item.isMono
+                                ? 'font-mono font-medium tabular-nums text-neutral-200'
+                                : 'text-neutral-300'
+                            )}
+                          >
+                            {item.label}
+                          </span>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  );
+                })()}
 
-                {/* Sales Status Badge (Clean, minimalist, integrated below specs) */}
+                {/* Sales Status Indicator (Clean dot + text without bordered capsule or pulse) */}
                 {salesStatus && (
-                  <div className="pt-0.5">
+                  <div className="flex items-center gap-2 pt-0.5 text-xs font-medium">
                     <span
-                      className={cn(
-                        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide shadow-sm',
-                        salesStatus.badgeStyle
-                      )}
-                    >
-                      {salesStatus.phase === 'live' && (
-                        <span className="relative flex h-2 w-2">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-                        </span>
-                      )}
-                      {salesStatus.label}
-                    </span>
+                      aria-hidden="true"
+                      className={cn('h-1.5 w-1.5 shrink-0 rounded-full', salesStatus.dotColor)}
+                    />
+                    <span className={salesStatus.textColor}>{salesStatus.label}</span>
                   </div>
                 )}
               </div>
 
-              {/* Action buttons (Teaser & Detail Rules) */}
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              {/* Action buttons (Teaser pill tunggal + Detail Informasi ghost trigger) */}
+              <div className="flex flex-wrap items-center gap-3 pt-0.5">
                 {event.cloudflare_teaser_uid && (
                   <button
                     type="button"
                     onClick={() => setIsTeaserModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-neutral-800"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sinemus-blue active:scale-[0.98]"
                   >
                     <Play className="h-3 w-3 fill-white text-white" />
                     <span>Teaser</span>
@@ -389,9 +419,12 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
                 <button
                   type="button"
                   onClick={() => setIsDetailDrawerOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-800 bg-neutral-900/80 px-3 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:border-neutral-700 hover:bg-neutral-800 hover:text-white"
+                  className={cn(
+                    'inline-flex min-h-[36px] items-center gap-1.5 rounded-md py-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sinemus-blue active:scale-[0.98]',
+                    event.cloudflare_teaser_uid ? 'px-2' : 'pr-2'
+                  )}
                 >
-                  <Info className="h-3 w-3 text-blue-400" />
+                  <Info className="h-3.5 w-3.5 text-sinemus-blue-light" />
                   <span>Detail Informasi</span>
                 </button>
               </div>
@@ -404,7 +437,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
       <div className="mx-auto mt-4 max-w-7xl px-4 sm:mt-6 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-8">
           {/* LEFT PANEL (40%): Schedule Picker */}
-          <div className="space-y-4 lg:col-span-5">
+          <div data-reveal="block" className="space-y-4 lg:col-span-5">
             <div className="rounded-2xl border-0 bg-transparent p-0 sm:border sm:border-neutral-800 sm:bg-neutral-950 sm:p-5">
               <ScheduleSelector
                 venues={venues}
@@ -428,7 +461,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
           </div>
 
           {/* RIGHT PANEL (60%): Interactive Seat Grid OR General Admission Stepper */}
-          <div className="lg:col-span-7">
+          <div data-reveal="block" className="lg:col-span-7">
             <div className="rounded-2xl border border-neutral-900 bg-neutral-950/80 p-3 sm:border-neutral-800 sm:p-6">
               {/* Informative Banner: Ticket Sales Closed */}
               {isSalesEnded && (
@@ -458,7 +491,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
                   </h3>
                   <p className="mt-0.5 text-[11px] text-neutral-400 sm:text-xs">
                     {selectedSchedule
-                      ? `Sesi: ${new Date(selectedSchedule.show_time).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':')} WIB • ${selectedSchedule.studio_name || 'Studio 1'} • ${effectiveVenue?.venue_name || event.venue_name}`
+                      ? `Sesi: ${new Date(selectedSchedule.show_time).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).replace('.', ':')} WIB • ${selectedSchedule.studio_name || 'Studio 1'} • ${effectiveVenue?.venue_name || event.venue_name}`
                       : 'Pilih jadwal di panel kiri'}
                   </p>
                 </div>

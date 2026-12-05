@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { AlertCircle, ArrowLeft, Loader2, RefreshCw, Lock, Play } from 'lucide-react';
+import { useScrollReveal } from '@/hooks';
 import { useAuth } from '@/features/auth';
 import { useMovieDetailQuery, MovieWatchPlayer, MovieRentalModal } from '@/features/movies';
 import { SinemusCinemaPlayer } from '@/components/common';
@@ -10,6 +11,7 @@ export interface WatchPageProps {
 }
 
 export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
+  const pageRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated, openAuthModal, currentUser } = useAuth();
   const { data: movie, isLoading, isError, error, refetch } = useMovieDetailQuery(slug);
   const [isRentalModalOpen, setIsRentalModalOpen] = useState<boolean>(false);
@@ -21,6 +23,8 @@ export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
 
   const isFreeAccess = movie?.access_model === 'free';
   const hasAccess = isFreeAccess || movie?.access_status === 'active';
+
+  useScrollReveal(pageRef, [slug, isLoading, isError, isTrailerMode, isAuthenticated, hasAccess]);
 
   // 1. Loading State (Cinematic Intermission)
   if (isLoading) {
@@ -40,17 +44,27 @@ export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
   // 2. Error / Not Found State
   if (isError || !movie) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center bg-black p-6 text-center text-white">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-neutral-800 bg-neutral-900 text-red-400">
+      <div
+        ref={pageRef}
+        data-reveal-stagger
+        className="flex h-screen w-full flex-col items-center justify-center bg-black p-6 text-center text-white"
+      >
+        <div
+          data-reveal-item
+          className="flex h-16 w-16 items-center justify-center rounded-2xl border border-neutral-800 bg-neutral-900 text-red-400"
+        >
           <AlertCircle className="h-8 w-8" />
         </div>
-        <h2 className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl">
+        <h2
+          data-reveal-item
+          className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl"
+        >
           Film Tidak Ditemukan
         </h2>
-        <p className="mt-2 max-w-md text-xs text-neutral-400 sm:text-sm">
+        <p data-reveal-item className="mt-2 max-w-md text-xs text-neutral-400 sm:text-sm">
           {error instanceof Error ? error.message : 'Film yang Anda tuju tidak tersedia.'}
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div data-reveal-item className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={() => refetch()}
@@ -157,18 +171,28 @@ export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
   // 4. Unauthenticated State (Prompt Login - Wajib Masuk Google untuk Memutar Film Penuh)
   if (!isAuthenticated) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center bg-black p-6 text-center text-white">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-neutral-800 bg-neutral-900 text-blue-400">
+      <div
+        ref={pageRef}
+        data-reveal-stagger
+        className="flex h-screen w-full flex-col items-center justify-center bg-black p-6 text-center text-white"
+      >
+        <div
+          data-reveal-item
+          className="flex h-16 w-16 items-center justify-center rounded-2xl border border-neutral-800 bg-neutral-900 text-blue-400"
+        >
           <Lock className="h-8 w-8" />
         </div>
-        <h2 className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl">
+        <h2
+          data-reveal-item
+          className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl"
+        >
           Masuk untuk Menonton
         </h2>
-        <p className="mt-2 max-w-md text-xs text-neutral-400 sm:text-sm">
+        <p data-reveal-item className="mt-2 max-w-md text-xs text-neutral-400 sm:text-sm">
           Silakan masuk dengan akun Google Anda untuk mengakses pemutaran film{' '}
           <strong>{movie.title}</strong>.
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div data-reveal-item className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={openAuthModal}
@@ -192,21 +216,31 @@ export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
   // 4. No Access / Expired State (Prompt Rental)
   if (!hasAccess) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center bg-black p-6 text-center text-white">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-neutral-800 bg-neutral-900 text-amber-400">
+      <div
+        ref={pageRef}
+        data-reveal-stagger
+        className="flex h-screen w-full flex-col items-center justify-center bg-black p-6 text-center text-white"
+      >
+        <div
+          data-reveal-item
+          className="flex h-16 w-16 items-center justify-center rounded-2xl border border-neutral-800 bg-neutral-900 text-amber-400"
+        >
           <Lock className="h-8 w-8" />
         </div>
-        <h2 className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl">
+        <h2
+          data-reveal-item
+          className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl"
+        >
           {movie.access_status === 'expired'
             ? 'Masa Sewa Film Telah Berakhir'
             : 'Akses Nonton Belum Aktif'}
         </h2>
-        <p className="mt-2 max-w-md text-xs text-neutral-400 sm:text-sm">
+        <p data-reveal-item className="mt-2 max-w-md text-xs text-neutral-400 sm:text-sm">
           {movie.access_status === 'expired'
             ? `Masa sewa untuk film ${movie.title} telah habis. Anda dapat menyewa ulang untuk melanjutkan menonton.`
             : `Anda belum menyewa film ${movie.title}. Sewa sekarang untuk mendapatkan akses streaming 48 jam.`}
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div data-reveal-item className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={() => setIsRentalModalOpen(true)}

@@ -108,7 +108,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
               onChange({ title, slug });
             }}
             placeholder="Contoh: Cinta dan Sejarah (CDS) - Special Screening"
-            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
@@ -117,7 +117,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
           <label className="block text-xs font-semibold text-neutral-300">
             URL Slug Identitas <span className="font-normal text-neutral-500">(Otomatis)</span>
           </label>
-          <div className="mt-1.5 flex items-center rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs text-neutral-400">
+          <div className="mt-1.5 flex items-center rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs text-neutral-400">
             <span className="select-none text-neutral-500">/event/</span>
             <input
               type="text"
@@ -138,7 +138,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
             onChange={(e) =>
               onChange({ event_type: e.target.value as CreateEventPayload['event_type'] })
             }
-            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
           >
             <option value="regular">Penayangan Reguler Sinemus Space</option>
           </select>
@@ -154,7 +154,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
             onChange={(e) =>
               onChange({ seating_type: e.target.value as CreateEventPayload['seating_type'] })
             }
-            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
           >
             <option value="assigned_seating">Denah Kursi Tetap (Assigned Seating)</option>
             <option value="general_admission">Kapasitas Bebas / Berdiri (General Admission)</option>
@@ -173,7 +173,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
             value={formData.cinema_partner || ''}
             onChange={(e) => onChange({ cinema_partner: e.target.value })}
             placeholder="Contoh: Cinema XXI / CGV / Cinepolis"
-            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
           />
           <datalist id="cinema-partner-options">
             <option value="Cinema XXI" />
@@ -185,7 +185,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
         </div>
 
         {/* Sales Window & Auto-Draft Block (Universal for Regular) */}
-        <div className="my-2 space-y-5 rounded-2xl border border-neutral-800/90 bg-[#0B0F19] p-5 shadow-sm sm:col-span-2 sm:p-6">
+        <div className="my-2 space-y-5 rounded-2xl border border-neutral-800/90 bg-vercel-card p-5 shadow-sm sm:col-span-2 sm:p-6">
           {/* Header: Title & Live Status */}
           <div className="flex flex-col gap-3 border-b border-neutral-800/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
@@ -210,10 +210,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${salesStatus.badgeStyle}`}
               >
                 {salesStatus.isLive && (
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-                  </span>
+                  <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                 )}
                 {salesStatus.label}
               </span>
@@ -222,7 +219,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
 
           {/* Datetime Inputs (2-Column Spacious Cards) */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-neutral-800/80 bg-[#070A0F]/70 p-4 transition-all hover:border-neutral-700/80">
+            <div className="rounded-xl border border-neutral-800/80 bg-vercel-black/70 p-4 transition-all hover:border-neutral-700/80">
               <DateTimePicker24
                 label="Mulai Penjualan Tiket"
                 icon={<Clock className="h-3.5 w-3.5 flex-shrink-0 text-blue-400" />}
@@ -232,7 +229,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
               />
             </div>
 
-            <div className="rounded-xl border border-neutral-800/80 bg-[#070A0F]/70 p-4 transition-all hover:border-neutral-700/80">
+            <div className="rounded-xl border border-neutral-800/80 bg-vercel-black/70 p-4 transition-all hover:border-neutral-700/80">
               <DateTimePicker24
                 label="Batas Akhir Penjualan Tiket"
                 icon={<Clock className="h-3.5 w-3.5 flex-shrink-0 text-rose-400" />}
@@ -245,7 +242,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
           </div>
 
           {/* Waktu Selesai Acara & Auto-Draft Card (Khusus Penayangan Reguler / Multi Sesi) */}
-          <div className="rounded-xl border border-neutral-800/70 bg-[#070A0F]/50 p-4">
+          <div className="rounded-xl border border-neutral-800/70 bg-vercel-black/50 p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h5 className="text-xs font-semibold text-neutral-200">
@@ -294,7 +291,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
         </div>
 
         {/* Film Specifications Card (Year, Duration, Age Rating, Genre Chips) */}
-        <div className="my-2 space-y-4 rounded-2xl border border-neutral-800/90 bg-[#0B0F19] p-5 shadow-sm sm:col-span-2 sm:p-6">
+        <div className="my-2 space-y-4 rounded-2xl border border-neutral-800/90 bg-vercel-card p-5 shadow-sm sm:col-span-2 sm:p-6">
           <div className="flex items-center gap-2.5 border-b border-neutral-800/80 pb-3">
             <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-400">
               <Film className="h-4 w-4" />
@@ -327,7 +324,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
                   })
                 }
                 placeholder="2024"
-                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#070A0F] px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-black px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
               />
               <span className="mt-1 block text-[10px] text-neutral-500">
                 Rentang valid: 1900 - 2099
@@ -347,10 +344,10 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
                 value={formData.duration_minutes || ''}
                 onChange={(e) => onChange({ duration_minutes: Number(e.target.value) || 0 })}
                 placeholder="Contoh: 125"
-                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#070A0F] px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-black px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
               />
               <span className="mt-1 block text-[10px] font-medium text-blue-400">
-                💡 Terbaca: {humanizedDuration}
+                Terbaca: {humanizedDuration}
               </span>
             </div>
 
@@ -366,7 +363,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
                     age_rating: e.target.value as CreateEventPayload['age_rating'],
                   })
                 }
-                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#070A0F] px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-black px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
               >
                 <option value="SU">SU (Semua Umur)</option>
                 <option value="13+">13+ (Remaja)</option>
@@ -397,10 +394,10 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
                     key={genre}
                     type="button"
                     onClick={() => toggleGenre(genre)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       isSelected
-                        ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/30'
-                        : 'border border-neutral-800 bg-[#070A0F] text-neutral-400 hover:border-neutral-700 hover:text-white'
+                        ? 'bg-sinemus-blue text-white'
+                        : 'border border-neutral-800 bg-vercel-black text-neutral-400 hover:border-neutral-700 hover:text-white'
                     }`}
                   >
                     {isSelected ? `✓ ${genre}` : `+ ${genre}`}
@@ -422,7 +419,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
             value={formData.director}
             onChange={(e) => onChange({ director: e.target.value })}
             placeholder="Nama sutradara film"
-            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
@@ -459,7 +456,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
             value={formData.synopsis_short}
             onChange={(e) => onChange({ synopsis_short: e.target.value })}
             placeholder="Ringkasan 1-2 kalimat untuk thumbnail kartu event"
-            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
@@ -474,25 +471,18 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
             value={formData.description}
             onChange={(e) => onChange({ description: e.target.value })}
             placeholder="Sinopsis lengkap karya, latar belakang cerita, sesi Q&A bersama filmmaker, dan catatan penting bagi penonton..."
-            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
         {/* Published & Featured Controls */}
         <div className="grid grid-cols-1 gap-4 pt-3 sm:col-span-2 sm:grid-cols-2">
           {/* Published Toggle Card */}
-          <div
-            onClick={() => {
-              const nextPublished = !formData.is_published;
-              onChange({
-                is_published: nextPublished,
-                is_featured: nextPublished ? Boolean(formData.is_featured) : false,
-              });
-            }}
-            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-all ${
+          <label
+            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
               formData.is_published
                 ? 'border-emerald-500/40 bg-emerald-950/20'
-                : 'border-neutral-800 bg-[#0D111A]'
+                : 'border-neutral-800 bg-vercel-elevated'
             }`}
           >
             <input
@@ -517,20 +507,16 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
                   : 'Event disimpan sebagai draf internal dan tidak muncul di katalog publik.'}
               </p>
             </div>
-          </div>
+          </label>
 
           {/* Featured Toggle Card */}
-          <div
-            onClick={() => {
-              if (!formData.is_published) return;
-              onChange({ is_featured: !formData.is_featured });
-            }}
-            className={`flex items-start gap-3 rounded-xl border p-3.5 transition-all ${
+          <label
+            className={`flex items-start gap-3 rounded-xl border p-3.5 transition-colors ${
               !formData.is_published
-                ? 'cursor-not-allowed border-neutral-800/50 bg-[#0D111A]/40 opacity-50'
+                ? 'cursor-not-allowed border-neutral-800/50 bg-vercel-elevated/40 opacity-50'
                 : formData.is_featured
                   ? 'cursor-pointer border-amber-500/40 bg-amber-950/20'
-                  : 'cursor-pointer border-neutral-800 bg-[#0D111A]'
+                  : 'cursor-pointer border-neutral-800 bg-vercel-elevated'
             }`}
           >
             <input
@@ -560,7 +546,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
                     : 'Tampilkan dengan urutan dan tata letak reguler di katalog.'}
               </p>
             </div>
-          </div>
+          </label>
         </div>
       </div>
     </div>

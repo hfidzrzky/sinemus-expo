@@ -186,11 +186,11 @@ export function EventTabVenue({
           return (
             <div
               key={venue.client_uid || venue.id || vIdx}
-              className="overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] transition-all"
+              className="overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card transition-all"
             >
               {/* Venue Card Accordion Header */}
               <div
-                className="flex cursor-pointer items-center justify-between border-b border-neutral-800/80 bg-[#0E121B] px-4 py-3 sm:px-5"
+                className="flex cursor-pointer items-center justify-between border-b border-neutral-800/80 bg-vercel-elevated px-4 py-3 sm:px-5"
                 onClick={() => setOpenVenueIndex(isOpen ? -1 : vIdx)}
               >
                 <div className="flex items-center gap-3">
@@ -260,7 +260,7 @@ export function EventTabVenue({
                             handleUpdateSingleVenue(vIdx, { venue_name: e.target.value })
                           }
                           placeholder="Contoh: Cinema XXI Plaza Senayan"
-                          className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2 pl-9 pr-3.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+                          className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2 pl-9 pr-3.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
                         />
                         <MapPin className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-neutral-500" />
                       </div>
@@ -277,7 +277,7 @@ export function EventTabVenue({
                         value={venue.city}
                         onChange={(e) => handleUpdateSingleVenue(vIdx, { city: e.target.value })}
                         placeholder="Pilih atau ketik kota"
-                        className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
                       />
                       <datalist id={`cities-list-${vIdx}`}>
                         {POPULAR_CITIES.map((c) => (
@@ -297,7 +297,7 @@ export function EventTabVenue({
                           handleUpdateSingleVenue(vIdx, { google_maps_url: e.target.value })
                         }
                         placeholder="https://maps.google.com/?q=..."
-                        className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
                       />
                     </div>
 
@@ -313,7 +313,7 @@ export function EventTabVenue({
                           handleUpdateSingleVenue(vIdx, { venue_address: e.target.value })
                         }
                         placeholder="Contoh: Plaza Senayan Lt. 3, Jl. Asia Afrika No.8, Gelora, Tanah Abang, Jakarta Pusat"
-                        className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -478,7 +478,7 @@ export function EventTabVenue({
       <button
         type="button"
         onClick={handleAddVenue}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-neutral-800 bg-[#0B0E14]/50 py-3.5 text-xs font-bold text-neutral-400 transition-colors hover:border-blue-500/50 hover:bg-blue-600/5 hover:text-blue-400"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-neutral-800 bg-vercel-card/50 py-3.5 text-xs font-bold text-neutral-400 transition-colors hover:border-blue-500/50 hover:bg-blue-600/5 hover:text-blue-400"
       >
         <Plus className="h-4 w-4" />
         Tambah Lokasi Bioskop / Venue Baru

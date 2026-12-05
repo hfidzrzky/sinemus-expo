@@ -192,7 +192,7 @@ export function CloudflareImageUpload({
 
       {/* Manual Input Fallback (Bagi admin yang sudah memiliki URL CDN) */}
       {showManualInput && (
-        <div className="rounded-xl border border-neutral-800 bg-[#0B0E14] p-3 text-xs">
+        <div className="rounded-xl border border-neutral-800 bg-vercel-card p-3 text-xs">
           <label className="block text-[11px] text-neutral-400">
             Tautkan URL Eksternal / Cloudflare Delivery Langsung:
           </label>
@@ -201,7 +201,7 @@ export function CloudflareImageUpload({
             value={value || ''}
             onChange={(e) => onChange(e.target.value.trim() || null)}
             placeholder="https://imagedelivery.net/.../public"
-            className="mt-1.5 w-full rounded-lg border border-neutral-800 bg-[#0D111A] px-3 py-2 font-mono text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-lg border border-neutral-800 bg-vercel-elevated px-3 py-2 font-mono text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
       )}
@@ -212,8 +212,8 @@ export function CloudflareImageUpload({
           isDragActive
             ? 'border-blue-500 bg-blue-500/10'
             : value
-              ? 'border-neutral-800 bg-[#0A0D14]'
-              : 'border-dashed border-neutral-800/90 bg-[#0B0F19] hover:border-neutral-700'
+              ? 'border-neutral-800 bg-vercel-canvas'
+              : 'border-dashed border-neutral-800/90 bg-vercel-card hover:border-neutral-700'
         }`}
       >
         {/* State 1: Active Image (CDN Value OR Optimistic Preview) */}
@@ -348,7 +348,7 @@ export function CloudflareImageUpload({
             ) : (
               /* State 2: Empty State dengan Copywriting Premium */
               <div className="space-y-3 py-2">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-neutral-800 bg-[#0F1420] text-blue-400 shadow-inner">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-neutral-800 bg-vercel-elevated text-blue-400 shadow-inner">
                   <ImagePlus className="h-6 w-6" />
                 </div>
 

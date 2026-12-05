@@ -30,8 +30,36 @@ import { useAuth, GoogleAuthModal, PhoneCompletionModal, UserProfileDrawer } fro
 import { useTicketsAndFilmsCount } from '@/features/tickets';
 import { AdminLayout, AdminRouteGuard } from '@/features/admin';
 import { tokenStorage } from '@/lib/token-storage';
+import { LenisProvider } from '@/providers/lenis-provider';
+import { useLenis } from '@/hooks';
 
 export default function App(): React.JSX.Element {
+  const [currentPath, setCurrentPath] = useState(() => {
+    return typeof window !== 'undefined' ? window.location.pathname || '/' : '/';
+  });
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(window.location.pathname || '/');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  return (
+    <LenisProvider currentPath={currentPath}>
+      <AppRoutes currentPath={currentPath} setCurrentPath={setCurrentPath} />
+    </LenisProvider>
+  );
+}
+
+interface AppRoutesProps {
+  currentPath: string;
+  setCurrentPath: React.Dispatch<React.SetStateAction<string>>;
+}
+
+function AppRoutes({ currentPath, setCurrentPath }: AppRoutesProps): React.JSX.Element {
+  const { scrollToTop } = useLenis();
   const {
     currentUser,
     isAuthenticated,
@@ -46,18 +74,6 @@ export default function App(): React.JSX.Element {
     logout,
   } = useAuth();
 
-  const [currentPath, setCurrentPath] = useState(() => {
-    return typeof window !== 'undefined' ? window.location.pathname || '/' : '/';
-  });
-
-  useEffect(() => {
-    const handlePopState = () => {
-      setCurrentPath(window.location.pathname || '/');
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
   // Dynamic active tickets & films count for logged-in user
   const { totalActiveCount } = useTicketsAndFilmsCount(isAuthenticated);
   const activeTicketCount = totalActiveCount;
@@ -67,7 +83,7 @@ export default function App(): React.JSX.Element {
       window.history.pushState({}, '', path);
     }
     setCurrentPath(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop(false);
   };
 
   // ---------------------------------------------------------------------------

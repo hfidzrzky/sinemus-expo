@@ -178,7 +178,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="flex select-none items-center text-left outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+            className="flex select-none items-center rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             aria-label="Beranda Sinemus"
           >
             <img src="/sinemus-logo.png" alt="Sinemus Logo" className="h-8 w-8 object-contain" />
@@ -198,7 +198,7 @@ export function Navbar({
                   type="button"
                   onClick={() => onNavigate(link.path)}
                   className={cn(
-                    'relative flex h-9 select-none items-center justify-center border-none px-3 text-sm outline-none transition-colors duration-200 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0',
+                    'relative flex h-9 select-none items-center justify-center rounded-lg border-none px-3 text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black',
                     isActive ? 'font-bold text-white' : 'font-medium text-white/80 hover:text-white'
                   )}
                 >
@@ -217,8 +217,10 @@ export function Navbar({
             {/* Smooth Sliding Underline Indicator - Tepat rapat presisi di bawah teks tanpa blur */}
             <span
               className={cn(
-                'pointer-events-none absolute bottom-0.5 m-0 h-[2.5px] rounded-full bg-[#0066FF] shadow-none',
-                hasInitialized ? 'transition-all duration-300 ease-out' : 'transition-none'
+                'pointer-events-none absolute bottom-0.5 m-0 h-[2.5px] rounded-full bg-sinemus-blue shadow-none',
+                hasInitialized
+                  ? 'transition-[left,width,opacity] duration-300 ease-out'
+                  : 'transition-none'
               )}
               style={{
                 left: `${indicator.left}px`,
@@ -235,7 +237,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenSearch}
-            className="group flex h-9 w-9 items-center justify-center gap-2.5 rounded-xl p-2 text-neutral-400 transition-all hover:text-white sm:w-32 sm:justify-start sm:border sm:border-neutral-800 sm:bg-neutral-900/90 sm:px-3.5"
+            className="group flex h-9 w-9 items-center justify-center gap-2.5 rounded-xl p-2 text-neutral-400 transition-colors hover:text-white sm:w-32 sm:justify-start sm:border sm:border-neutral-800 sm:bg-neutral-900/90 sm:px-3.5"
             aria-label="Search"
           >
             <Search className="h-4 w-4 shrink-0 text-neutral-400 group-hover:text-white" />
@@ -250,7 +252,7 @@ export function Navbar({
               <button
                 type="button"
                 onClick={onOpenAuthModal}
-                className="rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-black shadow-sm transition-all hover:bg-neutral-200 active:scale-95 sm:px-4 sm:text-sm"
+                className="rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-black shadow-sm transition-[background-color,transform] hover:bg-neutral-200 active:scale-[0.98] sm:px-4 sm:text-sm"
               >
                 Sign In
               </button>
@@ -272,7 +274,7 @@ export function Navbar({
                 <button
                   type="button"
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="flex items-center space-x-2 rounded-lg border border-neutral-800 bg-neutral-900 p-1 pl-2 pr-2.5 text-sm transition-all hover:border-neutral-700"
+                  className="flex items-center space-x-2 rounded-lg border border-neutral-800 bg-neutral-900 p-1 pl-2 pr-2.5 text-sm transition-colors hover:border-neutral-700"
                 >
                   {currentUser.avatar_url ? (
                     <img

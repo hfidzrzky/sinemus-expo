@@ -27,7 +27,7 @@ export function BannerLivePreview({
 
   return (
     <div
-      className={`sticky top-6 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5 shadow-xl transition-all ${className}`}
+      className={`sticky top-6 rounded-2xl border border-neutral-800 bg-vercel-card p-5 shadow-xl transition-all ${className}`}
     >
       {/* Header: Title, Live Status & Dual Tab Mode Switcher */}
       <div className="space-y-3 border-b border-neutral-800/80 pb-3.5">
@@ -39,7 +39,7 @@ export function BannerLivePreview({
         </div>
 
         {/* Dual Tab Mode Switcher: Hero Showcase (16:9) vs Mobile Feed Card */}
-        <div className="grid grid-cols-2 gap-1 rounded-xl border border-neutral-800 bg-[#0D111A] p-1 text-xs">
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-neutral-800 bg-vercel-elevated p-1 text-xs">
           <button
             type="button"
             onClick={() => setPreviewMode('hero')}
@@ -69,7 +69,7 @@ export function BannerLivePreview({
 
       {/* VIEW 1: Hero Showcase (16:9) Screen-Wide Carousel Simulation */}
       {previewMode === 'hero' && (
-        <div className="mt-4 overflow-hidden rounded-xl border border-neutral-800 bg-[#0D111A] transition-all">
+        <div className="mt-4 overflow-hidden rounded-xl border border-neutral-800 bg-vercel-elevated transition-all">
           <div className="relative aspect-video w-full overflow-hidden bg-neutral-900">
             {imageUrl ? (
               <img
@@ -79,7 +79,7 @@ export function BannerLivePreview({
               />
             ) : (
               /* Empty State Premium */
-              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-neutral-900/60 to-[#0A0D14] p-6 text-center">
+              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-neutral-900/60 to-vercel-canvas p-6 text-center">
                 <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-500">
                   <Film className="h-5 w-5" />
                 </div>
@@ -97,9 +97,9 @@ export function BannerLivePreview({
               <span
                 className={`flex items-center gap-1 rounded-md px-2 py-0.5 text-[9px] font-bold shadow ${
                   isSpotlight
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-sinemus-blue text-white'
                     : isRichContent
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-sinemus-blue-cobalt text-white'
                       : 'bg-neutral-900/90 text-neutral-300 backdrop-blur-md'
                 }`}
               >
@@ -175,7 +175,7 @@ export function BannerLivePreview({
                   )}
 
                   <div className="mt-2.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0066FF] px-3 py-1.5 text-[10px] font-bold text-white shadow-lg shadow-blue-500/20">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-sinemus-blue px-3 py-1.5 text-[10px] font-semibold text-white shadow-vercel-card">
                       <span>{banner.button_text || 'Jelajahi Sekarang'}</span>
                       <ArrowRight className="h-3 w-3" />
                     </span>
@@ -193,7 +193,7 @@ export function BannerLivePreview({
 
       {/* VIEW 2: Mobile / Feed Card Mode */}
       {previewMode === 'card' && (
-        <div className="mt-4 overflow-hidden rounded-xl border border-neutral-800 bg-[#0D111A] transition-all">
+        <div className="mt-4 overflow-hidden rounded-xl border border-neutral-800 bg-vercel-elevated transition-all">
           {/* Card Media Container */}
           <div className="relative aspect-video w-full overflow-hidden bg-neutral-900">
             {imageUrl ? (
@@ -203,7 +203,7 @@ export function BannerLivePreview({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-neutral-900/60 to-[#0A0D14] p-5 text-center">
+              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-neutral-900/60 to-vercel-canvas p-5 text-center">
                 <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-500">
                   <Film className="h-4 w-4" />
                 </div>
@@ -219,9 +219,9 @@ export function BannerLivePreview({
               <span
                 className={`rounded-md px-2 py-0.5 text-[9px] font-bold shadow ${
                   isSpotlight
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-sinemus-blue text-white'
                     : isRichContent
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-sinemus-blue-cobalt text-white'
                       : 'bg-neutral-900/90 text-neutral-300 backdrop-blur-md'
                 }`}
               >

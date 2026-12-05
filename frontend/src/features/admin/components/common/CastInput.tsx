@@ -115,7 +115,7 @@ export const CastInput: React.FC<CastInputProps> = ({
             onChange={(e) => setActorInput(e.target.value)}
             onKeyDown={handleActorKeyDown}
             placeholder="Nama Aktor / Cast (cth: Reza Rahadian)"
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2.5 pl-9 pr-3 text-xs text-white placeholder-neutral-500 transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2.5 pl-9 pr-3 text-xs text-white placeholder-neutral-500 transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
           />
         </div>
 
@@ -132,7 +132,7 @@ export const CastInput: React.FC<CastInputProps> = ({
             onChange={(e) => setRoleInput(e.target.value)}
             onKeyDown={handleRoleKeyDown}
             placeholder="Karakter / Peran (cth: B.J. Habibie) — Opsional"
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2.5 pl-9 pr-3 text-xs text-white placeholder-neutral-500 transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2.5 pl-9 pr-3 text-xs text-white placeholder-neutral-500 transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
           />
         </div>
 
@@ -164,7 +164,7 @@ export const CastInput: React.FC<CastInputProps> = ({
           {items.map((item, idx) => (
             <div
               key={`${item.actor}-${idx}`}
-              className="group flex items-center justify-between gap-2.5 rounded-xl border border-neutral-800/80 bg-[#0D111A] px-3.5 py-2.5 text-xs transition-colors hover:border-neutral-700"
+              className="group flex items-center justify-between gap-2.5 rounded-xl border border-neutral-800/80 bg-vercel-elevated px-3.5 py-2.5 text-xs transition-colors hover:border-neutral-700"
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-neutral-800 text-[10px] font-bold text-neutral-300">
@@ -195,7 +195,7 @@ export const CastInput: React.FC<CastInputProps> = ({
           ))}
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-neutral-800 bg-[#0D111A]/40 px-4 py-3 text-center text-xs text-neutral-500">
+        <div className="rounded-xl border border-dashed border-neutral-800 bg-vercel-elevated/40 px-4 py-3 text-center text-xs text-neutral-500">
           Belum ada cast & pemeran yang ditambahkan. Masukkan nama aktor dan perannya di atas.
         </div>
       )}

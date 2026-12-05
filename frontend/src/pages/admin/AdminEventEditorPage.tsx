@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { ArrowLeft, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { isAxiosError } from 'axios';
 import { getFriendlyErrorMessage } from '@/lib/error-formatter';
+import { useScrollReveal } from '@/hooks';
 import {
   useAdminEventDetailQuery,
   useCreateEventMutation,
@@ -98,6 +99,9 @@ function EventEditorForm({
   onNavigate,
 }: EventEditorFormProps): React.JSX.Element {
   const isEditMode = Boolean(eventId);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useScrollReveal(formRef, [isEditMode]);
 
   // Inisialisasi form: Jika create mode dan ada draf di sessionStorage, pulihkan draf tersebut
   const [formData, setFormData] = useState<CreateEventPayload>(() => {
@@ -677,14 +681,17 @@ function EventEditorForm({
   };
 
   return (
-    <form onSubmit={handleSave} className="space-y-6">
+    <form ref={formRef} onSubmit={handleSave} className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col gap-4 border-b border-neutral-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-4 border-b border-neutral-800 pb-4 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => onNavigate('/admin/events')}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-800 bg-[#0D111A] text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-800 bg-vercel-elevated text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white"
             title="Kembali ke Daftar Event"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -728,7 +735,7 @@ function EventEditorForm({
         {/* Left Form Area (7 Cols) */}
         <div className="space-y-6 lg:col-span-7">
           {/* Tab Navigation Pill Bar */}
-          <div className="no-scrollbar flex overflow-x-auto rounded-xl border border-neutral-800 bg-[#0B0E14] p-1 text-xs">
+          <div className="no-scrollbar flex overflow-x-auto rounded-xl border border-neutral-800 bg-vercel-card p-1 text-xs">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -746,7 +753,10 @@ function EventEditorForm({
           </div>
 
           {/* Tab Content Panels */}
-          <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-4 sm:p-6">
+          <div
+            data-reveal
+            className="rounded-2xl border border-neutral-800 bg-vercel-card p-4 sm:p-6"
+          >
             {activeTab === 'info' && (
               <EventTabInfo formData={formData} onChange={handleUpdateField} />
             )}
@@ -804,7 +814,7 @@ function EventEditorForm({
         </div>
 
         {/* Right Sticky Upload Studio & Preview (5 Cols) */}
-        <div className="space-y-5 lg:col-span-5">
+        <div data-reveal className="space-y-5 lg:col-span-5">
           <div className="sticky top-6 space-y-5">
             <AdminMediaUploadCard
               posterUrl={formData.poster_url || null}

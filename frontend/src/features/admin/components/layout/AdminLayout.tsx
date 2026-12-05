@@ -22,7 +22,7 @@ export function AdminLayout({
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-[#07090E] text-neutral-100">
+    <div className="flex min-h-screen bg-vercel-black text-neutral-100">
       {/* Desktop Persistent Sidebar */}
       <div
         className={`hidden transition-all duration-300 lg:block lg:flex-shrink-0 ${
@@ -47,7 +47,10 @@ export function AdminLayout({
             className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
             onClick={() => setIsMobileMenuOpen(false)}
           />
-          <div className="relative flex w-72 max-w-full flex-col border-r border-neutral-800 bg-[#0B0E14]">
+          <div
+            data-lenis-prevent
+            className="relative flex w-72 max-w-full flex-col overflow-y-auto border-r border-neutral-800 bg-vercel-card"
+          >
             <AdminSidebar
               currentPath={currentPath}
               onNavigate={onNavigate}

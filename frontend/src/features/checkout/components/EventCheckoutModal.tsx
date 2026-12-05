@@ -511,7 +511,10 @@ export const EventCheckoutModal: React.FC<EventCheckoutModalProps> = ({
               </div>
 
               {/* Scrollable Body (Harmonious typography & calm borders) */}
-              <div className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4 sm:px-6">
+              <div
+                data-lenis-prevent
+                className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4 sm:px-6"
+              >
                 {/* Event & Seats Combined Card */}
                 <div className="space-y-3 rounded-2xl bg-neutral-900/50 p-3.5 sm:p-4">
                   <div className="flex gap-3">

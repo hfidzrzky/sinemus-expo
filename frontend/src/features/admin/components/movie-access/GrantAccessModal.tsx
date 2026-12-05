@@ -134,7 +134,7 @@ export function GrantAccessModal({
       />
 
       {/* Modal Dialog Content */}
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] shadow-2xl">
+      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-neutral-800 px-6 py-4">
           <div className="flex items-center gap-2.5">
@@ -225,7 +225,7 @@ export function GrantAccessModal({
                     }}
                     onFocus={() => setIsDropdownOpen(true)}
                     placeholder="Cari nama atau email penonton..."
-                    className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2 pl-9 pr-8 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+                    className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2 pl-9 pr-8 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
                   />
                   {isFetchingUsers || isDebouncing ? (
                     <Loader2 className="absolute right-3 top-2.5 h-4 w-4 animate-spin text-blue-500" />
@@ -242,7 +242,7 @@ export function GrantAccessModal({
 
                 {/* Dropdown Options */}
                 {isDropdownOpen && (
-                  <div className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-neutral-800 bg-[#0D111A] p-1.5 shadow-2xl backdrop-blur-lg">
+                  <div className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-neutral-800 bg-vercel-elevated p-1.5 shadow-2xl backdrop-blur-lg">
                     {users.length === 0 ? (
                       <div className="py-4 text-center text-xs text-neutral-500">
                         {isFetchingUsers
@@ -309,7 +309,7 @@ export function GrantAccessModal({
               disabled={rentableMovies.length === 0}
               value={effectiveMovieId}
               onChange={(e) => setSelectedMovieId(Number(e.target.value))}
-              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             >
               {rentableMovies.length === 0 ? (
                 <option value="">Tidak ada film sewa berbayar di katalog</option>
@@ -343,7 +343,7 @@ export function GrantAccessModal({
                 required
                 value={durationHours}
                 onChange={(e) => setCustomDurationHours(Number(e.target.value))}
-                className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2 pl-9 pr-3.5 text-xs text-white focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2 pl-9 pr-3.5 text-xs text-white focus:border-blue-500 focus:outline-none"
               />
               <Clock className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-neutral-500" />
             </div>
@@ -363,7 +363,7 @@ export function GrantAccessModal({
               value={adminNotes}
               onChange={(e) => setAdminNotes(e.target.value)}
               placeholder="Contoh: Media Reviewer, Giveaway Pemenang IG, Juri Festival"
-              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
             />
           </div>
 

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MapPin, Building2, ExternalLink, ChevronDown, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, getSafeExternalUrl } from '@/lib/utils';
 import type { AdminEventItem, EventVenueItem } from '../../types';
 
 export interface EventVenueCellProps {
@@ -145,7 +145,7 @@ export function EventVenueCell({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-in slide-in-from-bottom duration-250 flex max-h-[85vh] w-full flex-col rounded-t-3xl border-t border-neutral-800 bg-[#0B0E14] p-5 shadow-2xl"
+            className="animate-in slide-in-from-bottom duration-250 flex max-h-[85vh] w-full flex-col rounded-t-3xl border-t border-neutral-800 bg-vercel-card p-5 shadow-2xl"
           >
             {/* Handle Drag Bar */}
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-neutral-700/80" />
@@ -216,21 +216,25 @@ export function EventVenueCell({
 
                     <div className="mt-2 flex items-center justify-between border-t border-neutral-800/60 pt-2 text-[11px]">
                       <span className="text-neutral-300">
-                        🎟️ {sessionCount} Sesi Tayang{' '}
+                        {sessionCount} Sesi Tayang{' '}
                         {uniqueStudios.length > 0 && `(${uniqueStudios.join(', ')})`}
                       </span>
 
-                      {venue.google_maps_url && (
-                        <a
-                          href={venue.google_maps_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-blue-400"
-                        >
-                          <span>Buka Peta</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
+                      {(() => {
+                        const safeMapsUrl = getSafeExternalUrl(venue.google_maps_url);
+                        if (!safeMapsUrl) return null;
+                        return (
+                          <a
+                            href={safeMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-blue-400"
+                          >
+                            <span>Buka Peta</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        );
+                      })()}
                     </div>
                   </div>
                 );
@@ -257,7 +261,7 @@ export function EventVenueCell({
           ───────────────────────────────────────────────────────────── */}
       <div
         className={cn(
-          'absolute left-0 z-50 hidden w-72 rounded-xl border border-neutral-800/90 bg-[#0D111A]/95 p-3.5 shadow-2xl backdrop-blur-md transition-all duration-200 sm:block sm:w-80',
+          'absolute left-0 z-50 hidden w-72 rounded-xl border border-neutral-800/90 bg-vercel-elevated/95 p-3.5 shadow-2xl backdrop-blur-md transition-all duration-200 sm:block sm:w-80',
           openUpward ? 'bottom-full mb-2.5 origin-bottom' : 'top-full mt-2.5 origin-top',
           isOpen
             ? 'pointer-events-auto visible scale-100 opacity-100'
@@ -267,7 +271,7 @@ export function EventVenueCell({
         {/* Indicator Arrow */}
         <div
           className={cn(
-            'absolute left-6 h-2 w-2 rotate-45 bg-[#0D111A]',
+            'absolute left-6 h-2 w-2 rotate-45 bg-vercel-elevated',
             openUpward
               ? '-bottom-1 border-b border-r border-neutral-800/90'
               : '-top-1 border-l border-t border-neutral-800/90'
@@ -331,22 +335,26 @@ export function EventVenueCell({
 
                 <div className="mt-1.5 flex items-center justify-between border-t border-neutral-800/40 pt-1.5 text-[10px]">
                   <span className="text-neutral-400">
-                    🎟️ {sessionCount} Sesi{' '}
+                    {sessionCount} Sesi{' '}
                     {uniqueStudios.length > 0 && `(${uniqueStudios.join(', ')})`}
                   </span>
 
-                  {venue.google_maps_url && (
-                    <a
-                      href={venue.google_maps_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-0.5 font-medium text-blue-400 hover:underline"
-                    >
-                      <span>Peta</span>
-                      <ExternalLink className="h-2.5 w-2.5" />
-                    </a>
-                  )}
+                  {(() => {
+                    const safeMapsUrl = getSafeExternalUrl(venue.google_maps_url);
+                    if (!safeMapsUrl) return null;
+                    return (
+                      <a
+                        href={safeMapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-0.5 font-medium text-blue-400 hover:underline"
+                      >
+                        <span>Peta</span>
+                        <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    );
+                  })()}
                 </div>
               </div>
             );

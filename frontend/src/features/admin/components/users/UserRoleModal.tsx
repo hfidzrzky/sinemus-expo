@@ -70,9 +70,9 @@ function UserRoleModalContent({
       />
 
       {/* Modal Dialog */}
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] shadow-2xl">
+      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-neutral-800 bg-[#0D111A] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-neutral-800 bg-vercel-elevated px-6 py-4">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 text-blue-400" />
             <h2 className="font-display text-base font-bold text-white">
@@ -91,7 +91,7 @@ function UserRoleModalContent({
         {/* Body */}
         <form onSubmit={handleSubmit} className="space-y-4 p-6 text-xs">
           {/* User Info Box */}
-          <div className="space-y-1 rounded-xl border border-neutral-800 bg-[#0D111A] p-3.5">
+          <div className="space-y-1 rounded-xl border border-neutral-800 bg-vercel-elevated p-3.5">
             <span className="block text-sm font-bold text-white">{user.name}</span>
             <span className="block font-mono text-[11px] text-neutral-400">{user.email}</span>
             <span className="mt-1 inline-block rounded bg-neutral-800 px-2 py-0.5 text-[10px] font-bold text-neutral-300">
@@ -110,7 +110,7 @@ function UserRoleModalContent({
               className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
                 selectedRole === 'customer'
                   ? 'border-blue-500/50 bg-blue-500/10'
-                  : 'border-neutral-800 bg-[#0D111A] hover:border-neutral-700'
+                  : 'border-neutral-800 bg-vercel-elevated hover:border-neutral-700'
               }`}
             >
               <input
@@ -135,7 +135,7 @@ function UserRoleModalContent({
               className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
                 selectedRole === 'super_admin'
                   ? 'border-emerald-500/50 bg-emerald-500/10'
-                  : 'border-neutral-800 bg-[#0D111A] hover:border-neutral-700'
+                  : 'border-neutral-800 bg-vercel-elevated hover:border-neutral-700'
               }`}
             >
               <input

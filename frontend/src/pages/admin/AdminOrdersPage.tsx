@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   AlertCircle,
@@ -20,6 +20,7 @@ import {
   OrderDetailDrawer,
   type AdminOrderItem,
 } from '@/features/admin';
+import { useScrollReveal } from '@/hooks';
 
 export interface AdminOrdersPageProps {
   onNavigate?: (path: string) => void;
@@ -28,6 +29,9 @@ export interface AdminOrdersPageProps {
 export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element {
   // Filter states
   const [selectedType, setSelectedType] = useState<'all' | 'ticket' | 'movie_rental'>('all');
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(pageRef, []);
   const [selectedStatus, setSelectedStatus] = useState<
     'all' | 'pending' | 'paid' | 'expired' | 'failed'
   >('all');
@@ -122,22 +126,40 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
         'Status Check-In',
       ];
 
+      const escapeCsvCell = (value: string | number | null | undefined): string => {
+        const raw = value === null || value === undefined || value === '' ? '-' : String(value);
+        const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+        return `"${neutralized.replace(/"/g, '""')}"`;
+      };
+
       const rows = orders.map((o) => [
-        `"${o.order_id}"`,
-        `"${o.order_type === 'ticket' ? 'Tiket Event' : 'Sewa VoD'}"`,
-        `"${o.created_at ? new Date(o.created_at).toLocaleString('id-ID') : '-'}"`,
-        `"${o.paid_at ? new Date(o.paid_at).toLocaleString('id-ID') : '-'}"`,
-        `"${o.user_name || '-'}"`,
-        `"${o.user_email || '-'}"`,
-        `"${o.user_phone || '-'}"`,
-        `"${(o.item_title || '-').replace(/"/g, '""')}"`,
-        `"${Array.isArray(o.seat_codes) && o.seat_codes.length > 0 ? o.seat_codes.join(', ') : o.order_type === 'ticket' ? 'General Admission (Tanpa Kursi)' : 'Sewa Film VoD'}"`,
+        escapeCsvCell(o.order_id),
+        escapeCsvCell(o.order_type === 'ticket' ? 'Tiket Event' : 'Sewa VoD'),
+        escapeCsvCell(o.created_at ? new Date(o.created_at).toLocaleString('id-ID') : '-'),
+        escapeCsvCell(o.paid_at ? new Date(o.paid_at).toLocaleString('id-ID') : '-'),
+        escapeCsvCell(o.user_name),
+        escapeCsvCell(o.user_email),
+        escapeCsvCell(o.user_phone),
+        escapeCsvCell(o.item_title),
+        escapeCsvCell(
+          Array.isArray(o.seat_codes) && o.seat_codes.length > 0
+            ? o.seat_codes.join(', ')
+            : o.order_type === 'ticket'
+              ? 'General Admission (Tanpa Kursi)'
+              : 'Sewa Film VoD'
+        ),
         Number(o.gross_amount) || 0,
         Number(o.discount_amount) || 0,
         Number(o.net_amount) || 0,
-        `"${(o.payment_status || 'pending').toUpperCase()}"`,
-        `"${o.payment_type || '-'}"`,
-        `"${o.order_type === 'ticket' ? (o.checkin_status === 'checked_in' ? 'CHECKED_IN' : 'PENDING') : '-'}"`,
+        escapeCsvCell((o.payment_status || 'pending').toUpperCase()),
+        escapeCsvCell(o.payment_type),
+        escapeCsvCell(
+          o.order_type === 'ticket'
+            ? o.checkin_status === 'checked_in'
+              ? 'CHECKED_IN'
+              : 'PENDING'
+            : '-'
+        ),
       ]);
 
       const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
@@ -163,9 +185,12 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Header & Quick Stats */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div>
           <h1 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
             Riwayat Transaksi & Audit Keuangan
@@ -177,7 +202,7 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
 
         {/* Quick Summary Pill Box */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="rounded-xl border border-neutral-800 bg-[#0B0E14] px-3.5 py-2">
+          <div className="rounded-xl border border-neutral-800 bg-vercel-card px-3.5 py-2">
             <span className="block text-[10px] font-medium text-neutral-400">
               Omzet Paid (Tampil)
             </span>
@@ -185,7 +210,7 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
               Rp {summaryStats.totalNet.toLocaleString('id-ID')}
             </span>
           </div>
-          <div className="rounded-xl border border-neutral-800 bg-[#0B0E14] px-3.5 py-2">
+          <div className="rounded-xl border border-neutral-800 bg-vercel-card px-3.5 py-2">
             <span className="block text-[10px] font-medium text-neutral-400">Rasio Sukses</span>
             <span className="font-mono text-xs font-bold text-white">
               {summaryStats.paidCount} / {orders.length} Paid
@@ -211,43 +236,48 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
       </div>
 
       {/* Filter Bar Component */}
-      <OrderFilterBar
-        selectedType={selectedType}
-        onTypeChange={(type) => {
-          setSelectedType(type);
-          setPage(1);
-        }}
-        selectedStatus={selectedStatus}
-        onStatusChange={(status) => {
-          setSelectedStatus(status);
-          setPage(1);
-        }}
-        searchTerm={searchTerm}
-        onSearchChange={(search) => {
-          setSearchTerm(search);
-          setPage(1);
-        }}
-        startDate={startDate}
-        onStartDateChange={(start) => {
-          setStartDate(start);
-          setPage(1);
-        }}
-        endDate={endDate}
-        onEndDateChange={(end) => {
-          setEndDate(end);
-          setPage(1);
-        }}
-        onResetFilters={handleResetFilters}
-        onExportCsv={handleExportCsv}
-        isExporting={isExporting}
-        totalOrdersCount={orders.length}
-      />
+      <div data-reveal>
+        <OrderFilterBar
+          selectedType={selectedType}
+          onTypeChange={(type) => {
+            setSelectedType(type);
+            setPage(1);
+          }}
+          selectedStatus={selectedStatus}
+          onStatusChange={(status) => {
+            setSelectedStatus(status);
+            setPage(1);
+          }}
+          searchTerm={searchTerm}
+          onSearchChange={(search) => {
+            setSearchTerm(search);
+            setPage(1);
+          }}
+          startDate={startDate}
+          onStartDateChange={(start) => {
+            setStartDate(start);
+            setPage(1);
+          }}
+          endDate={endDate}
+          onEndDateChange={(end) => {
+            setEndDate(end);
+            setPage(1);
+          }}
+          onResetFilters={handleResetFilters}
+          onExportCsv={handleExportCsv}
+          isExporting={isExporting}
+          totalOrdersCount={orders.length}
+        />
+      </div>
 
       {/* Transactions Table Container */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14]">
+      <div
+        data-reveal
+        className="overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card"
+      >
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] text-left text-xs">
-            <thead className="border-b border-neutral-800 bg-[#0D111A] text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+            <thead className="border-b border-neutral-800 bg-vercel-elevated text-[11px] font-bold uppercase tracking-wider text-neutral-400">
               <tr>
                 <th className="px-6 py-4">
                   <div className="flex items-center gap-1">
@@ -391,7 +421,7 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
                           </span>
                         </div>
                       ) : (
-                        <span className="block text-[10px] font-medium text-purple-400">
+                        <span className="block text-[10px] font-medium text-sinemus-blue-light">
                           Akses Streaming Digital (VoD)
                         </span>
                       )}
@@ -479,7 +509,7 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
         </div>
 
         {/* Pagination & Footer Meta */}
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-neutral-800 bg-[#0D111A] px-6 py-4 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-neutral-800 bg-vercel-elevated px-6 py-4 sm:flex-row">
           <div className="text-xs text-neutral-400">
             Menampilkan <strong className="font-semibold text-white">{meta.from || 0}</strong> -{' '}
             <strong className="font-semibold text-white">{meta.to || 0}</strong> dari{' '}
@@ -491,7 +521,7 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={meta.current_page <= 1 || isLoading}
-              className="inline-flex items-center gap-1 rounded-lg border border-neutral-800 bg-[#0B0E14] px-3 py-1.5 text-xs font-semibold text-neutral-300 transition hover:bg-[#131926] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg border border-neutral-800 bg-vercel-card px-3 py-1.5 text-xs font-semibold text-neutral-300 transition hover:bg-vercel-overlay hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
               <span>Sebelumnya</span>
@@ -505,7 +535,7 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
               type="button"
               onClick={() => setPage((p) => Math.min(meta.last_page, p + 1))}
               disabled={meta.current_page >= meta.last_page || isLoading}
-              className="inline-flex items-center gap-1 rounded-lg border border-neutral-800 bg-[#0B0E14] px-3 py-1.5 text-xs font-semibold text-neutral-300 transition hover:bg-[#131926] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg border border-neutral-800 bg-vercel-card px-3 py-1.5 text-xs font-semibold text-neutral-300 transition hover:bg-vercel-overlay hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <span>Berikutnya</span>
               <ChevronRight className="h-4 w-4" />

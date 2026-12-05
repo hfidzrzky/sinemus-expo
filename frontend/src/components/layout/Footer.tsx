@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Instagram, Youtube, X, MessageCircle } from 'lucide-react';
 import { usePublicSettingsQuery } from '@/features/admin';
+import { useScrollReveal } from '@/hooks';
+import { acquireBodyScrollLock, getSafeExternalUrl } from '@/lib/utils';
 
 interface FooterProps {
   onNavigate?: (path: string) => void;
@@ -58,6 +60,8 @@ export function Footer({
     window.location.pathname = path;
   },
 }: FooterProps): React.JSX.Element {
+  const footerRef = useRef<HTMLElement>(null);
+  useScrollReveal(footerRef);
   const [activeModal, setActiveModal] = useState<InfoModalType>(null);
   const { data: publicSettings } = usePublicSettingsQuery();
 
@@ -70,54 +74,58 @@ export function Footer({
     publicSettings?.public_contact?.whatsapp_prefill_template ||
     'Halo Sinemus, saya mengalami kendala terkait pemesanan tiket/pemutaran...';
   const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waTemplate)}`;
-  const instagramUrl =
-    publicSettings?.public_contact?.social_media?.instagram || 'https://instagram.com/sinemus.id';
-  const tiktokUrl =
-    publicSettings?.public_contact?.social_media?.tiktok || 'https://tiktok.com/@sinemus.id';
-  const youtubeUrl =
-    publicSettings?.public_contact?.social_media?.youtube || 'https://youtube.com/@sinemusscreen';
+  const instagramUrl = getSafeExternalUrl(
+    publicSettings?.public_contact?.social_media?.instagram || 'https://instagram.com/sinemus.id'
+  );
+  const tiktokUrl = getSafeExternalUrl(
+    publicSettings?.public_contact?.social_media?.tiktok || 'https://tiktok.com/@sinemus.id'
+  );
+  const youtubeUrl = getSafeExternalUrl(
+    publicSettings?.public_contact?.social_media?.youtube || 'https://youtube.com/@sinemusscreen'
+  );
   const supportEmail = publicSettings?.public_contact?.support_email || 'support@sinemus.id';
   const operatingHours = publicSettings?.public_contact?.operating_hours;
 
-  // Close modal on Escape key press
+  // Close modal on Escape key press & safely manage body scroll lock
   useEffect(() => {
+    if (!activeModal) return;
+
+    const releaseScrollLock = acquireBodyScrollLock();
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveModal(null);
       }
     };
-    if (activeModal) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = '';
-    }
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      releaseScrollLock();
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [activeModal]);
 
   return (
     <>
-      <footer className="relative z-30 mt-auto w-full border-t border-neutral-900 bg-black text-neutral-400">
+      <footer
+        ref={footerRef}
+        className="relative z-30 mt-auto w-full border-t border-neutral-900 bg-black text-neutral-400"
+      >
         <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           {/* Main Grid: 12 Columns */}
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-12 lg:gap-12">
+          <div data-reveal-stagger className="grid grid-cols-1 gap-10 md:grid-cols-12 lg:gap-12">
             {/* Kolom 1: Brand & Tagline Sinematik (4 Cols) */}
-            <div className="flex flex-col gap-4 md:col-span-5 lg:col-span-4">
+            <div data-reveal-item className="flex flex-col gap-4 md:col-span-5 lg:col-span-4">
               <button
                 type="button"
                 onClick={() => onNavigate('/')}
-                className="group flex w-max items-center gap-3 text-left focus:outline-none"
+                className="group flex w-max items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 aria-label="Beranda Sinemus"
               >
                 <img
                   src="/sinemus-logo.png"
                   alt="Sinemus Logo"
-                  className="h-8 w-8 object-contain transition-transform duration-200 group-hover:scale-105"
+                  className="h-8 w-8 object-contain"
                 />
-                <span className="font-display text-lg font-bold tracking-widest text-white">
+                <span className="font-display text-lg font-bold tracking-tight text-white">
                   SINEMUS SCREEN
                 </span>
               </button>
@@ -129,8 +137,8 @@ export function Footer({
             </div>
 
             {/* Kolom 2: Navigasi & Jelajah (2 Cols) */}
-            <div className="flex flex-col gap-3 md:col-span-2 lg:col-span-2">
-              <h3 className="w-max border-b border-neutral-800 pb-1.5 text-xs font-semibold uppercase tracking-widest text-neutral-300">
+            <div data-reveal-item className="flex flex-col gap-3 md:col-span-2 lg:col-span-2">
+              <h3 className="w-max border-b border-neutral-800 pb-1.5 text-xs font-semibold tracking-normal text-neutral-300">
                 Navigasi
               </h3>
               <nav className="flex flex-col gap-2.5 text-xs text-neutral-400 sm:text-sm">
@@ -166,8 +174,8 @@ export function Footer({
             </div>
 
             {/* Kolom 3: Ketentuan & Panduan (3 Cols) */}
-            <div className="flex flex-col gap-3 md:col-span-2 lg:col-span-3">
-              <h3 className="w-max border-b border-neutral-800 pb-1.5 text-xs font-semibold uppercase tracking-widest text-neutral-300">
+            <div data-reveal-item className="flex flex-col gap-3 md:col-span-2 lg:col-span-3">
+              <h3 className="w-max border-b border-neutral-800 pb-1.5 text-xs font-semibold tracking-normal text-neutral-300">
                 Informasi
               </h3>
               <nav className="flex flex-col gap-2.5 text-xs text-neutral-400 sm:text-sm">
@@ -196,9 +204,9 @@ export function Footer({
             </div>
 
             {/* Kolom 4: Layanan Pengguna & Ikuti Kami (3 Cols) */}
-            <div className="flex flex-col gap-4 md:col-span-3 lg:col-span-3">
+            <div data-reveal-item className="flex flex-col gap-4 md:col-span-3 lg:col-span-3">
               <div className="flex flex-col gap-2.5">
-                <h3 className="w-max border-b border-neutral-800 pb-1.5 text-xs font-semibold uppercase tracking-widest text-neutral-300">
+                <h3 className="w-max border-b border-neutral-800 pb-1.5 text-xs font-semibold tracking-normal text-neutral-300">
                   Layanan Pengguna
                 </h3>
                 <p className="text-xs leading-relaxed text-neutral-400">
@@ -221,7 +229,7 @@ export function Footer({
                   href={waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-max items-center gap-2 rounded-lg border border-neutral-700/80 bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-neutral-200 shadow-sm transition-all duration-200 hover:border-emerald-500/60 hover:bg-neutral-800 hover:text-emerald-400 active:scale-95"
+                  className="inline-flex w-max items-center gap-2 rounded-lg border border-neutral-700/80 bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-neutral-200 shadow-sm transition-[border-color,background-color,color,transform] duration-200 hover:border-emerald-500/60 hover:bg-neutral-800 hover:text-emerald-400 active:scale-[0.98]"
                 >
                   <MessageCircle className="h-4 w-4 text-emerald-400" />
                   <span>Hubungi via WhatsApp</span>
@@ -279,7 +287,10 @@ export function Footer({
           </div>
 
           {/* Bottom Bar: Copyright & Locale */}
-          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-neutral-900 pt-8 text-xs text-neutral-500 sm:flex-row">
+          <div
+            data-reveal="block"
+            className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-neutral-900 pt-8 text-xs text-neutral-500 sm:flex-row"
+          >
             <p>© {new Date().getFullYear()} PT Sinemus Indonesia. Seluruh hak cipta dilindungi.</p>
             <div className="flex items-center gap-3">
               <span>Indonesia</span>
@@ -305,10 +316,13 @@ export function Footer({
               />
 
               {/* Modal Container */}
-              <div className="relative z-10 w-full max-w-lg rounded-2xl border border-neutral-800 bg-neutral-950 p-6 shadow-2xl sm:p-8">
+              <div
+                data-lenis-prevent
+                className="relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-neutral-800 bg-neutral-950 p-6 shadow-2xl sm:p-8"
+              >
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-widest text-[#0066FF]">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-sinemus-blue">
                       {modalInfo.category}
                     </span>
                     <h3 className="mt-1 text-lg font-bold text-white">{modalInfo.title}</h3>
@@ -316,7 +330,7 @@ export function Footer({
                   <button
                     type="button"
                     onClick={() => setActiveModal(null)}
-                    className="rounded-lg p-1 text-neutral-400 transition-colors hover:bg-neutral-900 hover:text-white focus:outline-none"
+                    className="rounded-lg p-1 text-neutral-400 transition-colors hover:bg-neutral-900 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF]"
                     aria-label="Tutup modal"
                   >
                     <X className="h-5 w-5" />

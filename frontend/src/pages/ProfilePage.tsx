@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   User as UserIcon,
   Mail,
@@ -13,6 +13,7 @@ import {
   LogIn,
 } from 'lucide-react';
 import { useAuth, useUserProfileForm } from '@/features/auth';
+import { useScrollReveal } from '@/hooks';
 import { tokenStorage } from '@/lib/token-storage';
 import { cn } from '@/lib/utils';
 
@@ -21,9 +22,12 @@ interface ProfilePageProps {
 }
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
+  const pageRef = useRef<HTMLDivElement>(null);
   const { currentUser, isLoading, logout, openAuthModal, openPhoneCompletionModal } = useAuth();
   const { name, setName, birthDate, setBirthDate, isSaving, hasChanges, handleSave } =
     useUserProfileForm();
+
+  useScrollReveal(pageRef, [Boolean(currentUser), isLoading]);
 
   // Sesi sedang di-load ulang (re-hydrating) dari token storage: jangan tampilkan unauthenticated view
   if (isLoading && tokenStorage.hasToken()) {
@@ -40,7 +44,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
 
   if (!currentUser) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-20 text-center">
+      <div ref={pageRef} data-reveal="heading" className="mx-auto max-w-lg px-4 py-20 text-center">
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-neutral-800 bg-neutral-900 text-[#0066FF] shadow-lg">
           <UserIcon className="h-8 w-8" />
         </div>
@@ -73,7 +77,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <div ref={pageRef} className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       {/* 1. Breadcrumb & Back Navigation */}
       <div className="flex items-center justify-between">
         <button
@@ -87,7 +91,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       </div>
 
       {/* 2. Page Header */}
-      <div className="space-y-2">
+      <div data-reveal="heading" className="space-y-2">
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           Profil Akun Saya
         </h1>
@@ -96,9 +100,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+      <div data-reveal-stagger className="grid grid-cols-1 gap-8 md:grid-cols-3">
         {/* Left Column: Avatar & Overview Card */}
-        <div className="space-y-6 md:col-span-1">
+        <div data-reveal-item className="space-y-6 md:col-span-1">
           <div className="space-y-4 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-6 text-center">
             {currentUser.avatar_url ? (
               <img
@@ -107,7 +111,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 className="mx-auto h-24 w-24 rounded-full border-2 border-neutral-700 object-cover shadow-lg"
               />
             ) : (
-              <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-3xl font-bold text-white shadow-lg">
+              <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-sinemus-blue/30 bg-sinemus-blue/15 text-3xl font-bold text-sinemus-blue-light shadow-vercel-card">
                 {currentUser.name.charAt(0).toUpperCase()}
               </div>
             )}
@@ -148,7 +152,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         </div>
 
         {/* Right Column: Edit Profile Form */}
-        <div className="space-y-6 md:col-span-2">
+        <div data-reveal-item className="space-y-6 md:col-span-2">
           <div className="space-y-6 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-6 sm:p-8">
             <div className="border-b border-neutral-800 pb-4">
               <h2 className="font-display text-lg font-bold text-white">Informasi Data Diri</h2>

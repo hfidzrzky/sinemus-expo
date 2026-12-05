@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -13,6 +13,7 @@ import {
   type AdminBannerDisplayMode,
   type CreateBannerPayload,
 } from '@/features/admin';
+import { useScrollReveal } from '@/hooks';
 
 export interface AdminBannerEditorPageProps {
   bannerId?: number;
@@ -130,6 +131,9 @@ function AdminBannerEditorForm({
 
   const createMutation = useCreateBannerMutation();
   const updateMutation = useUpdateBannerMutation();
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(pageRef, [isLoadingBanner]);
 
   // Auto-fill saat memilih referensi Film
   const handleMovieSelect = (selectedId: string) => {
@@ -395,14 +399,17 @@ function AdminBannerEditorForm({
   }
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Header Halaman & Navigasi */}
-      <div className="flex flex-col gap-4 border-b border-neutral-800 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-4 border-b border-neutral-800 pb-5 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => onNavigate('/admin/banners')}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-800 bg-[#0B0E14] text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-800 bg-vercel-card text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
             title="Kembali ke Daftar Banner"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -444,11 +451,11 @@ function AdminBannerEditorForm({
       {/* Grid Konten: 2 Kolom di Desktop (Formulir & Live Preview Sticky), 1 Kolom di Mobile */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Formulir Pengaturan Banner (Kolom Kiri - 7 Kolom) */}
-        <div className="lg:col-span-7">
+        <div data-reveal className="lg:col-span-7">
           <form
             id="banner-editor-form"
             onSubmit={handleSubmit}
-            className="space-y-6 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5 sm:p-6"
+            className="space-y-6 rounded-2xl border border-neutral-800 bg-vercel-card p-5 sm:p-6"
           >
             {/* Mode Tampilan Switch (3 Pilihan: Sorotan, Rich Content, Image Only) */}
             <div>
@@ -462,7 +469,7 @@ function AdminBannerEditorForm({
                   className={`rounded-xl border p-3 text-left transition ${
                     isSpotlight
                       ? 'border-blue-500 bg-blue-500/10 text-white shadow-sm ring-1 ring-blue-500/50'
-                      : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:border-neutral-700 hover:text-white'
+                      : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:border-neutral-700 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -482,13 +489,15 @@ function AdminBannerEditorForm({
                   onClick={() => handleDisplayModeSelect('rich_content')}
                   className={`rounded-xl border p-3 text-left transition ${
                     displayMode === 'rich_content'
-                      ? 'border-indigo-500 bg-indigo-500/10 text-white shadow-sm ring-1 ring-indigo-500/50'
-                      : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:border-neutral-700 hover:text-white'
+                      ? 'border-sinemus-blue bg-sinemus-blue/10 text-white shadow-sm ring-1 ring-sinemus-blue/50'
+                      : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:border-neutral-700 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="block text-xs font-bold text-indigo-400">Rich Content</span>
-                    <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-semibold text-indigo-300">
+                    <span className="block text-xs font-bold text-sinemus-blue-light">
+                      Rich Content
+                    </span>
+                    <span className="rounded bg-sinemus-blue/20 px-1.5 py-0.5 text-[9px] font-semibold text-sinemus-blue-light">
                       Promo
                     </span>
                   </div>
@@ -504,7 +513,7 @@ function AdminBannerEditorForm({
                   className={`rounded-xl border p-3 text-left transition ${
                     isImageOnly
                       ? 'border-neutral-400 bg-white/5 text-white shadow-sm ring-1 ring-neutral-400/50'
-                      : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:border-neutral-700 hover:text-white'
+                      : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:border-neutral-700 hover:text-white'
                   }`}
                 >
                   <span className="block text-xs font-bold text-neutral-200">Image Only</span>
@@ -531,7 +540,7 @@ function AdminBannerEditorForm({
             </div>
 
             {/* Hubungkan ke Film / Event (Aksi Navigasi) */}
-            <div className="space-y-4 rounded-xl border border-neutral-800/80 bg-[#080B10] p-4">
+            <div className="space-y-4 rounded-xl border border-neutral-800/80 bg-vercel-canvas p-4">
               <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400">
                 Target Klik & Integrasi Data
               </label>
@@ -552,7 +561,7 @@ function AdminBannerEditorForm({
                       className={`rounded-lg border py-2 text-xs font-semibold transition ${
                         linkType === type
                           ? 'border-blue-500 bg-blue-500/10 text-blue-400'
-                          : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:text-white'
+                          : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:text-white'
                       }`}
                     >
                       {type === 'event'
@@ -573,7 +582,7 @@ function AdminBannerEditorForm({
                   <select
                     value={eventId}
                     onChange={(e) => handleEventSelect(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white outline-none transition focus:border-blue-500"
                   >
                     <option value="">-- Pilih Event Bioskop --</option>
                     {isLoadingEvents ? (
@@ -600,7 +609,7 @@ function AdminBannerEditorForm({
                   <select
                     value={movieId}
                     onChange={(e) => handleMovieSelect(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white outline-none transition focus:border-blue-500"
                   >
                     <option value="">-- Pilih Film VoD --</option>
                     {isLoadingMovies ? (
@@ -630,7 +639,7 @@ function AdminBannerEditorForm({
                     value={targetUrl}
                     onChange={(e) => setTargetUrl(e.target.value)}
                     placeholder="https://... atau /events/slug"
-                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
                   />
                 </div>
               )}
@@ -638,7 +647,7 @@ function AdminBannerEditorForm({
 
             {/* Mode Sorotan: Pengaturan Tombol Aksi (CTA) */}
             {isSpotlight && (
-              <div className="rounded-xl border border-neutral-800/80 bg-[#080B10] p-4">
+              <div className="rounded-xl border border-neutral-800/80 bg-vercel-canvas p-4">
                 <label className="block text-xs font-semibold text-neutral-300">
                   Teks Tombol Aksi (CTA)
                 </label>
@@ -647,7 +656,7 @@ function AdminBannerEditorForm({
                   value={buttonText}
                   onChange={(e) => setButtonText(e.target.value)}
                   placeholder={linkType === 'event' ? 'Pesan Tiket Sekarang' : 'Sewa Film Sekarang'}
-                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
                 />
                 <span className="mt-1 block text-[11px] text-neutral-500">
                   Label tombol aksi pada pratinjau carousel beranda publik.
@@ -657,12 +666,12 @@ function AdminBannerEditorForm({
 
             {/* Mode Rich Content: Input Judul, Badge, Subtitle, dan CTA */}
             {displayMode === 'rich_content' && (
-              <div className="space-y-4 rounded-xl border border-neutral-800/80 bg-[#080B10] p-4">
+              <div className="space-y-4 rounded-xl border border-neutral-800/80 bg-vercel-canvas p-4">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400">
                     Tipografi & Konten Promosi
                   </label>
-                  <span className="rounded bg-indigo-500/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+                  <span className="rounded bg-sinemus-blue/20 px-2 py-0.5 text-[10px] font-semibold text-sinemus-blue-light">
                     Mode Rich Content
                   </span>
                 </div>
@@ -679,7 +688,7 @@ function AdminBannerEditorForm({
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="Contoh: Promo Spesial Akhir Pekan"
-                      className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
+                      className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
                     />
                   </div>
                   <div>
@@ -691,7 +700,7 @@ function AdminBannerEditorForm({
                       value={badgeText}
                       onChange={(e) => setBadgeText(e.target.value)}
                       placeholder="Contoh: DISKON EKSKLUSIF"
-                      className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
+                      className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
                     />
                     <span className="mt-1 block text-[11px] text-neutral-500">
                       Ditampilkan sebagai tag melayang di sudut kiri atas banner penonton.
@@ -708,7 +717,7 @@ function AdminBannerEditorForm({
                     value={subtitle}
                     onChange={(e) => setSubtitle(e.target.value)}
                     placeholder="Contoh: Dapatkan voucher sewa film hingga 50% untuk film pilihan."
-                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
                   />
                 </div>
 
@@ -721,7 +730,7 @@ function AdminBannerEditorForm({
                     value={buttonText}
                     onChange={(e) => setButtonText(e.target.value)}
                     placeholder="Contoh: Klaim Promo Sekarang"
-                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none transition focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -738,7 +747,7 @@ function AdminBannerEditorForm({
                   min={1}
                   value={orderPriority}
                   onChange={(e) => setOrderPriority(Number(e.target.value))}
-                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white outline-none transition focus:border-blue-500"
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white outline-none transition focus:border-blue-500"
                 />
                 <span className="mt-1 block text-[11px] text-neutral-500">
                   Angka lebih kecil tampil lebih awal pada carousel.

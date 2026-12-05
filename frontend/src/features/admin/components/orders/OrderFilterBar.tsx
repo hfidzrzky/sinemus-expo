@@ -88,11 +88,11 @@ export function OrderFilterBar({
     `rounded-lg border px-2.5 py-1 font-medium transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] ${
       isActive
         ? 'border-[#0066FF]/40 bg-[#0066FF]/15 font-semibold text-blue-400'
-        : 'border-transparent text-neutral-400 hover:bg-[#0D111A] hover:text-white'
+        : 'border-transparent text-neutral-400 hover:bg-vercel-elevated hover:text-white'
     }`;
 
   return (
-    <div className="space-y-4 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-4 sm:p-5">
+    <div className="space-y-4 rounded-2xl border border-neutral-800 bg-vercel-card p-4 sm:p-5">
       {/* Baris 1: Pencarian, Date Picker, & Tombol Export */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Input Pencarian */}
@@ -103,7 +103,7 @@ export function OrderFilterBar({
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Cari Order ID, nama pembeli, email, atau no WA..."
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2.5 pl-10 pr-9 text-xs text-white placeholder-neutral-500 outline-none transition-colors focus:border-[#0066FF] focus:ring-1 focus:ring-[#0066FF]"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2.5 pl-10 pr-9 text-xs text-white placeholder-neutral-500 outline-none transition-colors focus:border-[#0066FF] focus:ring-1 focus:ring-[#0066FF]"
           />
           {searchTerm && (
             <button
@@ -120,7 +120,7 @@ export function OrderFilterBar({
         {/* Date Range & Export */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Tanggal Mulai */}
-          <div className="flex items-center gap-1 rounded-xl border border-neutral-800 bg-[#0D111A] px-2.5 py-1.5 text-xs text-neutral-300">
+          <div className="flex items-center gap-1 rounded-xl border border-neutral-800 bg-vercel-elevated px-2.5 py-1.5 text-xs text-neutral-300">
             <Calendar className="h-3.5 w-3.5 text-neutral-500" />
             <span className="text-[10px] text-neutral-500">Dari:</span>
             <input
@@ -132,7 +132,7 @@ export function OrderFilterBar({
           </div>
 
           {/* Tanggal Akhir */}
-          <div className="flex items-center gap-1 rounded-xl border border-neutral-800 bg-[#0D111A] px-2.5 py-1.5 text-xs text-neutral-300">
+          <div className="flex items-center gap-1 rounded-xl border border-neutral-800 bg-vercel-elevated px-2.5 py-1.5 text-xs text-neutral-300">
             <span className="text-[10px] text-neutral-500">Sampai:</span>
             <input
               type="date"
@@ -212,7 +212,7 @@ export function OrderFilterBar({
         <div
           role="tablist"
           aria-label="Filter kategori transaksi"
-          className="flex flex-wrap items-center gap-1 rounded-xl border border-neutral-800 bg-[#0D111A] p-1"
+          className="flex flex-wrap items-center gap-1 rounded-xl border border-neutral-800 bg-vercel-elevated p-1"
         >
           <button
             type="button"
@@ -222,7 +222,7 @@ export function OrderFilterBar({
             className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] ${
               selectedType === 'all'
                 ? 'bg-[#0066FF] text-white'
-                : 'text-neutral-400 hover:bg-[#131926] hover:text-white'
+                : 'text-neutral-400 hover:bg-vercel-overlay hover:text-white'
             }`}
           >
             Semua
@@ -235,7 +235,7 @@ export function OrderFilterBar({
             className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] ${
               selectedType === 'ticket'
                 ? 'bg-[#0066FF] text-white'
-                : 'text-neutral-400 hover:bg-[#131926] hover:text-white'
+                : 'text-neutral-400 hover:bg-vercel-overlay hover:text-white'
             }`}
           >
             Event
@@ -248,7 +248,7 @@ export function OrderFilterBar({
             className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] ${
               selectedType === 'movie_rental'
                 ? 'bg-[#0066FF] text-white'
-                : 'text-neutral-400 hover:bg-[#131926] hover:text-white'
+                : 'text-neutral-400 hover:bg-vercel-overlay hover:text-white'
             }`}
           >
             Film
@@ -280,7 +280,7 @@ export function OrderFilterBar({
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] ${
                   isActive
                     ? 'border-[#0066FF]/50 bg-[#0066FF]/15 font-semibold text-white'
-                    : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:border-neutral-700 hover:bg-[#131926] hover:text-white'
+                    : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:border-neutral-700 hover:bg-vercel-overlay hover:text-white'
                 }`}
               >
                 {dotClass && (

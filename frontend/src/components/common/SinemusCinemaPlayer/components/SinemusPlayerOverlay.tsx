@@ -24,7 +24,7 @@ export const SinemusPlayerOverlay: React.FC<SinemusPlayerOverlayProps> = ({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white shadow-lg shadow-blue-600/30 transition-colors hover:bg-blue-500 active:scale-95"
+          className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-sinemus-blue px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-sinemus-blue-hover active:scale-[0.98]"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           <span>Muat Ulang Video</span>

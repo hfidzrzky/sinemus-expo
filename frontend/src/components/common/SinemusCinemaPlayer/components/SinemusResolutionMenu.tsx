@@ -24,7 +24,7 @@ export const SinemusResolutionMenu: React.FC<SinemusResolutionMenuProps> = ({
       {/* Backdrop penutup klik luar */}
       <div className="fixed inset-0 z-40" onClick={onClose} />
 
-      <div className="absolute bottom-16 right-4 z-50 w-44 overflow-hidden rounded-xl border border-neutral-800 bg-[#0B0E14]/95 p-1.5 shadow-2xl backdrop-blur-xl md:right-8">
+      <div className="absolute bottom-16 right-4 z-50 w-44 overflow-hidden rounded-xl border border-neutral-800 bg-vercel-card/95 p-1.5 shadow-vercel-card backdrop-blur-xl md:right-8">
         <div className="border-b border-neutral-800/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
           Kualitas Video
         </div>

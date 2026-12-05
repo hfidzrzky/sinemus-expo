@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ShieldCheck,
   User as UserIcon,
@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth';
-import { useDebouncedSearch } from '@/hooks';
+import { useDebouncedSearch, useScrollReveal } from '@/hooks';
 import {
   useAdminUsersQuery,
   UserPhoneLockBadge,
@@ -26,6 +26,7 @@ export interface AdminUsersPageProps {
 
 export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
   const { currentUser } = useAuth();
+  const pageRef = useRef<HTMLDivElement>(null);
 
   // Headless Debounced Search Hook (350ms delay, min 2 chars, instant UI responsiveness)
   const {
@@ -60,6 +61,8 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
   const users: AdminUserListItem[] = data?.users || [];
   const meta = data?.meta;
 
+  useScrollReveal(pageRef, [isLoading]);
+
   // Stats calculation (SSOT via backend summary with safe fallback)
   const summary = meta?.summary;
   const totalUsers = summary?.total_users ?? meta?.total ?? users.length;
@@ -80,9 +83,12 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Page Title & Stats */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div>
           <h1 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
             Data Pengguna & Tata Kelola Staf
@@ -96,7 +102,7 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
         <button
           type="button"
           onClick={() => refetch()}
-          className="inline-flex items-center gap-2 self-start rounded-xl border border-neutral-800 bg-[#0B0E14] px-3.5 py-2 text-xs font-semibold text-neutral-300 transition hover:bg-neutral-800 hover:text-white sm:self-auto"
+          className="inline-flex items-center gap-2 self-start rounded-xl border border-neutral-800 bg-vercel-card px-3.5 py-2 text-xs font-semibold text-neutral-300 transition hover:bg-neutral-800 hover:text-white sm:self-auto"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
           <span>Segarkan</span>
@@ -104,27 +110,30 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
       </div>
 
       {/* Mini Stats Banner */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-neutral-800 bg-[#0B0E14] p-4">
+      <div data-reveal-stagger className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div data-reveal-item className="rounded-xl border border-neutral-800 bg-vercel-card p-4">
           <span className="text-[11px] font-medium text-neutral-400">Total Pengguna</span>
           <p className="mt-1 text-xl font-black text-white">{totalUsers}</p>
         </div>
-        <div className="rounded-xl border border-neutral-800 bg-[#0B0E14] p-4">
+        <div data-reveal-item className="rounded-xl border border-neutral-800 bg-vercel-card p-4">
           <span className="text-[11px] font-medium text-neutral-400">Staf Super Admin</span>
           <p className="mt-1 text-xl font-black text-emerald-400">{superAdminCount}</p>
         </div>
-        <div className="rounded-xl border border-neutral-800 bg-[#0B0E14] p-4">
+        <div data-reveal-item className="rounded-xl border border-neutral-800 bg-vercel-card p-4">
           <span className="text-[11px] font-medium text-neutral-400">WhatsApp Terkunci</span>
           <p className="mt-1 text-xl font-black text-blue-400">{lockedPhoneCount}</p>
         </div>
-        <div className="rounded-xl border border-neutral-800 bg-[#0B0E14] p-4">
+        <div data-reveal-item className="rounded-xl border border-neutral-800 bg-vercel-card p-4">
           <span className="text-[11px] font-medium text-neutral-400">Customer Biasa</span>
           <p className="mt-1 text-xl font-black text-neutral-300">{customerCount}</p>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-4 md:flex-row md:items-center md:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-vercel-card p-4 md:flex-row md:items-center md:justify-between"
+      >
         <div className="relative flex-1">
           {isDebouncing ? (
             <Loader2 className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#0066FF]" />
@@ -139,7 +148,7 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
               setCurrentPage(1);
             }}
             placeholder="Cari nama, email, atau no WhatsApp..."
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2 pl-10 pr-9 text-xs text-white placeholder-neutral-500 focus:border-[#0066FF] focus:outline-none"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2 pl-10 pr-9 text-xs text-white placeholder-neutral-500 focus:border-[#0066FF] focus:outline-none"
           />
           {hasQuery && (
             <button
@@ -157,7 +166,7 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-1.5">
+          <div className="flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-1.5">
             <Filter className="h-3.5 w-3.5 text-neutral-400" />
             <select
               value={roleFilter}
@@ -179,7 +188,7 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-1.5">
+          <div className="flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-1.5">
             <select
               value={phoneFilter}
               onChange={(e) => {
@@ -203,10 +212,10 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
       </div>
 
       {/* Users Table */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] shadow-xl">
+      <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[650px] text-left text-xs">
-            <thead className="border-b border-neutral-800 bg-[#0D111A] text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+            <thead className="border-b border-neutral-800 bg-vercel-elevated text-[11px] font-bold uppercase tracking-wider text-neutral-400">
               <tr>
                 <th className="px-6 py-4">Nama & Akun Google</th>
                 <th className="px-4 py-4">No. WhatsApp (Locked Invariant)</th>
@@ -309,7 +318,7 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
 
         {/* Pagination Bar */}
         {meta && meta.last_page > 1 && (
-          <div className="flex items-center justify-between border-t border-neutral-800 bg-[#0D111A] px-6 py-3 text-xs">
+          <div className="flex items-center justify-between border-t border-neutral-800 bg-vercel-elevated px-6 py-3 text-xs">
             <span className="text-neutral-400">
               Menampilkan {meta.from ?? 0}–{meta.to ?? 0} dari {meta.total} pengguna
             </span>

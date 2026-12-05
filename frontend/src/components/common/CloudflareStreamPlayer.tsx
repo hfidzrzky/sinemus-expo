@@ -37,7 +37,7 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
   const [isIframeLoaded, setIsIframeLoaded] = useState<boolean>(false);
   const [hasError, setHasError] = useState<boolean>(false);
 
-  // Tentukan URL pemutaran target (Prioritas: iframeUrl -> signedToken -> raw videoUid)
+  // Tentukan URL pemutaran target dengan allowlist Cloudflare Stream & HTTPS wajib
   const resolveTargetUrl = (): string | null => {
     const rawUrl =
       iframeUrl ||
@@ -46,13 +46,26 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
         if (!tokenOrUid) return null;
         const clean = tokenOrUid.trim();
         if (!clean) return null;
-        return `https://iframe.videodelivery.net/${clean}`;
+        return `https://iframe.videodelivery.net/${encodeURIComponent(clean)}`;
       })();
 
     if (!rawUrl) return null;
 
     try {
-      const url = new URL(rawUrl);
+      const url = new URL(rawUrl.trim());
+      if (url.protocol !== 'https:') {
+        return null;
+      }
+      const host = url.hostname.toLowerCase();
+      const isTrustedCloudflareHost =
+        host === 'iframe.videodelivery.net' ||
+        host === 'watch.cloudflarestream.com' ||
+        host.endsWith('.cloudflarestream.com');
+
+      if (!isTrustedCloudflareHost) {
+        return null;
+      }
+
       if (autoplay || isPlaying) {
         url.searchParams.set('autoplay', 'true');
       }
@@ -61,8 +74,7 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
       }
       return url.toString();
     } catch {
-      const sep = rawUrl.includes('?') ? '&' : '?';
-      return `${rawUrl}${sep}autoplay=true&controls=true`;
+      return null;
     }
   };
 
@@ -139,7 +151,7 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
           <button
             type="button"
             onClick={() => setIsPlaying(true)}
-            className="z-10 flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 text-white shadow-2xl shadow-blue-600/40 transition-all hover:scale-110 hover:bg-blue-500 active:scale-95"
+            className="z-10 flex h-16 w-16 items-center justify-center rounded-full bg-sinemus-blue text-white shadow-vercel-card transition-[background-color,transform] hover:bg-sinemus-blue-hover active:scale-95"
             aria-label={`Putar ${title}`}
           >
             <Play className="h-7 w-7 translate-x-0.5 fill-white text-white" />

@@ -201,7 +201,7 @@ export function MovieLookFilmsUploader({
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-neutral-800 bg-[#0D111A] p-5">
+    <div className="space-y-4 rounded-2xl border border-neutral-800 bg-vercel-elevated p-5">
       {/* Header */}
       <div className="flex flex-col gap-2 border-b border-neutral-800/80 pb-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -350,9 +350,9 @@ export function MovieLookFilmsUploader({
               void processSelectedFiles(droppedFiles);
             }
           }}
-          className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-neutral-800 bg-[#070A0F]/60 p-8 text-center transition hover:border-neutral-700 hover:bg-[#070A0F]"
+          className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-neutral-800 bg-vercel-black/60 p-8 text-center transition hover:border-neutral-700 hover:bg-vercel-black"
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-neutral-800 bg-[#0D111A] text-blue-400">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-neutral-800 bg-vercel-elevated text-blue-400">
             <ImagePlus className="h-6 w-6" />
           </div>
           <p className="mt-3 text-xs font-semibold text-neutral-200">

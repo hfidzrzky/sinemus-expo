@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Calendar, MapPin, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useCardHover } from '@/hooks';
 import { useEventSalesStatus } from '../hooks/useEventSalesStatus';
 import { formatMovieDuration } from '../utils/formatters';
 import type { EventSummary } from '../types';
@@ -12,6 +13,9 @@ interface EventCardProps {
 }
 
 export const EventCard: React.FC<EventCardProps> = ({ event, onSelect, className }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  useCardHover(cardRef, { yOffset: -4, scale: 1.015 });
+
   // Real-time sales lifecycle status (Universal with event_concludes_at)
   const salesStatus = useEventSalesStatus(
     event.sales_start_at,
@@ -46,9 +50,11 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelect, className
 
   return (
     <div
+      ref={cardRef}
+      data-reveal-item
       onClick={() => onSelect?.(event)}
       className={cn(
-        'group relative flex w-[280px] shrink-0 cursor-pointer snap-start flex-col justify-between overflow-hidden rounded-xl border border-neutral-800/80 bg-neutral-900/40 p-3.5 transition-all duration-300 hover:-translate-y-1 hover:border-neutral-700/80 sm:w-[380px] sm:rounded-2xl sm:p-5',
+        'group relative flex w-[280px] shrink-0 cursor-pointer snap-start flex-col justify-between overflow-hidden rounded-xl border border-neutral-800/80 bg-neutral-900/40 p-3.5 transition-colors duration-200 hover:border-neutral-700/80 sm:w-[380px] sm:rounded-2xl sm:p-5',
         event.is_featured && 'shadow-[0_4px_24px_rgba(0,0,0,0.5)] hover:border-neutral-600',
         className
       )}
@@ -200,7 +206,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelect, className
             'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all duration-200 active:scale-95 sm:rounded-xl sm:px-3.5 sm:py-1.5 sm:text-xs',
             salesStatus && !salesStatus.canBook
               ? 'border border-neutral-700 bg-neutral-800 text-neutral-300 hover:border-neutral-600 hover:bg-neutral-700'
-              : 'bg-[#0066FF] text-white hover:bg-[#0052D4] hover:shadow-md hover:shadow-blue-500/20'
+              : 'bg-sinemus-blue text-white shadow-vercel-card hover:bg-sinemus-blue-hover'
           )}
         >
           <span>{salesStatus?.cta || 'PILIH KURSI'}</span>

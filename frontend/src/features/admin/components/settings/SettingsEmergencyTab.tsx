@@ -81,7 +81,7 @@ export function SettingsEmergencyTab({
         className={`space-y-4 rounded-2xl border p-5 transition-all ${
           formData.is_maintenance_mode
             ? 'border-red-500/50 bg-red-950/20'
-            : 'border-neutral-800 bg-[#0B0E14]'
+            : 'border-neutral-800 bg-vercel-card'
         }`}
       >
         <div className="flex items-start justify-between gap-4">
@@ -141,7 +141,7 @@ export function SettingsEmergencyTab({
       {/* Bagian 2: Sakelar Pembekuan Transaksi Khusus (Selective Freeze) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Freeze Cinema Tickets */}
-        <div className="flex items-start justify-between gap-4 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+        <div className="flex items-start justify-between gap-4 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-start gap-3">
             <div
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
@@ -176,7 +176,7 @@ export function SettingsEmergencyTab({
         </div>
 
         {/* Freeze VoD Rentals */}
-        <div className="flex items-start justify-between gap-4 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+        <div className="flex items-start justify-between gap-4 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-start gap-3">
             <div
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
@@ -208,7 +208,7 @@ export function SettingsEmergencyTab({
       </div>
 
       {/* Bagian 3: Banner Pengumuman Darurat Beranda (Emergency Alert Banner) */}
-      <div className="space-y-4 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+      <div className="space-y-4 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5 text-white">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-[#0066FF]">

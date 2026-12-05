@@ -216,11 +216,11 @@ export function DateTimePicker24({
         max={maxDate}
         value={dateVal}
         onChange={(e) => handleDateChange(e.target.value)}
-        className="w-full rounded-xl border border-neutral-800 bg-[#070A0F] px-3 py-2 text-xs font-medium text-white transition-colors [color-scheme:dark] focus:border-blue-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-xl border border-neutral-800 bg-vercel-black px-3 py-2 text-xs font-medium text-white transition-colors [color-scheme:dark] focus:border-blue-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
       />
 
       {/* Baris 2: Jam 24 Jam — full width, WIB badge flush-right */}
-      <div className="flex w-full items-center rounded-xl border border-neutral-800 bg-[#070A0F] px-2 py-1 focus-within:border-blue-500">
+      <div className="flex w-full items-center rounded-xl border border-neutral-800 bg-vercel-black px-2 py-1 focus-within:border-blue-500">
         {/* Hour Select (00 - 23) */}
         <select
           disabled={disabled}

@@ -13,17 +13,33 @@ export interface FilmRentalCardProps {
 export const FilmRentalCard: React.FC<FilmRentalCardProps> = ({ film, onWatch }) => {
   const { data: publicSettings } = usePublicSettingsQuery();
   const vodRentalHours = publicSettings?.business_policies.vod_rental_duration_hours ?? 48;
-  const [remainingSeconds, setRemainingSeconds] = useState(film.remaining_seconds);
+  const [tick, setTick] = useState<{ sourceSeconds: number; elapsed: number }>({
+    sourceSeconds: film.remaining_seconds,
+    elapsed: 0,
+  });
+
+  const activeElapsed = tick.sourceSeconds === film.remaining_seconds ? tick.elapsed : 0;
+  const remainingSeconds = Math.max(0, film.remaining_seconds - activeElapsed);
 
   useEffect(() => {
-    if (remainingSeconds <= 0) return;
+    if (film.remaining_seconds <= 0) return;
 
-    const interval = setInterval(() => {
-      setRemainingSeconds((prev) => Math.max(0, prev - 1));
+    const interval = window.setInterval(() => {
+      setTick((prev) => {
+        const baseElapsed = prev.sourceSeconds === film.remaining_seconds ? prev.elapsed : 0;
+        const nextElapsed = baseElapsed + 1;
+        if (film.remaining_seconds - nextElapsed <= 0) {
+          window.clearInterval(interval);
+        }
+        return {
+          sourceSeconds: film.remaining_seconds,
+          elapsed: nextElapsed,
+        };
+      });
     }, 1000);
 
-    return () => clearInterval(interval);
-  }, [remainingSeconds]);
+    return () => window.clearInterval(interval);
+  }, [film.remaining_seconds]);
 
   const isExpired = film.is_expired || remainingSeconds <= 0;
 
@@ -37,79 +53,76 @@ export const FilmRentalCard: React.FC<FilmRentalCardProps> = ({ film, onWatch })
   };
 
   return (
-    <div className="rounded-xl border border-neutral-800/80 bg-neutral-900/40 p-4 transition-colors hover:border-neutral-700/80 sm:p-5">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        {/* Left: Poster & Info */}
-        <div className="flex items-start gap-3.5">
-          <img
-            src={film.poster_url}
-            alt={film.title}
-            className="h-20 w-14 shrink-0 rounded-lg border border-neutral-800 bg-neutral-950 object-cover sm:h-24 sm:w-16"
-          />
+    <div
+      data-reveal-item
+      className="flex flex-col justify-between gap-4 px-4 py-4 transition-colors hover:bg-neutral-900/50 sm:flex-row sm:items-center sm:px-5 sm:py-5"
+    >
+      {/* Left: Poster & Info */}
+      <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
+        <img
+          src={film.poster_url}
+          alt={film.title}
+          className="h-20 w-14 shrink-0 rounded-lg border border-neutral-800 bg-neutral-950 object-cover sm:h-24 sm:w-16"
+        />
 
-          <div className="space-y-1">
-            <h3 className="text-base font-semibold text-white">{film.title}</h3>
+        <div className="min-w-0 space-y-1">
+          <h3 className="truncate font-display text-base font-semibold text-white">{film.title}</h3>
 
-            <p className="text-xs text-neutral-400">
-              {film.genre}
-              {formatMovieDuration(film.duration_minutes)
-                ? ` • ${formatMovieDuration(film.duration_minutes)}`
-                : ''}
-            </p>
+          <p className="text-xs text-neutral-400">
+            {film.genre}
+            {formatMovieDuration(film.duration_minutes)
+              ? ` • ${formatMovieDuration(film.duration_minutes)}`
+              : ''}
+          </p>
 
-            <div className="pt-1 text-xs">
-              {isExpired ? (
-                <span className="text-neutral-500">
-                  Masa akses streaming {vodRentalHours} jam telah berakhir
+          <div className="pt-0.5 text-xs">
+            {isExpired ? (
+              <span className="text-neutral-500">
+                Masa akses streaming {vodRentalHours} jam telah berakhir
+              </span>
+            ) : (
+              <span className="text-neutral-300">
+                Sisa waktu akses:{' '}
+                <span className="font-mono font-medium tabular-nums text-emerald-400">
+                  {formatRemainingHuman(remainingSeconds)}
                 </span>
-              ) : (
-                <span className="text-neutral-300">
-                  Sisa waktu akses streaming:{' '}
-                  <span className="font-mono font-medium text-emerald-400">
-                    {formatRemainingHuman(remainingSeconds)}
-                  </span>
-                </span>
-              )}
-            </div>
+              </span>
+            )}
           </div>
         </div>
+      </div>
 
-        {/* Right: Status & Action Button */}
-        <div className="flex items-center justify-between gap-3 border-t border-neutral-800/60 pt-2 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
-          <div>
-            {isExpired ? (
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800/80 bg-neutral-900/80 px-2.5 py-0.5 text-neutral-400 backdrop-blur-sm">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-500" />
-                <span className="text-[11px] font-medium tracking-wide">Akses Selesai</span>
-              </div>
-            ) : (
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800/80 bg-neutral-900/80 px-2.5 py-0.5 text-neutral-200 backdrop-blur-sm">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-                <span className="text-[11px] font-medium tracking-wide">Streaming Aktif</span>
-              </div>
-            )}
-          </div>
+      {/* Right: Quiet Status & Action Button */}
+      <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-2.5">
+        <div className="inline-flex items-center gap-1.5 text-xs font-medium">
+          <span
+            aria-hidden="true"
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${isExpired ? 'bg-neutral-500' : 'bg-emerald-400'}`}
+          />
+          <span className={isExpired ? 'text-neutral-400' : 'text-neutral-200'}>
+            {isExpired ? 'Akses Selesai' : 'Streaming Aktif'}
+          </span>
+        </div>
 
-          <div>
-            {isExpired ? (
-              <button
-                type="button"
-                disabled
-                className="inline-flex cursor-not-allowed items-center rounded-lg border border-neutral-800/80 bg-neutral-900/50 px-3.5 py-2 text-xs font-medium text-neutral-500"
-              >
-                Akses Berakhir
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onWatch?.(film.slug)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-500 active:bg-blue-700"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" />
-                <span>Nonton Film</span>
-              </button>
-            )}
-          </div>
+        <div>
+          {isExpired ? (
+            <button
+              type="button"
+              disabled
+              className="inline-flex min-h-[36px] cursor-not-allowed items-center rounded-lg bg-neutral-900 px-3.5 py-1.5 text-xs font-medium text-neutral-500"
+            >
+              Akses Berakhir
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onWatch?.(film.slug)}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-sinemus-blue px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-sinemus-blue-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sinemus-blue active:scale-[0.98]"
+            >
+              <Play className="h-3.5 w-3.5 fill-current" />
+              <span>Nonton Film</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

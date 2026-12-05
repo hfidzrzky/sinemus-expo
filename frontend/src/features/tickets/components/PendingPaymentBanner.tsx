@@ -139,7 +139,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-neutral-900/60 to-neutral-900/80 p-4 shadow-xl shadow-amber-950/10 sm:p-5',
+        'overflow-hidden rounded-2xl border border-amber-500/30 bg-vercel-card p-4 shadow-vercel-card sm:p-5',
         className
       )}
     >
@@ -148,7 +148,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
-              <span className="h-1.5 w-1.5 animate-ping rounded-full bg-amber-400" />
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
               MENUNGGU PEMBAYARAN
             </span>
 
@@ -159,7 +159,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
               className={cn(
                 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums',
                 timer.isCritical || timer.isWarning
-                  ? 'animate-pulse border border-rose-500/30 bg-rose-500/10 text-rose-300'
+                  ? 'border border-rose-500/30 bg-rose-500/10 text-rose-300 motion-safe:animate-pulse'
                   : 'border border-neutral-700/60 bg-neutral-800/80 text-amber-200'
               )}
             >
@@ -246,6 +246,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
                 onClick={() => setIsConfirmingCancel(true)}
                 className="rounded-xl border border-neutral-800 bg-neutral-900/80 px-2.5 py-2.5 font-sans text-xs font-medium text-neutral-400 transition-colors hover:border-rose-900/50 hover:text-rose-400"
                 title="Batalkan pesanan dan lepaskan kursi"
+                aria-label="Batalkan pesanan dan lepaskan kursi"
               >
                 <XCircle className="h-4 w-4" />
               </button>

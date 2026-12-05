@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Image as ImageIcon, Plus, RefreshCw, AlertCircle } from 'lucide-react';
 import {
   useAdminBannersQuery,
@@ -6,6 +6,7 @@ import {
   BannerSliderPreview,
   type AdminBannerItem,
 } from '@/features/admin';
+import { useScrollReveal } from '@/hooks';
 
 export interface AdminBannersPageProps {
   onNavigate?: (path: string) => void;
@@ -13,6 +14,9 @@ export interface AdminBannersPageProps {
 
 export function AdminBannersPage({ onNavigate }: AdminBannersPageProps): React.JSX.Element {
   const { data: banners = [], isLoading, isError, refetch, isFetching } = useAdminBannersQuery();
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(pageRef, [isLoading, isError]);
 
   const handleOpenCreate = () => {
     if (onNavigate) {
@@ -30,9 +34,12 @@ export function AdminBannersPage({ onNavigate }: AdminBannersPageProps): React.J
   const displayBanners = activeBanners.length > 0 ? activeBanners : banners;
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div>
           <h1 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
             Manajemen Banner Beranda
@@ -68,13 +75,16 @@ export function AdminBannersPage({ onNavigate }: AdminBannersPageProps): React.J
 
       {/* Interactive Carousel Live Preview Section */}
       {banners.length > 0 && (
-        <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3.5 shadow-xl sm:p-4">
+        <div
+          data-reveal
+          className="rounded-2xl border border-neutral-800 bg-vercel-card p-3.5 shadow-xl sm:p-4"
+        >
           <BannerSliderPreview banners={displayBanners} onEditBanner={handleOpenEdit} />
         </div>
       )}
 
       {/* Table & Reorder Section */}
-      <div className="space-y-3">
+      <div data-reveal className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-sm font-bold text-white">
             <ImageIcon className="h-4 w-4 text-blue-400" />
@@ -87,7 +97,7 @@ export function AdminBannersPage({ onNavigate }: AdminBannersPageProps): React.J
         </div>
 
         {isLoading && (
-          <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-12 text-center text-neutral-500">
+          <div className="rounded-2xl border border-neutral-800 bg-vercel-card p-12 text-center text-neutral-500">
             <div className="mx-auto mb-2 h-6 w-6 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
             <span className="text-xs">Memuat slide banner...</span>
           </div>

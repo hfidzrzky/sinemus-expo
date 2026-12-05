@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { X, BookOpen, Film, Users, MapPin, ExternalLink, Check } from 'lucide-react';
+import { acquireBodyScrollLock, getSafeExternalUrl } from '@/lib/utils';
 import type { EventDetail, EventVenueItem } from '../types';
 import { formatMovieDuration, normalizeCastMember } from '../utils/formatters';
 
@@ -48,15 +49,21 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
     return allVenues.find((v) => v.id === effectiveVenueId) || allVenues[0];
   }, [allVenues, effectiveVenueId]);
 
-  // Handle ESC key to close
+  // Handle ESC key and body scroll lock safely
   useEffect(() => {
+    if (!isOpen) return;
+
+    const releaseScrollLock = acquireBodyScrollLock();
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      releaseScrollLock();
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -91,7 +98,10 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
         </div>
 
         {/* Drawer Content */}
-        <div className="vercel-scrollbar flex-1 space-y-6 overflow-y-auto px-6 py-5">
+        <div
+          data-lenis-prevent
+          className="vercel-scrollbar flex-1 space-y-6 overflow-y-auto px-6 py-5"
+        >
           {/* Section 1: Informasi Spesifikasi Karya Film */}
           <section className="space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-300">
@@ -251,21 +261,25 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
                     </span>
                   </div>
                 )}
-                {currentVenue.google_maps_url && (
-                  <div className="flex items-center justify-between px-4 py-3">
-                    <span className="text-neutral-400">Navigasi Peta</span>
-                    <a
-                      href={currentVenue.google_maps_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-400 transition hover:bg-blue-500/20 hover:text-blue-300"
-                    >
-                      <MapPin className="h-3 w-3" />
-                      <span>Buka Google Maps</span>
-                      <ExternalLink className="h-2.5 w-2.5" />
-                    </a>
-                  </div>
-                )}
+                {(() => {
+                  const safeMapsUrl = getSafeExternalUrl(currentVenue.google_maps_url);
+                  if (!safeMapsUrl) return null;
+                  return (
+                    <div className="flex items-center justify-between px-4 py-3">
+                      <span className="text-neutral-400">Navigasi Peta</span>
+                      <a
+                        href={safeMapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-400 transition hover:bg-blue-500/20 hover:text-blue-300"
+                      >
+                        <MapPin className="h-3 w-3" />
+                        <span>Buka Google Maps</span>
+                        <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    </div>
+                  );
+                })()}
               </div>
             )}
           </section>

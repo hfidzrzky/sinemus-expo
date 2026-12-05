@@ -77,7 +77,7 @@ export function RecentOrdersWidget({
   };
 
   return (
-    <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14]">
+    <div className="rounded-2xl border border-neutral-800 bg-vercel-card">
       <div className="flex flex-col gap-2.5 border-b border-neutral-800/80 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
         <div>
           <h2 className="font-display text-sm font-extrabold text-white">
@@ -99,7 +99,7 @@ export function RecentOrdersWidget({
 
       <div className="no-scrollbar overflow-x-auto">
         <table className="w-full min-w-[540px] text-left text-xs">
-          <thead className="bg-[#0D111A] text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+          <thead className="bg-vercel-elevated text-[10px] font-bold uppercase tracking-wider text-neutral-400">
             <tr>
               <th className="px-3.5 py-3 sm:px-6">Order ID & Produk</th>
               <th className="px-3 py-3 sm:px-4">Penonton</th>

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { acquireBodyScrollLock } from '@/lib/utils';
 import {
   X,
   User,
@@ -33,6 +34,21 @@ export function UserDetailModal({
   const { data: user, isLoading, isError } = useAdminUserDetailQuery(userId);
   const [activeTab, setActiveTab] = useState<TabType>('all');
   const [currentTimestamp] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!isOpen || !userId) return;
+    const releaseLock = acquireBodyScrollLock();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      releaseLock();
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, userId, onClose]);
 
   if (!isOpen || !userId) return null;
 
@@ -75,9 +91,14 @@ export function UserDetailModal({
       />
 
       {/* Modal Dialog */}
-      <div className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] shadow-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Profil Pengguna & Audit"
+        className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-vercel-card"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-neutral-800 bg-[#0D111A] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-neutral-800 bg-vercel-elevated px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-400">
               <User className="h-5 w-5" />
@@ -94,6 +115,7 @@ export function UserDetailModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Tutup modal"
             className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -101,7 +123,7 @@ export function UserDetailModal({
         </div>
 
         {/* Content */}
-        <div className="flex-1 space-y-6 overflow-y-auto p-6 text-xs">
+        <div data-lenis-prevent className="flex-1 space-y-6 overflow-y-auto p-6 text-xs">
           {isLoading && (
             <div className="flex h-56 flex-col items-center justify-center gap-3">
               <Loader2 className="h-7 w-7 animate-spin text-amber-500" />
@@ -121,7 +143,7 @@ export function UserDetailModal({
           {user && (
             <>
               {/* Profile Card */}
-              <div className="space-y-4 rounded-xl border border-neutral-800 bg-[#0D111A] p-5">
+              <div className="space-y-4 rounded-xl border border-neutral-800 bg-vercel-elevated p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800/80 pb-3">
                   <div>
                     <span className="block text-base font-bold text-white">{user.name}</span>
@@ -201,14 +223,14 @@ export function UserDetailModal({
 
               {/* KPI Chips */}
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                <div className="rounded-xl border border-neutral-800 bg-[#0D111A] p-3 text-center">
+                <div className="rounded-xl border border-neutral-800 bg-vercel-elevated p-3 text-center">
                   <span className="text-[10px] text-neutral-400">Total Transaksi</span>
                   <p className="mt-0.5 text-base font-extrabold text-white">{totalOrdersCount}</p>
                   <span className="mt-0.5 block text-[10px] font-medium text-neutral-400">
                     {totalPaidTransactions} Lunas
                   </span>
                 </div>
-                <div className="rounded-xl border border-neutral-800 bg-[#0D111A] p-3 text-center">
+                <div className="rounded-xl border border-neutral-800 bg-vercel-elevated p-3 text-center">
                   <span className="text-[10px] text-neutral-400">Tiket Bioskop</span>
                   <p className="mt-0.5 text-base font-extrabold text-blue-400">
                     {totalTicketOrders}
@@ -217,16 +239,16 @@ export function UserDetailModal({
                     {paidTicketOrders} Lunas
                   </span>
                 </div>
-                <div className="rounded-xl border border-neutral-800 bg-[#0D111A] p-3 text-center">
+                <div className="rounded-xl border border-neutral-800 bg-vercel-elevated p-3 text-center">
                   <span className="text-[10px] text-neutral-400">Sewa Film VoD</span>
-                  <p className="mt-0.5 text-base font-extrabold text-purple-400">
+                  <p className="mt-0.5 text-base font-bold tabular-nums text-sinemus-blue-light">
                     {totalMovieOrders}
                   </p>
-                  <span className="mt-0.5 block text-[10px] font-medium text-purple-400/80">
+                  <span className="mt-0.5 block text-[10px] font-medium text-sinemus-blue-light/80">
                     {paidMovieOrders} Lunas
                   </span>
                 </div>
-                <div className="rounded-xl border border-neutral-800 bg-[#0D111A] p-3 text-center">
+                <div className="rounded-xl border border-neutral-800 bg-vercel-elevated p-3 text-center">
                   <span className="text-[10px] text-neutral-400">Streaming Aktif</span>
                   <p className="mt-0.5 text-base font-extrabold text-emerald-400">
                     {activeAccessList.length}
@@ -246,7 +268,7 @@ export function UserDetailModal({
                   </h3>
 
                   {/* Tabs Selector */}
-                  <div className="flex flex-wrap items-center gap-1 rounded-xl border border-neutral-800 bg-[#0D111A] p-1">
+                  <div className="flex flex-wrap items-center gap-1 rounded-xl border border-neutral-800 bg-vercel-elevated p-1">
                     <button
                       type="button"
                       onClick={() => setActiveTab('all')}
@@ -275,7 +297,7 @@ export function UserDetailModal({
                       onClick={() => setActiveTab('movies')}
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                         activeTab === 'movies'
-                          ? 'bg-purple-500/20 text-purple-400'
+                          ? 'bg-sinemus-blue/20 text-sinemus-blue-light'
                           : 'text-neutral-400 hover:text-white'
                       }`}
                     >
@@ -301,10 +323,10 @@ export function UserDetailModal({
                 {activeTab === 'all' && (
                   <>
                     {recentOrders.length > 0 ? (
-                      <div className="overflow-hidden rounded-xl border border-neutral-800 bg-[#0D111A]">
+                      <div className="overflow-hidden rounded-xl border border-neutral-800 bg-vercel-elevated">
                         <div className="overflow-x-auto">
                           <table className="w-full text-left text-xs">
-                            <thead className="border-b border-neutral-800 bg-[#080B10] text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                            <thead className="border-b border-neutral-800 bg-vercel-canvas text-[10px] font-bold uppercase tracking-wider text-neutral-400">
                               <tr>
                                 <th className="px-4 py-3">Order ID</th>
                                 <th className="px-4 py-3">Produk</th>
@@ -324,7 +346,7 @@ export function UserDetailModal({
                                       {order.order_type === 'ticket' ? (
                                         <Ticket className="h-3.5 w-3.5 shrink-0 text-blue-400" />
                                       ) : (
-                                        <Film className="h-3.5 w-3.5 shrink-0 text-purple-400" />
+                                        <Film className="h-3.5 w-3.5 shrink-0 text-sinemus-blue-light" />
                                       )}
                                       <span className="line-clamp-1 text-white">
                                         {order.item_title}
@@ -374,10 +396,10 @@ export function UserDetailModal({
                 {activeTab === 'tickets' && (
                   <>
                     {ticketOrders.length > 0 ? (
-                      <div className="overflow-hidden rounded-xl border border-neutral-800 bg-[#0D111A]">
+                      <div className="overflow-hidden rounded-xl border border-neutral-800 bg-vercel-elevated">
                         <div className="overflow-x-auto">
                           <table className="w-full text-left text-xs">
-                            <thead className="border-b border-neutral-800 bg-[#080B10] text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                            <thead className="border-b border-neutral-800 bg-vercel-canvas text-[10px] font-bold uppercase tracking-wider text-neutral-400">
                               <tr>
                                 <th className="px-4 py-3">Order ID</th>
                                 <th className="px-4 py-3">Event & Tiket</th>
@@ -458,10 +480,10 @@ export function UserDetailModal({
                 {activeTab === 'movies' && (
                   <>
                     {movieOrders.length > 0 ? (
-                      <div className="overflow-hidden rounded-xl border border-neutral-800 bg-[#0D111A]">
+                      <div className="overflow-hidden rounded-xl border border-neutral-800 bg-vercel-elevated">
                         <div className="overflow-x-auto">
                           <table className="w-full text-left text-xs">
-                            <thead className="border-b border-neutral-800 bg-[#080B10] text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                            <thead className="border-b border-neutral-800 bg-vercel-canvas text-[10px] font-bold uppercase tracking-wider text-neutral-400">
                               <tr>
                                 <th className="px-4 py-3">Order ID</th>
                                 <th className="px-4 py-3">Judul Film</th>
@@ -524,7 +546,7 @@ export function UserDetailModal({
                         {activeAccessList.map((acc) => (
                           <div
                             key={acc.id}
-                            className="space-y-2 rounded-xl border border-neutral-800 bg-[#0D111A] p-4"
+                            className="space-y-2 rounded-xl border border-neutral-800 bg-vercel-elevated p-4"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div>
@@ -568,7 +590,7 @@ export function UserDetailModal({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end border-t border-neutral-800 bg-[#0D111A] px-6 py-3.5">
+        <div className="flex justify-end border-t border-neutral-800 bg-vercel-elevated px-6 py-3.5">
           <button
             type="button"
             onClick={onClose}

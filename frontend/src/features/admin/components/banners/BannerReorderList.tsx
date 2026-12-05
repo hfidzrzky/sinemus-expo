@@ -172,10 +172,10 @@ export function BannerReorderList({
       )}
 
       {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] shadow-xl">
+      <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-neutral-800 bg-[#0D111A] text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+            <thead className="border-b border-neutral-800 bg-vercel-elevated text-[11px] font-bold uppercase tracking-wider text-neutral-400">
               <tr>
                 <th className="w-24 px-4 py-4 text-center">Urutan</th>
                 <th className="w-36 px-4 py-4">Gambar (16:9)</th>
@@ -219,7 +219,7 @@ export function BannerReorderList({
                     <td className="px-3 py-4 text-center">
                       <div className="flex items-center justify-center gap-1.5">
                         <div
-                          className="flex cursor-grab items-center gap-1 rounded-lg border border-neutral-800 bg-[#0D111A] px-2 py-1.5 text-neutral-400 transition hover:border-blue-500/60 hover:bg-neutral-800 hover:text-white active:cursor-grabbing group-hover:border-neutral-700"
+                          className="flex cursor-grab items-center gap-1 rounded-lg border border-neutral-800 bg-vercel-elevated px-2 py-1.5 text-neutral-400 transition hover:border-blue-500/60 hover:bg-neutral-800 hover:text-white active:cursor-grabbing group-hover:border-neutral-700"
                           title="Tahan dan geser untuk memindahkan urutan slide"
                         >
                           <GripVertical className="h-3.5 w-3.5 text-neutral-500 transition group-hover:text-blue-400" />
@@ -264,8 +264,8 @@ export function BannerReorderList({
                           alt={banner.title || 'Thumbnail'}
                           className="h-full w-full object-cover"
                           onError={(e) => {
-                            (e.target as HTMLImageElement).src =
-                              'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=80';
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = '/sinemus-logo.png';
                           }}
                         />
                       </div>
@@ -284,7 +284,7 @@ export function BannerReorderList({
                             banner.display_mode === 'sorotan'
                               ? 'bg-blue-500/20 text-blue-300'
                               : banner.display_mode === 'rich_content'
-                                ? 'bg-indigo-500/20 text-indigo-300'
+                                ? 'bg-sinemus-blue/20 text-sinemus-blue-light'
                                 : 'bg-neutral-800 text-neutral-300'
                           }`}
                         >

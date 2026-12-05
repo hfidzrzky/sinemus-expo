@@ -72,23 +72,20 @@ export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element
   // Modal / Drawer handlers
   // ---------------------------------------------------------------------------
 
-  const openAuthModal = useCallback(
-    (contextInfo?: AuthModalContextInfo | React.SyntheticEvent) => {
-      // Dilarang membuka modal login jika pengguna sudah login atau sesi masih aktif
-      if (tokenStorage.hasToken() || (isAuthenticated && Boolean(currentUser))) {
-        return;
-      }
-      const isContextObject =
-        contextInfo &&
-        typeof contextInfo === 'object' &&
-        !('nativeEvent' in contextInfo) &&
-        ('badge' in contextInfo || 'title' in contextInfo || 'description' in contextInfo);
+  const openAuthModal = useCallback((contextInfo?: AuthModalContextInfo | React.SyntheticEvent) => {
+    // Gunakan tokenStorage.hasToken() sebagai sumber kebenaran sinkron setelah logout()
+    if (tokenStorage.hasToken()) {
+      return;
+    }
+    const isContextObject =
+      contextInfo &&
+      typeof contextInfo === 'object' &&
+      !('nativeEvent' in contextInfo) &&
+      ('badge' in contextInfo || 'title' in contextInfo || 'description' in contextInfo);
 
-      setAuthModalContext(isContextObject ? (contextInfo as AuthModalContextInfo) : null);
-      setIsAuthModalOpen(true);
-    },
-    [isAuthenticated, currentUser]
-  );
+    setAuthModalContext(isContextObject ? (contextInfo as AuthModalContextInfo) : null);
+    setIsAuthModalOpen(true);
+  }, []);
 
   const closeAuthModal = useCallback(() => {
     setIsAuthModalOpen(false);
@@ -136,13 +133,13 @@ export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element
 
         // Step 7: Tampilkan feedback UX yang kontekstual
         if (data.is_new_user || !data.user.phone_number || !data.user.is_profile_completed) {
-          toast.info('Selamat datang di Sinemus!', {
+          toast.info('Selamat datang di Sinemus', {
             description:
               'Silakan lengkapi No. WhatsApp Anda untuk verifikasi identitas e-tiket bioskop.',
           });
           setIsPhoneCompletionModalOpen(true);
         } else {
-          toast.success(`Selamat datang kembali, ${data.user.name}! 🎬`);
+          toast.success(`Masuk sebagai ${data.user.name}`);
         }
 
         return data;

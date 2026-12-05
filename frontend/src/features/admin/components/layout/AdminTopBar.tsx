@@ -31,7 +31,7 @@ export function AdminTopBar({
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-neutral-800 bg-[#0B0E14]/90 px-3 backdrop-blur-md sm:h-16 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-neutral-800 bg-vercel-card/90 px-3 backdrop-blur-md sm:h-16 sm:px-6">
       {/* Left: Mobile Toggle & Breadcrumbs */}
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         {/* Mobile Toggle */}

@@ -72,7 +72,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
               onChange({ title, slug });
             }}
             placeholder="Contoh: Laut Bercerita"
-            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
@@ -81,7 +81,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
           <label className="block text-xs font-semibold text-neutral-300">
             URL Slug Identitas <span className="font-normal text-neutral-500">(Otomatis)</span>
           </label>
-          <div className="mt-1.5 flex items-center rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs text-neutral-400">
+          <div className="mt-1.5 flex items-center rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs text-neutral-400">
             <span className="select-none text-neutral-500">/film/</span>
             <input
               type="text"
@@ -103,12 +103,12 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
             value={formData.director}
             onChange={(e) => onChange({ director: e.target.value })}
             placeholder="Nama sutradara film"
-            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
         {/* Film Specifications Card (Year, Duration, Age Rating, Genre Chips) - Aligned with Event Submit */}
-        <div className="my-2 space-y-4 rounded-2xl border border-neutral-800/90 bg-[#0B0F19] p-5 shadow-sm sm:col-span-2 sm:p-6">
+        <div className="my-2 space-y-4 rounded-2xl border border-neutral-800/90 bg-vercel-card p-5 shadow-sm sm:col-span-2 sm:p-6">
           <div className="flex items-center gap-2.5 border-b border-neutral-800/80 pb-3">
             <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-400">
               <Film className="h-4 w-4" />
@@ -141,7 +141,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
                   })
                 }
                 placeholder="2026"
-                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#070A0F] px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-black px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
               />
               <span className="mt-1 block text-[10px] text-neutral-500">
                 Rentang valid: 1900 - 2099
@@ -161,10 +161,10 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
                 value={formData.duration_minutes || ''}
                 onChange={(e) => onChange({ duration_minutes: Number(e.target.value) || 0 })}
                 placeholder="Contoh: 120"
-                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#070A0F] px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-black px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
               />
               <span className="mt-1 block text-[10px] font-medium text-blue-400">
-                💡 Terbaca: {humanizedDuration}
+                Terbaca: {humanizedDuration}
               </span>
             </div>
 
@@ -180,7 +180,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
                     age_rating: e.target.value as CreateMoviePayload['age_rating'],
                   })
                 }
-                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#070A0F] px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-black px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
               >
                 <option value="SU">SU (Semua Umur)</option>
                 <option value="13+">13+ (Remaja)</option>
@@ -211,10 +211,10 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
                     key={genre}
                     type="button"
                     onClick={() => toggleGenre(genre)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       isSelected
-                        ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/30'
-                        : 'border border-neutral-800 bg-[#070A0F] text-neutral-400 hover:border-neutral-700 hover:text-white'
+                        ? 'bg-sinemus-blue text-white'
+                        : 'border border-neutral-800 bg-vercel-black text-neutral-400 hover:border-neutral-700 hover:text-white'
                     }`}
                   >
                     {isSelected ? `✓ ${genre}` : `+ ${genre}`}
@@ -253,7 +253,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
               });
             }}
             placeholder="Tulis ulasan dan deskripsi lengkap film yang memikat penonton..."
-            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs leading-relaxed text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs leading-relaxed text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
       </div>

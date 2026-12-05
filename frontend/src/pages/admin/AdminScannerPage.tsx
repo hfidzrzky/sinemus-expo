@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api-client';
+import { useScrollReveal } from '@/hooks';
 import {
   useCameraScanner,
   useScannerAudio,
@@ -98,6 +99,9 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
     setScanResult(null);
     scanner.resumeDecoding();
   }, [scanner]);
+
+  const pageRef = useRef<HTMLDivElement>(null);
+  useScrollReveal(pageRef, [isLoadingSessions]);
 
   const handleValidateHash = useCallback(
     async (hash: string) => {
@@ -305,10 +309,16 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
   };
 
   return (
-    <div className="mx-auto flex min-h-[90vh] max-w-md flex-col justify-between space-y-4 pb-8">
+    <div
+      ref={pageRef}
+      className="mx-auto flex min-h-[90vh] max-w-md flex-col justify-between space-y-4 pb-8"
+    >
       {/* Top Bar Navigation */}
       <div className="space-y-3">
-        <div className="-mx-4 -mt-4 flex items-center justify-between border-b border-neutral-800 bg-vercel-card px-4 py-3 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:border">
+        <div
+          data-reveal
+          className="-mx-4 -mt-4 flex items-center justify-between border-b border-neutral-800 bg-vercel-card px-4 py-3 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:border"
+        >
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -449,7 +459,7 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
         )}
 
         {/* Viewport Kamera QR (Persisten: Tidak Di-unmount untuk kecepatan instan) */}
-        <div className="relative">
+        <div data-reveal className="relative">
           <ScannerViewport
             viewportElementId="gatekeeper-qr-viewport"
             isScanning={scanner.isScanning}
@@ -486,7 +496,9 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
         </div>
 
         {/* Riwayat Scan Terakhir Pada Sesi Ini */}
-        <ScannerRecentLogs logs={recentLogs} />
+        <div data-reveal>
+          <ScannerRecentLogs logs={recentLogs} />
+        </div>
 
         {/* Manual Code Input Collapsible */}
         {isManualInputOpen && (

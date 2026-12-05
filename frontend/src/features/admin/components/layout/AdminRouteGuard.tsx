@@ -52,13 +52,9 @@ export function AdminRouteGuard({
   // ---------------------------------------------------------------------------
   if (isLoading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#07090E] p-6 text-neutral-100">
-        <div className="relative mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-neutral-800 bg-[#0B0E14] shadow-2xl">
-          <img
-            src="/sinemus-logo.png"
-            alt="Sinemus Logo"
-            className="h-8 w-8 animate-pulse object-contain"
-          />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-vercel-black p-6 text-neutral-100">
+        <div className="relative mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-neutral-800 bg-vercel-card shadow-vercel-card">
+          <img src="/sinemus-logo.png" alt="Sinemus Logo" className="h-8 w-8 object-contain" />
         </div>
         <div className="flex items-center gap-2.5 text-sm font-medium text-neutral-300">
           <Loader2 className="h-4 w-4 animate-spin text-[#0066FF]" />
@@ -77,15 +73,15 @@ export function AdminRouteGuard({
   // ---------------------------------------------------------------------------
   if (!isAuthenticated || !currentUser) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#07090E] p-6 text-neutral-100">
-        <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-[#0B0E14] p-8 text-center shadow-2xl">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-vercel-black p-6 text-neutral-100">
+        <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-vercel-card p-8 text-center shadow-vercel-card">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-500/30 bg-blue-500/10 text-blue-400">
             <Lock className="h-7 w-7" />
           </div>
           <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-[11px] font-semibold text-blue-400">
             <span>Autentikasi Diperlukan</span>
           </div>
-          <h2 className="font-display text-xl font-extrabold text-white">
+          <h2 className="font-display text-xl font-bold text-white">
             Area Khusus Pengelola Bioskop
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-neutral-400">
@@ -98,7 +94,7 @@ export function AdminRouteGuard({
             <button
               type="button"
               onClick={handleLogin}
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#0066FF] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/10 transition-all hover:bg-blue-600"
+              className="flex items-center justify-center gap-2 rounded-xl bg-sinemus-blue px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-sinemus-blue-hover active:scale-[0.98]"
             >
               <LogIn className="h-4 w-4" />
               <span>Masuk dengan Google</span>
@@ -106,7 +102,7 @@ export function AdminRouteGuard({
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="flex items-center justify-center gap-2 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-xs font-bold text-neutral-300 transition-all hover:border-neutral-700 hover:text-white"
+              className="flex items-center justify-center gap-2 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-xs font-semibold text-neutral-300 transition-colors hover:border-neutral-700 hover:text-white active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Kembali ke Beranda Penonton</span>
@@ -123,17 +119,15 @@ export function AdminRouteGuard({
   // ---------------------------------------------------------------------------
   if (currentUser.role !== 'super_admin') {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#07090E] p-6 text-neutral-100">
-        <div className="w-full max-w-lg rounded-2xl border border-rose-500/30 bg-[#0B0E14] p-8 text-center shadow-2xl">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-vercel-black p-6 text-neutral-100">
+        <div className="w-full max-w-lg rounded-2xl border border-rose-500/30 bg-vercel-card p-8 text-center shadow-vercel-card">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-400">
             <ShieldAlert className="h-7 w-7" />
           </div>
           <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-400">
             <span>403 Forbidden · Akses Ditolak</span>
           </div>
-          <h2 className="font-display text-xl font-extrabold text-white">
-            Izin Akses Tidak Memadai
-          </h2>
+          <h2 className="font-display text-xl font-bold text-white">Izin Akses Tidak Memadai</h2>
           <p className="mt-2 text-xs leading-relaxed text-neutral-400">
             Halaman Sinemus Admin Studio dilindungi oleh middleware keamanan{' '}
             <code className="font-mono text-neutral-300">role:super_admin</code>. Akun Anda saat ini
@@ -164,7 +158,7 @@ export function AdminRouteGuard({
             <button
               type="button"
               onClick={handleSwitchAccount}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-xs font-bold text-neutral-200 transition-all hover:border-neutral-600 hover:text-white"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-xs font-semibold text-neutral-200 transition-colors hover:border-neutral-600 hover:text-white active:scale-[0.98]"
             >
               <LogOut className="h-4 w-4" />
               <span>Ganti Akun Admin</span>
@@ -172,7 +166,7 @@ export function AdminRouteGuard({
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0066FF] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/10 transition-all hover:bg-blue-600"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-sinemus-blue px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-sinemus-blue-hover active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Kembali ke Beranda</span>

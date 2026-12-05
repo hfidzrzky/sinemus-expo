@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
 import { Search, X, Loader2, RotateCcw } from 'lucide-react';
-import { useDebouncedSearch } from '@/hooks';
+import { useDebouncedSearch, useScrollReveal } from '@/hooks';
 import { useMoviesQuery, MovieCard, EmptyMoviesState, type MovieSummary } from '@/features/movies';
 
 export interface MoviesCataloguePageProps {
@@ -23,6 +23,7 @@ const DEFAULT_GENRES = [
 ];
 
 export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavigate }) => {
+  const pageRef = useRef<HTMLDivElement>(null);
   const [selectedGenre, setSelectedGenre] = useState<string>('Semua Genre');
 
   // Headless Debounced Search Hook (350ms delay, min 2 chars, responsif)
@@ -37,6 +38,8 @@ export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavi
   }, [debouncedQuery, selectedGenre]);
 
   const { data: movies = [], isLoading, isFetching } = useMoviesQuery(queryParams);
+
+  useScrollReveal(pageRef, [isLoading, movies.length, selectedGenre, debouncedQuery]);
 
   // Kumpulkan genre unik secara dinamis jika ada genre baru di database
   const genres = useMemo(() => {
@@ -70,10 +73,10 @@ export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavi
   const isSearchPending = isDebouncing || (isFetching && !isLoading);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <div ref={pageRef} className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       {/* 1. Page Header */}
-      <div className="space-y-3">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+      <div data-reveal="heading" className="space-y-3">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
           Katalog Film Streaming
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-neutral-400 sm:text-base">
@@ -83,7 +86,10 @@ export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavi
       </div>
 
       {/* 2. Search & Filter Bar */}
-      <div className="space-y-4 rounded-2xl border border-neutral-800 bg-neutral-950 p-5">
+      <div
+        data-reveal="block"
+        className="space-y-4 rounded-2xl border border-neutral-800 bg-neutral-950 p-5"
+      >
         {/* Search Input */}
         <div className="relative">
           {isSearchPending ? (
@@ -95,8 +101,8 @@ export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavi
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder="Cari judul film, sutradara, atau genre..."
-            className="w-full rounded-xl border border-neutral-800 bg-neutral-900 py-2.5 pl-10 pr-10 text-xs text-white outline-none transition-colors placeholder:text-neutral-500 focus:border-[#0066FF] sm:text-sm"
+            placeholder="Cari judul film, sutradara, atau genre"
+            className="w-full rounded-xl border border-neutral-800 bg-neutral-900 py-2.5 pl-10 pr-10 text-xs text-white transition-colors placeholder:text-neutral-500 focus:border-sinemus-blue focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sinemus-blue sm:text-sm"
           />
           {hasQuery && (
             <button
@@ -111,7 +117,7 @@ export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavi
         </div>
 
         {/* Genre Filter Chips */}
-        <div className="scrollbar-thin scrollbar-thumb-neutral-800 flex items-center gap-2 overflow-x-auto pb-1 pt-1">
+        <div className="vercel-scrollbar flex items-center gap-2 overflow-x-auto pb-1 pt-1">
           {genres.map((genre) => {
             const isSelected = selectedGenre === genre;
             return (
@@ -119,9 +125,9 @@ export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavi
                 key={genre}
                 type="button"
                 onClick={() => setSelectedGenre(genre)}
-                className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                   isSelected
-                    ? 'bg-[#0066FF] text-white shadow-sm'
+                    ? 'bg-sinemus-blue text-white'
                     : 'border border-neutral-800 bg-neutral-900 text-neutral-400 hover:border-neutral-700 hover:text-neutral-200'
                 }`}
               >
@@ -171,7 +177,10 @@ export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavi
         </div>
       ) : movies.length > 0 ? (
         /* Real Movies Grid */
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <div
+          data-reveal-stagger
+          className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+        >
           {movies.map((movie) => (
             <MovieCard
               key={movie.id}

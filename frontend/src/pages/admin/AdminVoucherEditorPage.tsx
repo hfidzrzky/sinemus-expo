@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowLeft,
   Tag,
@@ -30,6 +30,7 @@ import {
   type AdminEventItem,
   type CreateVoucherPayload,
 } from '@/features/admin';
+import { useScrollReveal } from '@/hooks';
 
 export interface AdminVoucherEditorPageProps {
   voucherId?: number;
@@ -87,6 +88,9 @@ function AdminVoucherEditorForm({
   onNavigate,
 }: AdminVoucherEditorFormProps): React.JSX.Element {
   // Tab Modul Promosi: 'voucher_code' (Kupon Voucher) vs 'direct_discount' (Diskon Langsung Coret Harga)
+  const pageRef = useRef<HTMLDivElement>(null);
+  useScrollReveal(pageRef, [isLoadingVoucher]);
+
   const [promoType, setPromoType] = useState<'voucher_code' | 'direct_discount'>(() => {
     if (!voucherToEdit) return 'voucher_code';
     if (
@@ -291,6 +295,22 @@ function AdminVoucherEditorForm({
     const computedQuota = isQuotaEnabled ? Number(quota) : 999999;
     const computedUserLimit = isUserLimitEnabled ? Number(maxUsesPerUser) : null;
 
+    const parsedFrom = new Date(validFrom);
+    const parsedUntil = new Date(validUntil);
+    if (
+      !validFrom ||
+      Number.isNaN(parsedFrom.getTime()) ||
+      !validUntil ||
+      Number.isNaN(parsedUntil.getTime())
+    ) {
+      toast.error('Tanggal mulai dan berakhir masa berlaku wajib diisi dengan format valid.');
+      return;
+    }
+    if (parsedUntil.getTime() <= parsedFrom.getTime()) {
+      toast.error('Waktu berakhir promo harus lebih besar dari waktu mulai.');
+      return;
+    }
+
     const payload: CreateVoucherPayload = {
       code: finalCode,
       promo_type: promoType,
@@ -305,8 +325,8 @@ function AdminVoucherEditorForm({
       event_id: scopeType === 'event' && selectedEventId ? Number(selectedEventId) : null,
       movie_id: scopeType === 'movie' && selectedMovieId ? Number(selectedMovieId) : null,
       quota: computedQuota,
-      valid_from: new Date(validFrom).toISOString(),
-      valid_until: new Date(validUntil).toISOString(),
+      valid_from: parsedFrom.toISOString(),
+      valid_until: parsedUntil.toISOString(),
       is_active: isActive,
     };
 
@@ -495,14 +515,17 @@ function AdminVoucherEditorForm({
   }
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Header Halaman & Navigasi */}
-      <div className="flex flex-col gap-4 border-b border-neutral-800 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-4 border-b border-neutral-800 pb-5 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => onNavigate('/admin/vouchers')}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-800 bg-[#0B0E14] text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-800 bg-vercel-card text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
             title="Kembali ke Daftar Voucher"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -544,7 +567,10 @@ function AdminVoucherEditorForm({
       </div>
 
       {/* Tab Navigasi Utama: Kupon Voucher vs Diskon Langsung */}
-      <div className="flex flex-col gap-2 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-2 sm:flex-row sm:items-center">
+      <div
+        data-reveal
+        className="flex flex-col gap-2 rounded-2xl border border-neutral-800 bg-vercel-card p-2 sm:flex-row sm:items-center"
+      >
         <button
           type="button"
           onClick={() => handleTabChange('voucher_code')}
@@ -593,7 +619,7 @@ function AdminVoucherEditorForm({
           <form
             id="voucher-editor-form"
             onSubmit={handleSubmit}
-            className="space-y-6 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5 sm:p-6"
+            className="space-y-6 rounded-2xl border border-neutral-800 bg-vercel-card p-5 sm:p-6"
           >
             {/* Field Nama Promosi (Wajib jika Diskon Langsung / Coret Harga, Opsional jika Kupon Voucher) */}
             <div>
@@ -617,7 +643,7 @@ function AdminVoucherEditorForm({
                     ? 'Contoh: Promo Spesial Wuthering Waves, Flash Sale Lebaran'
                     : 'Contoh: Diskon Kemerdekaan, Promo Weekend Seru, Flash Sale Bioskop'
                 }
-                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-600 outline-none transition focus:border-blue-500"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-600 outline-none transition focus:border-blue-500"
               />
               <span className="mt-1 block text-[11px] text-neutral-500">
                 {promoType === 'direct_discount'
@@ -640,7 +666,7 @@ function AdminVoucherEditorForm({
                     value={code}
                     onChange={(e) => setCode(e.target.value.toUpperCase())}
                     placeholder="CONTOH: PREMIERE20"
-                    className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2.5 pl-10 pr-3.5 font-mono text-xs font-bold uppercase tracking-wider text-white placeholder-neutral-600 outline-none transition focus:border-blue-500"
+                    className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2.5 pl-10 pr-3.5 font-mono text-xs font-bold uppercase tracking-wider text-white placeholder-neutral-600 outline-none transition focus:border-blue-500"
                   />
                 </div>
                 <span className="mt-1 block text-[11px] text-neutral-500">
@@ -650,7 +676,7 @@ function AdminVoucherEditorForm({
             )}
 
             {/* Skema Diskon & Tipe Potongan */}
-            <div className="space-y-4 rounded-xl border border-neutral-800/80 bg-[#080B10] p-4">
+            <div className="space-y-4 rounded-xl border border-neutral-800/80 bg-vercel-canvas p-4">
               <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400">
                 Skema & Nilai Diskon
               </label>
@@ -669,7 +695,7 @@ function AdminVoucherEditorForm({
                     className={`flex items-center gap-2 rounded-xl border p-3 text-left transition ${
                       discountType === 'percentage'
                         ? 'border-blue-500 bg-blue-500/10 text-white'
-                        : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:text-white'
+                        : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:text-white'
                     }`}
                   >
                     <Percent className="h-4 w-4 shrink-0 text-blue-400" />
@@ -691,7 +717,7 @@ function AdminVoucherEditorForm({
                       className={`flex items-center gap-2 rounded-xl border p-3 text-left transition ${
                         discountType === 'fixed_amount'
                           ? 'border-emerald-500 bg-emerald-500/10 text-white'
-                          : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:text-white'
+                          : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:text-white'
                       }`}
                     >
                       <DollarSign className="h-4 w-4 shrink-0 text-emerald-400" />
@@ -714,7 +740,7 @@ function AdminVoucherEditorForm({
                       className={`flex items-center gap-2 rounded-xl border p-3 text-left transition ${
                         discountType === 'slashed_price'
                           ? 'border-rose-500 bg-rose-500/10 text-white'
-                          : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:text-white'
+                          : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:text-white'
                       }`}
                     >
                       <Scissors className="h-4 w-4 shrink-0 text-rose-400" />
@@ -757,7 +783,7 @@ function AdminVoucherEditorForm({
                         if (num > 100) return;
                         setDiscountValue(num);
                       }}
-                      className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2.5 pl-3.5 pr-8 text-xs text-white outline-none transition focus:border-blue-500"
+                      className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2.5 pl-3.5 pr-8 text-xs text-white outline-none transition focus:border-blue-500"
                     />
                     <span className="pointer-events-none absolute right-3.5 top-2.5 text-xs font-bold text-blue-400">
                       %
@@ -780,7 +806,7 @@ function AdminVoucherEditorForm({
                         const num = clean === '' ? 0 : Number(clean);
                         setDiscountValue(num);
                       }}
-                      className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2.5 pl-9 pr-3.5 text-xs text-white outline-none transition focus:border-blue-500"
+                      className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2.5 pl-9 pr-3.5 text-xs text-white outline-none transition focus:border-blue-500"
                     />
                   </div>
                 )}
@@ -791,7 +817,7 @@ function AdminVoucherEditorForm({
                   </span>
                 ) : (
                   <span className="mt-1 block text-[11px] text-rose-400/90">
-                    🏷️ Harga asli tiket/film akan dipotong sebesar Rp{' '}
+                    Harga asli tiket/film akan dipotong sebesar Rp{' '}
                     {Number(discountValue || 0).toLocaleString('id-ID')} (contoh: harga Rp 100.000
                     menjadi Rp{' '}
                     {Math.max(0, 100000 - Number(discountValue || 0)).toLocaleString('id-ID')}).
@@ -810,7 +836,7 @@ function AdminVoucherEditorForm({
                   </div>
 
                   {/* 1. Button Opsi Minimal Belanja Transaksi */}
-                  <div className="rounded-xl border border-neutral-800 bg-[#0D111A]/80 p-3.5">
+                  <div className="rounded-xl border border-neutral-800 bg-vercel-elevated/80 p-3.5">
                     <div className="flex items-center justify-between">
                       <div>
                         <span className="text-xs font-semibold text-white">
@@ -827,7 +853,7 @@ function AdminVoucherEditorForm({
                         role="switch"
                         aria-checked={isMinTransactionEnabled}
                         onClick={() => setIsMinTransactionEnabled(!isMinTransactionEnabled)}
-                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
                           isMinTransactionEnabled ? 'bg-blue-600' : 'bg-neutral-800'
                         }`}
                       >
@@ -856,14 +882,14 @@ function AdminVoucherEditorForm({
                               .replace(/^0+(?=\d)/, '');
                             setMinTransactionAmount(clean === '' ? 0 : Number(clean));
                           }}
-                          className="mt-1.5 w-full rounded-lg border border-neutral-800 bg-[#080B10] px-3 py-2 text-xs text-white outline-none transition focus:border-blue-500"
+                          className="mt-1.5 w-full rounded-lg border border-neutral-800 bg-vercel-canvas px-3 py-2 text-xs text-white outline-none transition focus:border-blue-500"
                         />
                       </div>
                     )}
                   </div>
 
                   {/* 2. Button Opsi Maksimal Diskon (Berlaku untuk Persentase dan Nominal Tetap - Status Opsional) */}
-                  <div className="rounded-xl border border-neutral-800 bg-[#0D111A]/80 p-3.5">
+                  <div className="rounded-xl border border-neutral-800 bg-vercel-elevated/80 p-3.5">
                     <div className="flex items-center justify-between">
                       <div>
                         <div className="flex items-center gap-1.5">
@@ -883,7 +909,7 @@ function AdminVoucherEditorForm({
                         role="switch"
                         aria-checked={isMaxDiscountEnabled}
                         onClick={() => setIsMaxDiscountEnabled(!isMaxDiscountEnabled)}
-                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
                           isMaxDiscountEnabled ? 'bg-blue-600' : 'bg-neutral-800'
                         }`}
                       >
@@ -913,7 +939,7 @@ function AdminVoucherEditorForm({
                             setMaxDiscountAmount(clean);
                           }}
                           placeholder="Contoh: 15000 (Kosongkan jika tanpa batas)"
-                          className="mt-1.5 w-full rounded-lg border border-neutral-800 bg-[#080B10] px-3 py-2 text-xs text-white placeholder-neutral-600 outline-none transition focus:border-blue-500"
+                          className="mt-1.5 w-full rounded-lg border border-neutral-800 bg-vercel-canvas px-3 py-2 text-xs text-white placeholder-neutral-600 outline-none transition focus:border-blue-500"
                         />
                         <span className="mt-1 block text-[10px] text-neutral-500">
                           {discountType === 'percentage'
@@ -943,7 +969,7 @@ function AdminVoucherEditorForm({
             </div>
 
             {/* Cakupan Target Voucher (Khusus Film/Event) */}
-            <div className="space-y-4 rounded-xl border border-neutral-800/80 bg-[#080B10] p-4">
+            <div className="space-y-4 rounded-xl border border-neutral-800/80 bg-vercel-canvas p-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400">
                   Cakupan Pemakaian Promosi
@@ -964,7 +990,7 @@ function AdminVoucherEditorForm({
                   className={`flex flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition ${
                     scopeType === 'all'
                       ? 'border-blue-500 bg-blue-500/10 text-white'
-                      : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:text-white'
+                      : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-bold">
@@ -983,7 +1009,7 @@ function AdminVoucherEditorForm({
                   className={`flex flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition ${
                     scopeType === 'event'
                       ? 'border-amber-500 bg-amber-500/10 text-white'
-                      : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:text-white'
+                      : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-bold">
@@ -1002,7 +1028,7 @@ function AdminVoucherEditorForm({
                   className={`flex flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition ${
                     scopeType === 'movie'
                       ? 'border-sky-500 bg-sky-500/10 text-white'
-                      : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:text-white'
+                      : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-bold">
@@ -1022,7 +1048,7 @@ function AdminVoucherEditorForm({
                   className={`flex flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition ${
                     scopeType === 'tickets_only'
                       ? 'border-blue-500 bg-blue-500/10 text-white'
-                      : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:text-white'
+                      : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-bold">
@@ -1041,12 +1067,12 @@ function AdminVoucherEditorForm({
                   }}
                   className={`flex flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition ${
                     scopeType === 'vod_only'
-                      ? 'border-purple-500 bg-purple-500/10 text-white'
-                      : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:text-white'
+                      ? 'border-sinemus-blue bg-sinemus-blue/10 text-white'
+                      : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-bold">
-                    <Tv className="h-3.5 w-3.5 text-purple-400" />
+                    <Tv className="h-3.5 w-3.5 text-sinemus-blue-light" />
                     <span>Semua Sewa VoD</span>
                   </div>
                   <span className="text-[10px] text-neutral-400">Hanya seluruh sewa VoD</span>
@@ -1065,7 +1091,7 @@ function AdminVoucherEditorForm({
                     onChange={(e) =>
                       setSelectedEventId(e.target.value ? Number(e.target.value) : '')
                     }
-                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white outline-none transition focus:border-blue-500"
                   >
                     <option value="">-- Pilih Event Bioskop Terdaftar --</option>
                     {isLoadingEvents ? (
@@ -1080,7 +1106,7 @@ function AdminVoucherEditorForm({
                     )}
                   </select>
                   <span className="mt-1 block text-[11px] text-amber-400/90">
-                    🎬 Promosi ini hanya dapat diterapkan untuk event screening di atas.
+                    Promosi ini hanya dapat diterapkan untuk event screening di atas.
                   </span>
                 </div>
               )}
@@ -1097,7 +1123,7 @@ function AdminVoucherEditorForm({
                     onChange={(e) =>
                       setSelectedMovieId(e.target.value ? Number(e.target.value) : '')
                     }
-                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white outline-none transition focus:border-blue-500"
                   >
                     <option value="">-- Pilih Film Digital VoD Terdaftar --</option>
                     {isLoadingMovies ? (
@@ -1112,20 +1138,20 @@ function AdminVoucherEditorForm({
                     )}
                   </select>
                   <span className="mt-1 block text-[11px] text-sky-400/90">
-                    🍿 Promosi ini hanya dapat diterapkan saat penonton menyewa film di atas.
+                    Promosi ini hanya dapat diterapkan saat penonton menyewa film di atas.
                   </span>
                 </div>
               )}
             </div>
 
             {/* PENGATURAN KUOTA PEMAKAIAN (Button Opsi Kuota Total & Kuota Per User) */}
-            <div className="space-y-4 rounded-xl border border-neutral-800/80 bg-[#080B10] p-4">
+            <div className="space-y-4 rounded-xl border border-neutral-800/80 bg-vercel-canvas p-4">
               <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400">
                 Pengaturan Kuota Pemakaian
               </label>
 
               {/* 1. Button Opsi Kuota Pemakaian Keseluruhan */}
-              <div className="rounded-xl border border-neutral-800 bg-[#0D111A]/80 p-3.5">
+              <div className="rounded-xl border border-neutral-800 bg-vercel-elevated/80 p-3.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Users className="h-4 w-4 shrink-0 text-blue-400" />
@@ -1145,7 +1171,7 @@ function AdminVoucherEditorForm({
                     role="switch"
                     aria-checked={isQuotaEnabled}
                     onClick={() => setIsQuotaEnabled(!isQuotaEnabled)}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
                       isQuotaEnabled ? 'bg-blue-600' : 'bg-neutral-800'
                     }`}
                   >
@@ -1173,14 +1199,14 @@ function AdminVoucherEditorForm({
                         const clean = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
                         setQuota(clean === '' ? 0 : Number(clean));
                       }}
-                      className="mt-1.5 w-full rounded-lg border border-neutral-800 bg-[#080B10] px-3 py-2 text-xs text-white outline-none transition focus:border-blue-500"
+                      className="mt-1.5 w-full rounded-lg border border-neutral-800 bg-vercel-canvas px-3 py-2 text-xs text-white outline-none transition focus:border-blue-500"
                     />
                   </div>
                 )}
               </div>
 
               {/* 2. Button Opsi Kuota Pemakaian Per Pengguna */}
-              <div className="rounded-xl border border-neutral-800 bg-[#0D111A]/80 p-3.5">
+              <div className="rounded-xl border border-neutral-800 bg-vercel-elevated/80 p-3.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <UserCheck className="h-4 w-4 shrink-0 text-emerald-400" />
@@ -1200,7 +1226,7 @@ function AdminVoucherEditorForm({
                     role="switch"
                     aria-checked={isUserLimitEnabled}
                     onClick={() => setIsUserLimitEnabled(!isUserLimitEnabled)}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
                       isUserLimitEnabled ? 'bg-emerald-600' : 'bg-neutral-800'
                     }`}
                   >
@@ -1228,7 +1254,7 @@ function AdminVoucherEditorForm({
                         const clean = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
                         setMaxUsesPerUser(clean === '' ? 0 : Number(clean));
                       }}
-                      className="mt-1.5 w-full rounded-lg border border-neutral-800 bg-[#080B10] px-3 py-2 text-xs text-white outline-none transition focus:border-emerald-500"
+                      className="mt-1.5 w-full rounded-lg border border-neutral-800 bg-vercel-canvas px-3 py-2 text-xs text-white outline-none transition focus:border-emerald-500"
                     />
                     <span className="mt-1 block text-[10px] text-neutral-400">
                       Ketika user sudah pernah memakai voucher sebanyak {maxUsesPerUser} kali,
@@ -1295,7 +1321,7 @@ function AdminVoucherEditorForm({
             </div>
 
             {/* 1. KARTU RINGKASAN KONFIGURASI PROMOSI (Tersinkronisasi 100% dengan border sebelah kiri) */}
-            <div className="relative overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+            <div className="relative overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card p-5">
               <div className="flex items-start justify-between">
                 <div>
                   <span
@@ -1413,16 +1439,20 @@ function AdminVoucherEditorForm({
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-neutral-400">Masa Berlaku:</span>
                   <span className="text-[11px] font-medium text-neutral-300">
-                    {new Date(validFrom).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                    })}{' '}
+                    {validFrom && !Number.isNaN(new Date(validFrom).getTime())
+                      ? new Date(validFrom).toLocaleDateString('id-ID', {
+                          day: 'numeric',
+                          month: 'short',
+                        })
+                      : '-'}{' '}
                     -{' '}
-                    {new Date(validUntil).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
+                    {validUntil && !Number.isNaN(new Date(validUntil).getTime())
+                      ? new Date(validUntil).toLocaleDateString('id-ID', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })
+                      : '-'}
                   </span>
                 </div>
               </div>
@@ -1446,7 +1476,7 @@ function AdminVoucherEditorForm({
             </div>
 
             {/* 2. KARTU PREVIEW POTONGAN & HARGA AKHIR PRODUK (LIVE DARI DATA PRODUK ASLI) */}
-            <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+            <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card p-5">
               <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
                 <div className="flex items-center gap-2">
                   {activeProduct?.type === 'movie' ? (
@@ -1501,7 +1531,7 @@ function AdminVoucherEditorForm({
                       <select
                         value={simulationEventId || events[0]?.id || ''}
                         onChange={(e) => setSimulationEventId(Number(e.target.value))}
-                        className="w-full rounded-lg border border-neutral-800 bg-[#080B10] px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500"
+                        className="w-full rounded-lg border border-neutral-800 bg-vercel-canvas px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500"
                       >
                         {events.map((ev) => (
                           <option key={ev.id} value={ev.id}>
@@ -1518,7 +1548,7 @@ function AdminVoucherEditorForm({
                       <select
                         value={simulationMovieId || movies[0]?.id || ''}
                         onChange={(e) => setSimulationMovieId(Number(e.target.value))}
-                        className="w-full rounded-lg border border-neutral-800 bg-[#080B10] px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500"
+                        className="w-full rounded-lg border border-neutral-800 bg-vercel-canvas px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500"
                       >
                         {movies.map((m) => (
                           <option key={m.id} value={m.id}>
@@ -1539,7 +1569,7 @@ function AdminVoucherEditorForm({
                   <select
                     value={simulationEventId || events[0]?.id || ''}
                     onChange={(e) => setSimulationEventId(Number(e.target.value))}
-                    className="w-full rounded-lg border border-neutral-800 bg-[#080B10] px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500"
+                    className="w-full rounded-lg border border-neutral-800 bg-vercel-canvas px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500"
                   >
                     {events.map((ev) => (
                       <option key={ev.id} value={ev.id}>
@@ -1558,7 +1588,7 @@ function AdminVoucherEditorForm({
                   <select
                     value={simulationMovieId || movies[0]?.id || ''}
                     onChange={(e) => setSimulationMovieId(Number(e.target.value))}
-                    className="w-full rounded-lg border border-neutral-800 bg-[#080B10] px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500"
+                    className="w-full rounded-lg border border-neutral-800 bg-vercel-canvas px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500"
                   >
                     {movies.map((m) => (
                       <option key={m.id} value={m.id}>

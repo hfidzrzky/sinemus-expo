@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 
 export type EventSalesPhase = 'unconfigured' | 'upcoming' | 'live' | 'ended' | 'concluded';
 
@@ -13,6 +13,8 @@ export interface EventSalesStatusInfo {
   label: string;
   shortLabel: string;
   badgeStyle: string;
+  dotColor: string;
+  textColor: string;
 }
 
 /**
@@ -41,6 +43,8 @@ export function calculateEventSalesStatus(
         label: 'Penayangan Selesai (Draf)',
         shortLabel: 'Selesai',
         badgeStyle: 'border-neutral-800 bg-neutral-900/60 text-neutral-400',
+        dotColor: 'bg-neutral-500',
+        textColor: 'text-neutral-500',
       };
     }
   }
@@ -58,6 +62,8 @@ export function calculateEventSalesStatus(
       label: 'Tiket Tersedia',
       shortLabel: 'Tersedia',
       badgeStyle: 'border-emerald-500/30 bg-emerald-950/40 text-emerald-400',
+      dotColor: 'bg-emerald-400',
+      textColor: 'text-emerald-400',
     };
   }
 
@@ -68,6 +74,7 @@ export function calculateEventSalesStatus(
   if (startMs && !isNaN(startMs) && now < startMs) {
     const startDate = new Date(salesStartAt!);
     const dateFormatted = startDate.toLocaleDateString('id-ID', {
+      timeZone: 'Asia/Jakarta',
       day: 'numeric',
       month: 'short',
       hour: '2-digit',
@@ -85,6 +92,8 @@ export function calculateEventSalesStatus(
       label: `Buka ${dateFormatted} WIB`,
       shortLabel: 'Segera Buka',
       badgeStyle: 'border-blue-500/30 bg-blue-950/40 text-blue-400',
+      dotColor: 'bg-sinemus-blue',
+      textColor: 'text-sinemus-blue-light',
     };
   }
 
@@ -101,12 +110,15 @@ export function calculateEventSalesStatus(
       label: 'Penjualan Ditutup',
       shortLabel: 'Ditutup',
       badgeStyle: 'border-neutral-700 bg-neutral-900/70 text-neutral-400',
+      dotColor: 'bg-neutral-500',
+      textColor: 'text-neutral-400',
     };
   }
 
   // 5. Fase Live: Penjualan tiket sedang berlangsung aktif
   const endFormatted = salesEndAt
     ? new Date(salesEndAt).toLocaleDateString('id-ID', {
+        timeZone: 'Asia/Jakarta',
         day: 'numeric',
         month: 'short',
         hour: '2-digit',
@@ -124,8 +136,9 @@ export function calculateEventSalesStatus(
     cta: 'PILIH KURSI',
     label: endFormatted ? `Tiket Buka s/d ${endFormatted} WIB` : 'Tiket Tersedia',
     shortLabel: 'Tersedia',
-    badgeStyle:
-      'border-emerald-500/30 bg-emerald-950/40 text-emerald-400 shadow-sm shadow-emerald-950/20',
+    badgeStyle: 'border-emerald-500/30 bg-emerald-950/40 text-emerald-400',
+    dotColor: 'bg-emerald-400',
+    textColor: 'text-emerald-400',
   };
 }
 
@@ -136,17 +149,33 @@ export function calculateEventSalesStatus(
 export function useEventSalesStatus(
   salesStartAt?: string | null,
   salesEndAt?: string | null,
-  eventConcludesAt?: string | null
+  eventConcludesAt?: string | null,
+  serverTimeIso?: string | null
 ): EventSalesStatusInfo {
+  const serverOffsetRef = useRef<number>(0);
   const [currentTimeMs, setCurrentTimeMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTimeMs(Date.now());
+    if (serverTimeIso) {
+      const serverMs = new Date(serverTimeIso).getTime();
+      serverOffsetRef.current = Number.isNaN(serverMs) ? 0 : serverMs - Date.now();
+    } else {
+      serverOffsetRef.current = 0;
+    }
+
+    const syncId = window.setTimeout(() => {
+      setCurrentTimeMs(Date.now() + serverOffsetRef.current);
+    }, 0);
+
+    const timer = window.setInterval(() => {
+      setCurrentTimeMs(Date.now() + serverOffsetRef.current);
     }, 30000);
 
-    return () => clearInterval(timer);
-  }, []);
+    return () => {
+      window.clearTimeout(syncId);
+      window.clearInterval(timer);
+    };
+  }, [serverTimeIso]);
 
   return useMemo(() => {
     return calculateEventSalesStatus(salesStartAt, salesEndAt, currentTimeMs, eventConcludesAt);

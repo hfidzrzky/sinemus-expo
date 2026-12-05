@@ -21,6 +21,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { acquireBodyScrollLock } from '@/lib/utils';
 import { useAdminOrderDetailQuery, useResendOrderNotificationMutation } from '../../api';
 
 export interface OrderDetailDrawerProps {
@@ -46,12 +47,11 @@ export function OrderDetailDrawer({
 
   const resendMutation = useResendOrderNotificationMutation();
 
-  // Handle ESC key and background body scroll lock
+  // Handle ESC key and background body scroll lock safely
   useEffect(() => {
     if (!isOpen) return;
 
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = acquireBodyScrollLock();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -62,7 +62,7 @@ export function OrderDetailDrawer({
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = originalOverflow;
+      releaseScrollLock();
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
@@ -70,16 +70,20 @@ export function OrderDetailDrawer({
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
 
-  const handleCopy = (text: string, type: 'order' | 'gateway') => {
-    navigator.clipboard.writeText(text);
-    if (type === 'order') {
-      setCopiedOrderId(true);
-      setTimeout(() => setCopiedOrderId(false), 2000);
-      toast.success('Order ID berhasil disalin ke clipboard');
-    } else {
-      setCopiedGatewayId(true);
-      setTimeout(() => setCopiedGatewayId(false), 2000);
-      toast.success('ID Transaksi berhasil disalin');
+  const handleCopy = async (text: string, type: 'order' | 'gateway') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      if (type === 'order') {
+        setCopiedOrderId(true);
+        window.setTimeout(() => setCopiedOrderId(false), 2000);
+        toast.success('Order ID berhasil disalin ke clipboard');
+      } else {
+        setCopiedGatewayId(true);
+        window.setTimeout(() => setCopiedGatewayId(false), 2000);
+        toast.success('ID Transaksi berhasil disalin');
+      }
+    } catch {
+      toast.error('Gagal menyalin ke clipboard. Periksa izin browser Anda.');
     }
   };
 
@@ -170,9 +174,9 @@ export function OrderDetailDrawer({
       />
 
       {/* Drawer Panel - Responsive width: full on mobile, max-xl on tablet/desktop */}
-      <div className="relative z-10 flex h-full max-h-screen w-full flex-col border-l border-neutral-800/80 bg-[#0B0E14] text-neutral-200 shadow-2xl sm:max-w-lg md:max-w-xl">
+      <div className="relative z-10 flex h-full max-h-screen w-full flex-col border-l border-neutral-800/80 bg-vercel-card text-neutral-200 shadow-2xl sm:max-w-lg md:max-w-xl">
         {/* Header - Stays sticky at the very top */}
-        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-neutral-800/80 bg-[#0D111A] px-5 py-4 sm:px-6">
+        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-neutral-800/80 bg-vercel-elevated px-5 py-4 sm:px-6">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
               Audit Detail Transaksi
@@ -208,7 +212,10 @@ export function OrderDetailDrawer({
         </div>
 
         {/* Content Body - Generous breathing room and minimalist spacing */}
-        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
+        <div
+          data-lenis-prevent
+          className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6"
+        >
           {isLoading && (
             <div className="flex flex-col items-center justify-center py-20 text-neutral-500">
               <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
@@ -272,11 +279,7 @@ export function OrderDetailDrawer({
 
               const paymentType =
                 order.payment_type || order.audit_logs?.payment_type || 'Payment Gateway';
-              const gatewayTxId =
-                order.audit_logs?.snap_token ||
-                order.midtrans_transaction_id ||
-                order.snap_token ||
-                null;
+              const gatewayTxId = order.midtrans_transaction_id ?? null;
 
               const accessDurationHours =
                 order.access_duration_hours || order.item_details?.duration_minutes || 48;
@@ -284,7 +287,7 @@ export function OrderDetailDrawer({
               return (
                 <>
                   {/* 1. Ringkasan Transaksi & Status */}
-                  <div className="space-y-4 rounded-2xl border border-neutral-800/70 bg-[#0D111A]/80 p-5 sm:p-6">
+                  <div className="space-y-4 rounded-2xl border border-neutral-800/70 bg-vercel-elevated/80 p-5 sm:p-6">
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start sm:gap-4">
                       <div>
                         <span className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
@@ -329,7 +332,7 @@ export function OrderDetailDrawer({
                             </>
                           ) : (
                             <>
-                              <Film className="h-3.5 w-3.5 text-purple-400" />
+                              <Film className="h-3.5 w-3.5 text-sinemus-blue-light" />
                               <span>Sewa Film VoD</span>
                             </>
                           )}
@@ -358,13 +361,13 @@ export function OrderDetailDrawer({
                   </div>
 
                   {/* 2. Rincian Tiket / Film */}
-                  <div className="space-y-4 rounded-2xl border border-neutral-800/70 bg-[#0D111A]/80 p-5 sm:p-6">
+                  <div className="space-y-4 rounded-2xl border border-neutral-800/70 bg-vercel-elevated/80 p-5 sm:p-6">
                     <div className="flex items-center justify-between border-b border-neutral-800/60 pb-3">
                       <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white">
                         {order.order_type === 'ticket' ? (
                           <Ticket className="h-4 w-4 text-amber-400" />
                         ) : (
-                          <Film className="h-4 w-4 text-purple-400" />
+                          <Film className="h-4 w-4 text-sinemus-blue-light" />
                         )}
                         <span>
                           {order.order_type === 'ticket'
@@ -495,7 +498,7 @@ export function OrderDetailDrawer({
                   </div>
 
                   {/* 3. Data Pembeli */}
-                  <div className="space-y-4 rounded-2xl border border-neutral-800/70 bg-[#0D111A]/80 p-5 sm:p-6">
+                  <div className="space-y-4 rounded-2xl border border-neutral-800/70 bg-vercel-elevated/80 p-5 sm:p-6">
                     <div className="flex items-center gap-2 border-b border-neutral-800/60 pb-3 text-xs font-bold uppercase tracking-wider text-white">
                       <User className="h-4 w-4 text-blue-400" />
                       <span>Data Pembeli</span>
@@ -559,7 +562,7 @@ export function OrderDetailDrawer({
                   </div>
 
                   {/* 4. Rincian Finansial & Gateway */}
-                  <div className="space-y-4 rounded-2xl border border-neutral-800/70 bg-[#0D111A]/80 p-5 sm:p-6">
+                  <div className="space-y-4 rounded-2xl border border-neutral-800/70 bg-vercel-elevated/80 p-5 sm:p-6">
                     <div className="flex items-center gap-2 border-b border-neutral-800/60 pb-3 text-xs font-bold uppercase tracking-wider text-white">
                       <CreditCard className="h-4 w-4 text-emerald-400" />
                       <span>Rincian Finansial & Gateway</span>
@@ -629,7 +632,7 @@ export function OrderDetailDrawer({
                   </div>
 
                   {/* 5. Aksi Operasional - Responsive buttons */}
-                  <div className="rounded-2xl border border-neutral-800/70 bg-[#0D111A]/80 p-4 sm:p-5">
+                  <div className="rounded-2xl border border-neutral-800/70 bg-vercel-elevated/80 p-4 sm:p-5">
                     <div className="flex flex-col gap-3 sm:flex-row">
                       <button
                         type="button"
@@ -661,7 +664,7 @@ export function OrderDetailDrawer({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end border-t border-neutral-800/80 bg-[#0D111A] px-5 py-4 sm:px-6">
+        <div className="flex justify-end border-t border-neutral-800/80 bg-vercel-elevated px-5 py-4 sm:px-6">
           <button
             type="button"
             onClick={onClose}

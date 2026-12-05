@@ -12,7 +12,7 @@ import {
   Lock,
 } from 'lucide-react';
 import type { User } from '@/features/auth';
-import { cn, maskPhoneNumber } from '@/lib/utils';
+import { cn, maskPhoneNumber, acquireBodyScrollLock } from '@/lib/utils';
 
 interface MobileNavDrawerProps {
   isOpen: boolean;
@@ -43,14 +43,8 @@ export function MobileNavDrawer({
   const badgeCount = totalActiveCount ?? activeTicketCount;
   // Prevent body scroll when drawer is open
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
+    if (!isOpen) return;
+    return acquireBodyScrollLock();
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -69,7 +63,8 @@ export function MobileNavDrawer({
       onClick={onClose}
     >
       <div
-        className="animate-in slide-in-from-right fixed inset-y-0 right-0 flex w-4/5 max-w-sm flex-col justify-between border-l border-neutral-800 bg-neutral-950 p-6 shadow-2xl duration-200"
+        data-lenis-prevent
+        className="animate-in slide-in-from-right fixed inset-y-0 right-0 flex w-4/5 max-w-sm flex-col justify-between overflow-y-auto border-l border-neutral-800 bg-neutral-950 p-6 shadow-2xl duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Drawer */}

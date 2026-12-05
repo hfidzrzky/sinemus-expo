@@ -9,6 +9,7 @@ import {
   Globe,
 } from 'lucide-react';
 import type { PublicContactConfig } from '../../types';
+import { getSafeExternalUrl } from '@/lib/utils';
 
 export interface SettingsSupportTabProps {
   initialData: PublicContactConfig;
@@ -50,8 +51,44 @@ export function SettingsSupportTab({
       return;
     }
 
+    const safeInstagram = getSafeExternalUrl(formData.social_media.instagram);
+    if (!safeInstagram) {
+      setStatusMessage({
+        type: 'error',
+        text: 'URL Instagram wajib diawali http:// atau https://.',
+      });
+      return;
+    }
+
+    const rawTiktok = formData.social_media.tiktok?.trim() || '';
+    const safeTiktok = rawTiktok ? getSafeExternalUrl(rawTiktok) : '';
+    if (rawTiktok && !safeTiktok) {
+      setStatusMessage({
+        type: 'error',
+        text: 'URL TikTok wajib diawali http:// atau https://.',
+      });
+      return;
+    }
+
+    const rawYoutube = formData.social_media.youtube?.trim() || '';
+    const safeYoutube = rawYoutube ? getSafeExternalUrl(rawYoutube) : '';
+    if (rawYoutube && !safeYoutube) {
+      setStatusMessage({
+        type: 'error',
+        text: 'URL YouTube wajib diawali http:// atau https://.',
+      });
+      return;
+    }
+
     try {
-      await onSave(formData);
+      await onSave({
+        ...formData,
+        social_media: {
+          instagram: safeInstagram,
+          tiktok: safeTiktok || '',
+          youtube: safeYoutube || '',
+        },
+      });
       setStatusMessage({
         type: 'success',
         text: 'Informasi kontak dan layanan pengguna berhasil disimpan.',
@@ -83,7 +120,7 @@ export function SettingsSupportTab({
       )}
 
       {/* Bagian 1: WhatsApp Admin Hotline */}
-      <div className="space-y-4 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+      <div className="space-y-4 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
         <div className="flex items-center gap-2.5 text-white">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
             <MessageCircle className="h-4 w-4" />
@@ -144,7 +181,7 @@ export function SettingsSupportTab({
       </div>
 
       {/* Bagian 2: Layanan Email & Notifikasi Tiket */}
-      <div className="space-y-4 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+      <div className="space-y-4 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
         <div className="flex items-center gap-2.5 text-white">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-[#0066FF]">
             <Mail className="h-4 w-4" />
@@ -215,9 +252,9 @@ export function SettingsSupportTab({
       </div>
 
       {/* Bagian 3: Media Sosial Resmi */}
-      <div className="space-y-4 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+      <div className="space-y-4 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
         <div className="flex items-center gap-2.5 text-white">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-500/10 text-purple-400">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sinemus-blue/10 text-sinemus-blue-light">
             <Globe className="h-4 w-4" />
           </div>
           <h3 className="text-xs font-bold sm:text-sm">Tautan Media Sosial Resmi</h3>
@@ -238,7 +275,7 @@ export function SettingsSupportTab({
                   social_media: { ...formData.social_media, instagram: e.target.value },
                 })
               }
-              className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white outline-none focus:border-purple-500"
+              className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white outline-none focus:border-sinemus-blue"
               required
             />
           </div>
@@ -258,7 +295,7 @@ export function SettingsSupportTab({
                 })
               }
               placeholder="https://tiktok.com/@sinemus.id"
-              className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white outline-none focus:border-purple-500"
+              className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white outline-none focus:border-sinemus-blue"
             />
           </div>
 
@@ -276,7 +313,7 @@ export function SettingsSupportTab({
                   social_media: { ...formData.social_media, youtube: e.target.value },
                 })
               }
-              className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white outline-none focus:border-purple-500"
+              className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white outline-none focus:border-sinemus-blue"
             />
           </div>
         </div>
@@ -287,7 +324,7 @@ export function SettingsSupportTab({
         <button
           type="submit"
           disabled={isSaving}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#0066FF] px-5 py-2.5 text-xs font-bold text-white transition-all hover:bg-blue-600 active:scale-95 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-sinemus-blue px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-sinemus-blue-hover active:scale-[0.98] disabled:opacity-50"
         >
           <Save className="h-4 w-4" />
           <span>{isSaving ? 'Menyimpan...' : 'Simpan Kontak & Layanan'}</span>

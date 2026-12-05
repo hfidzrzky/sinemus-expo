@@ -26,7 +26,7 @@ export function TopPerformersWidget({
   });
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-neutral-800 bg-[#0B0E14] p-4 sm:p-5">
+    <div className="flex h-full flex-col rounded-2xl border border-neutral-800 bg-vercel-card p-4 sm:p-5">
       {/* Header & Segmented Tabs */}
       <div className="flex flex-col gap-3 border-b border-neutral-800/80 pb-3 sm:pb-4">
         <div>

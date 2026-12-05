@@ -81,7 +81,7 @@ export const SinemusCenterControls: React.FC<SinemusCenterControlsProps> = ({
           }}
           className={`${
             showControls ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
-          } md:h-22 md:w-22 flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 text-white shadow-2xl shadow-blue-600/30 transition-all hover:scale-105 hover:bg-blue-500 active:scale-95 sm:h-20 sm:w-20`}
+          } flex h-16 w-16 items-center justify-center rounded-full bg-sinemus-blue text-white shadow-vercel-card transition-[background-color,transform] hover:bg-sinemus-blue-hover active:scale-95 sm:h-20 sm:w-20 md:h-[88px] md:w-[88px]`}
           aria-label={isPlaying ? 'Jeda video' : 'Putar video'}
           title={isPlaying ? 'Jeda' : 'Putar'}
         >

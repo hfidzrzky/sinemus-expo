@@ -21,7 +21,7 @@ import {
   type ApplyVoucherResponseData,
 } from '@/features/checkout';
 import { usePublicSettingsQuery } from '@/features/admin';
-import { cn } from '@/lib/utils';
+import { cn, acquireBodyScrollLock } from '@/lib/utils';
 import { useRentMovieMutation } from '../api/useRentMovieMutation';
 import { MOVIE_DETAIL_QUERY_KEY } from '../api/useMovieDetailQuery';
 import { MOVIE_STREAM_QUERY_KEY } from '../api/useMovieStreamQuery';
@@ -155,23 +155,21 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
     onClose();
   }, [isPaying, isVerifyingPayment, onClose, resetPaymentState]);
 
-  // Tangani penekanan tombol Escape
+  // Tangani penekanan tombol Escape dan penguncian scroll body
   useEffect(() => {
+    if (!isOpen) return;
+
+    const releaseScrollLock = acquireBodyScrollLock();
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !isPaying) {
         handleClose();
       }
     };
 
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = '';
-    }
+    window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = '';
+      releaseScrollLock();
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, isPaying, handleClose]);

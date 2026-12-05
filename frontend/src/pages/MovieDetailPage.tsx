@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, AlertCircle, RefreshCw, X } from 'lucide-react';
+import { useScrollReveal } from '@/hooks';
 import { useAuth } from '@/features/auth';
 import {
   useMovieDetailQuery,
@@ -15,8 +16,11 @@ export interface MovieDetailPageProps {
 }
 
 export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({ slug, onNavigate }) => {
+  const pageRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated, openAuthModal } = useAuth();
   const { data: movie, isLoading, isError, error, refetch } = useMovieDetailQuery(slug);
+
+  useScrollReveal(pageRef, [slug, isLoading, isError, Boolean(movie)]);
 
   const [isRentalModalOpen, setIsRentalModalOpen] = useState<boolean>(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -153,7 +157,7 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({ slug, onNaviga
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div ref={pageRef} className="min-h-screen bg-black text-white">
       {/* Visual Hero Banner Sinemus dengan Metadata & CTAs */}
       <MovieHeroBanner
         movie={movie}
@@ -206,7 +210,8 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({ slug, onNaviga
           onClick={() => setPreviewImage(null)}
         >
           <div
-            className="relative max-h-[90vh] max-w-5xl overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 shadow-2xl"
+            data-lenis-prevent
+            className="relative max-h-[90vh] max-w-5xl overflow-y-auto rounded-2xl border border-neutral-800 bg-neutral-950 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button

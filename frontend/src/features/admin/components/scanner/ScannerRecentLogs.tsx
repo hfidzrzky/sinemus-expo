@@ -25,7 +25,7 @@ export function ScannerRecentLogs({ logs }: ScannerRecentLogsProps): React.JSX.E
   if (logs.length === 0) return null;
 
   return (
-    <div className="mx-auto w-full max-w-sm rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3 transition-all">
+    <div className="mx-auto w-full max-w-sm rounded-2xl border border-neutral-800 bg-vercel-card p-3 transition-all">
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}

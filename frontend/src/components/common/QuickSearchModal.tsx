@@ -219,7 +219,7 @@ export function QuickSearchModal({
       onClick={onClose}
     >
       <div
-        className="animate-in zoom-in-95 flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-neutral-800/90 bg-[#0B0E14] shadow-2xl duration-200"
+        className="animate-in zoom-in-95 flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-neutral-800/90 bg-vercel-card shadow-2xl duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Search Input Bar */}
@@ -256,7 +256,7 @@ export function QuickSearchModal({
         </div>
 
         {/* Filter Tab Pill Buttons */}
-        <div className="flex shrink-0 items-center gap-1.5 border-b border-neutral-800/40 bg-[#080B10] px-4 py-2">
+        <div className="flex shrink-0 items-center gap-1.5 border-b border-neutral-800/40 bg-vercel-canvas px-4 py-2">
           {(
             [
               { id: 'all', label: 'Semua' },
@@ -282,7 +282,7 @@ export function QuickSearchModal({
         </div>
 
         {/* Body Container */}
-        <div className="vercel-scrollbar flex-1 overflow-y-auto p-2 sm:p-3">
+        <div data-lenis-prevent className="vercel-scrollbar flex-1 overflow-y-auto p-2 sm:p-3">
           {isLoading ? (
             <div className="space-y-2 p-3">
               {[1, 2, 3].map((n) => (
@@ -397,7 +397,7 @@ export function QuickSearchModal({
         </div>
 
         {/* Footer info semantik */}
-        <div className="flex items-center justify-between border-t border-neutral-800/80 bg-[#080B10] px-4 py-2.5 text-[11px] text-neutral-400">
+        <div className="flex items-center justify-between border-t border-neutral-800/80 bg-vercel-canvas px-4 py-2.5 text-[11px] text-neutral-400">
           <div className="flex items-center gap-2">
             <span>Pencarian Sinemus</span>
             <span className="text-neutral-700">•</span>

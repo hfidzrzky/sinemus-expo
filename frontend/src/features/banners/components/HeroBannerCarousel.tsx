@@ -3,6 +3,7 @@ import useEmblaCarousel from 'embla-carousel-react';
 import { ChevronLeft, ChevronRight, Ticket, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatMovieDuration } from '@/features/events';
+import { prefersReducedMotion, REDUCED_MOTION_QUERY } from '@/lib/motion';
 import type { BannerItem } from '../types';
 import { HeroBannerEmptyState } from './HeroBannerEmptyState';
 
@@ -26,6 +27,16 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
 
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [isFocusedWithin, setIsFocusedWithin] = useState(false);
+  const [isReducedMotion, setIsReducedMotion] = useState(() => prefersReducedMotion());
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia(REDUCED_MOTION_QUERY);
+    const onChange = (event: MediaQueryListEvent) => setIsReducedMotion(event.matches);
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
 
   // Synchronize active dot index
   const onSelect = useCallback(() => {
@@ -48,16 +59,18 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
     };
   }, [emblaApi, onSelect]);
 
-  // Auto-slide every 5 seconds, paused when hovering
+  // Auto-slide every 5 seconds; paused on hover, keyboard focus, or reduced motion
   useEffect(() => {
-    if (!emblaApi || isHovered || banners.length <= 1) return;
+    if (!emblaApi || isHovered || isFocusedWithin || isReducedMotion || banners.length <= 1) {
+      return;
+    }
 
     const interval = setInterval(() => {
       emblaApi.scrollNext();
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [emblaApi, isHovered, banners.length]);
+  }, [emblaApi, isHovered, isFocusedWithin, isReducedMotion, banners.length]);
 
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();
@@ -99,6 +112,12 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
       className="group relative w-full select-none overflow-hidden"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onFocusCapture={() => setIsFocusedWithin(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsFocusedWithin(false);
+        }
+      }}
       role="region"
       aria-roledescription="carousel"
       aria-label="Hero Showcase Banner"
@@ -183,7 +202,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
 
                         {/* Title */}
                         {banner.title && (
-                          <h2 className="line-clamp-1 font-display text-lg font-extrabold leading-snug tracking-tight text-white sm:line-clamp-2 sm:text-2xl md:text-3xl lg:text-4xl">
+                          <h2 className="line-clamp-1 font-display text-lg font-bold leading-snug tracking-tight text-white sm:line-clamp-2 sm:text-2xl md:text-3xl lg:text-4xl">
                             {banner.title}
                           </h2>
                         )}
@@ -200,7 +219,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
                           <button
                             type="button"
                             onClick={() => onSelectBanner?.(banner)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0066FF] px-3.5 py-2 text-xs font-bold tracking-wide text-white transition-all duration-200 hover:bg-[#0052D4] active:scale-95 sm:rounded-xl sm:px-5 sm:py-2.5 sm:text-sm"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-sinemus-blue px-3.5 py-2 text-xs font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-sinemus-blue-hover active:scale-[0.98] sm:rounded-xl sm:px-5 sm:py-2.5 sm:text-sm"
                           >
                             <Ticket className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             <span>{banner.button_text || 'Pesan Tiket Sekarang'}</span>
@@ -215,7 +234,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectBanner?.(banner)}
-                    className="absolute inset-0 z-20 h-full w-full cursor-pointer text-left opacity-0 transition-opacity duration-300 hover:opacity-100"
+                    className="absolute inset-0 z-20 h-full w-full cursor-pointer text-left opacity-0 transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100"
                     aria-label={banner.title || 'Buka tautan banner'}
                   >
                     <div className="flex h-full w-full items-end justify-end px-4 pb-8 sm:px-6 sm:pb-12 md:pb-16 md:pl-16 md:pr-6 lg:pl-20 lg:pr-8">
@@ -239,7 +258,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
             type="button"
             onClick={scrollPrev}
             aria-label="Slide sebelumnya"
-            className="absolute left-4 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-neutral-800 bg-black/90 text-white opacity-0 transition-all duration-200 hover:bg-neutral-800 hover:text-[#0066FF] active:scale-90 group-hover:opacity-100 sm:flex lg:left-6"
+            className="absolute left-4 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-neutral-800 bg-black/90 text-white opacity-0 transition-[opacity,background-color,color,transform] duration-200 hover:bg-neutral-800 hover:text-sinemus-blue focus-visible:opacity-100 active:scale-90 group-focus-within:opacity-100 group-hover:opacity-100 sm:flex lg:left-6"
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
@@ -248,7 +267,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
             type="button"
             onClick={scrollNext}
             aria-label="Slide berikutnya"
-            className="absolute right-4 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-neutral-800 bg-black/90 text-white opacity-0 transition-all duration-200 hover:bg-neutral-800 hover:text-[#0066FF] active:scale-90 group-hover:opacity-100 sm:flex lg:right-6"
+            className="absolute right-4 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-neutral-800 bg-black/90 text-white opacity-0 transition-[opacity,background-color,color,transform] duration-200 hover:bg-neutral-800 hover:text-sinemus-blue focus-visible:opacity-100 active:scale-90 group-focus-within:opacity-100 group-hover:opacity-100 sm:flex lg:right-6"
           >
             <ChevronRight className="h-6 w-6" />
           </button>
@@ -262,9 +281,9 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
                 onClick={() => scrollTo(idx)}
                 aria-label={`Pindah ke slide ${idx + 1}`}
                 className={cn(
-                  'h-1.5 rounded-full transition-all duration-300 sm:h-2',
+                  'h-1.5 rounded-full transition-[width,background-color] duration-300 sm:h-2',
                   selectedIndex === idx
-                    ? 'w-5 bg-[#0066FF] sm:w-6'
+                    ? 'w-5 bg-sinemus-blue sm:w-6'
                     : 'w-1.5 bg-neutral-600 hover:bg-neutral-400 sm:w-2'
                 )}
               />

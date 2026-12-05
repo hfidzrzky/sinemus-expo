@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Tag, Loader2, Film, Calendar, Scissors } from 'lucide-react';
 import { toast } from 'sonner';
+import { acquireBodyScrollLock } from '@/lib/utils';
 import {
   useCreateVoucherMutation,
   useUpdateVoucherMutation,
@@ -129,6 +130,20 @@ function VoucherFormModalContent({
   const createMutation = useCreateVoucherMutation();
   const updateMutation = useUpdateVoucherMutation();
 
+  useEffect(() => {
+    const releaseLock = acquireBodyScrollLock();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      releaseLock();
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onClose]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -179,9 +194,25 @@ function VoucherFormModalContent({
           ? 'tickets_only'
           : 'all';
 
+    const parsedFrom = new Date(validFrom);
+    const parsedUntil = new Date(validUntil);
+    if (
+      !validFrom ||
+      Number.isNaN(parsedFrom.getTime()) ||
+      !validUntil ||
+      Number.isNaN(parsedUntil.getTime())
+    ) {
+      toast.error('Tanggal mulai dan berakhir masa berlaku wajib diisi dengan format valid.');
+      return;
+    }
+    if (parsedUntil.getTime() <= parsedFrom.getTime()) {
+      toast.error('Waktu berakhir promo harus lebih besar dari waktu mulai.');
+      return;
+    }
+
     const payload: CreateVoucherPayload = {
       promo_type: promoType,
-      code: promoType === 'voucher_code' ? cleanCode || undefined : cleanCode || undefined,
+      code: cleanCode || undefined,
       name: name.trim() ? name.trim() : null,
       max_uses_per_user: isUserLimitEnabled ? Number(maxUsesPerUser) : null,
       discount_type: discountType,
@@ -197,8 +228,8 @@ function VoucherFormModalContent({
       event_id: scopeType === 'event' ? Number(selectedEventId) : null,
       movie_id: scopeType === 'movie' ? Number(selectedMovieId) : null,
       quota: promoType === 'direct_discount' ? 999999 : Number(quota),
-      valid_from: new Date(validFrom).toISOString(),
-      valid_until: new Date(validUntil).toISOString(),
+      valid_from: parsedFrom.toISOString(),
+      valid_until: parsedUntil.toISOString(),
       is_active: isActive,
     };
 
@@ -230,9 +261,14 @@ function VoucherFormModalContent({
       />
 
       {/* Modal Dialog */}
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] shadow-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={isEditing ? 'Edit Voucher Promo' : 'Buat Voucher Promo Baru'}
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-vercel-card"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-neutral-800 bg-[#0D111A] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-neutral-800 bg-vercel-elevated px-6 py-4">
           <div className="flex items-center gap-2">
             <Tag className="h-5 w-5 text-blue-400" />
             <h2 className="font-display text-base font-bold text-white">
@@ -242,6 +278,7 @@ function VoucherFormModalContent({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Tutup modal"
             className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -249,7 +286,11 @@ function VoucherFormModalContent({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="max-h-[82vh] space-y-4 overflow-y-auto p-6">
+        <form
+          data-lenis-prevent
+          onSubmit={handleSubmit}
+          className="max-h-[82vh] space-y-4 overflow-y-auto p-6"
+        >
           {/* Tipe Promosi */}
           <div>
             <label className="block text-xs font-semibold text-neutral-300">
@@ -262,7 +303,7 @@ function VoucherFormModalContent({
                 className={`flex items-center gap-2 rounded-xl border p-2.5 text-left transition ${
                   promoType === 'voucher_code'
                     ? 'border-blue-500 bg-blue-500/10 text-white'
-                    : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:text-white'
+                    : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:text-white'
                 }`}
               >
                 <Tag className="h-4 w-4 shrink-0 text-blue-400" />
@@ -280,7 +321,7 @@ function VoucherFormModalContent({
                 className={`flex items-center gap-2 rounded-xl border p-2.5 text-left transition ${
                   promoType === 'direct_discount'
                     ? 'border-emerald-500 bg-emerald-500/10 text-white'
-                    : 'border-neutral-800 bg-[#0D111A] text-neutral-400 hover:text-white'
+                    : 'border-neutral-800 bg-vercel-elevated text-neutral-400 hover:text-white'
                 }`}
               >
                 <Scissors className="h-4 w-4 shrink-0 text-emerald-400" />
@@ -311,7 +352,7 @@ function VoucherFormModalContent({
                   ? 'Contoh: Flash Sale Lebaran, Diskon Spesial Tiket'
                   : 'Contoh: Kupon Nobar Seru, Promo Pengguna Baru'
               }
-              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none focus:border-blue-500"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none focus:border-blue-500"
             />
           </div>
 
@@ -342,7 +383,7 @@ function VoucherFormModalContent({
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s/g, ''))}
                 placeholder="Contoh: CDSINDIE50, NOBARSERU"
-                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 font-mono text-sm font-bold uppercase tracking-wider text-white placeholder-neutral-500 outline-none focus:border-blue-500"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 font-mono text-sm font-bold uppercase tracking-wider text-white placeholder-neutral-500 outline-none focus:border-blue-500"
               />
               <span className="mt-1 block text-[11px] text-neutral-500">
                 Hanya huruf kapital dan angka tanpa spasi.
@@ -351,7 +392,7 @@ function VoucherFormModalContent({
           )}
 
           {/* Cakupan Target Voucher (Scope) */}
-          <div className="rounded-xl border border-neutral-800/80 bg-[#090C12] p-3.5">
+          <div className="rounded-xl border border-neutral-800/80 bg-vercel-canvas p-3.5">
             <label className="block text-xs font-bold text-blue-400">
               {promoType === 'direct_discount'
                 ? 'Target Item Diskon Langsung *'
@@ -371,7 +412,7 @@ function VoucherFormModalContent({
                 if (newScope !== 'event') setSelectedEventId('');
                 if (newScope !== 'movie') setSelectedMovieId('');
               }}
-              className="mt-2 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs font-medium text-white outline-none focus:border-blue-500"
+              className="mt-2 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs font-medium text-white outline-none focus:border-blue-500"
             >
               {promoType === 'direct_discount' ? (
                 <>
@@ -402,7 +443,7 @@ function VoucherFormModalContent({
                   required
                   value={selectedEventId}
                   onChange={(e) => setSelectedEventId(e.target.value ? Number(e.target.value) : '')}
-                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs text-white outline-none focus:border-blue-500"
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs text-white outline-none focus:border-blue-500"
                 >
                   <option value="">-- Pilih Event Bioskop Target --</option>
                   {events.map((ev) => (
@@ -422,7 +463,7 @@ function VoucherFormModalContent({
             {/* Dropdown Pemilihan Film Tertentu */}
             {scopeType === 'movie' && (
               <div className="mt-3 border-t border-neutral-800/80 pt-3">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-purple-300">
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-sinemus-blue-light">
                   <Film className="h-3.5 w-3.5" />
                   <span>
                     Pilih Film VoD Sasaran <span className="text-rose-400">*</span>
@@ -432,7 +473,7 @@ function VoucherFormModalContent({
                   required
                   value={selectedMovieId}
                   onChange={(e) => setSelectedMovieId(e.target.value ? Number(e.target.value) : '')}
-                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs text-white outline-none focus:border-blue-500"
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs text-white outline-none focus:border-blue-500"
                 >
                   <option value="">-- Pilih Film VoD Target --</option>
                   {movies.map((m) => (
@@ -459,7 +500,7 @@ function VoucherFormModalContent({
                 onChange={(e) =>
                   setDiscountType(e.target.value as 'percentage' | 'fixed_amount' | 'slashed_price')
                 }
-                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2.5 text-xs text-white outline-none focus:border-blue-500"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2.5 text-xs text-white outline-none focus:border-blue-500"
               >
                 {promoType === 'direct_discount' ? (
                   <>
@@ -503,7 +544,7 @@ function VoucherFormModalContent({
                     if (discountType === 'percentage' && num > 100) return;
                     setDiscountValue(num);
                   }}
-                  className={`w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2.5 text-xs font-bold text-white outline-none focus:border-blue-500 ${
+                  className={`w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2.5 text-xs font-bold text-white outline-none focus:border-blue-500 ${
                     discountType === 'percentage' ? 'pl-3.5 pr-8' : 'pl-9 pr-3.5'
                   }`}
                 />
@@ -549,7 +590,7 @@ function VoucherFormModalContent({
                     setMaxDiscountAmount(clean);
                   }}
                   placeholder="Contoh: 15000 (Opsional)"
-                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500"
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500"
                 />
               </div>
             )}
@@ -569,7 +610,7 @@ function VoucherFormModalContent({
                     const clean = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
                     setMinTransactionAmount(clean === '' ? 0 : Number(clean));
                   }}
-                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500"
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500"
                 />
               </div>
             )}
@@ -593,7 +634,7 @@ function VoucherFormModalContent({
                     const clean = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
                     setQuota(clean === '' ? 0 : Number(clean));
                   }}
-                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500"
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500"
                 />
                 <span className="mt-1 block text-[10px] text-neutral-500">
                   Batas jumlah penonton yang dapat menukar voucher ini.
@@ -617,7 +658,7 @@ function VoucherFormModalContent({
                     setMaxUsesPerUser(num);
                     setIsUserLimitEnabled(num > 0);
                   }}
-                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500"
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500"
                 />
               </div>
             </div>
@@ -672,7 +713,7 @@ function VoucherFormModalContent({
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0066FF] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-600 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sinemus-blue px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-sinemus-blue-hover active:scale-[0.98] disabled:opacity-50"
             >
               {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{isEditing ? 'Simpan Perubahan' : 'Terbitkan Voucher'}</span>

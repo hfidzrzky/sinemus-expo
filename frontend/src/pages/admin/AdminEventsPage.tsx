@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Plus,
   Search,
@@ -22,6 +22,8 @@ import {
   type AdminEventItem,
 } from '@/features/admin';
 import { formatMovieDuration } from '@/features/events';
+import { useScrollReveal } from '@/hooks';
+import { acquireBodyScrollLock } from '@/lib/utils';
 
 export interface AdminEventsPageProps {
   onNavigate: (path: string) => void;
@@ -43,6 +45,30 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
   });
 
   const deleteMutation = useDeleteEventMutation();
+  const [nowTimestamp] = useState(() => Date.now());
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(pageRef, [isLoading]);
+
+  const hasActiveModal = Boolean(deletingEvent || protectedEvent);
+  useEffect(() => {
+    if (!hasActiveModal) return;
+    const releaseLock = acquireBodyScrollLock();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (deletingEvent && !deleteMutation.isPending) {
+          setDeletingEvent(null);
+        } else if (protectedEvent) {
+          setProtectedEvent(null);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      releaseLock();
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [hasActiveModal, deletingEvent, protectedEvent, deleteMutation.isPending]);
 
   const handleDeleteConfirm = async () => {
     if (!deletingEvent) return;
@@ -61,9 +87,12 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div>
           <h1 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
             Manajemen Event & Screening
@@ -84,7 +113,10 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-vercel-card p-3 text-xs sm:flex-row sm:items-center sm:justify-between"
+      >
         {/* Search */}
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-neutral-500" />
@@ -93,14 +125,14 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Cari berdasarkan judul event, bioskop, atau kota..."
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2 pl-9 pr-4 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2 pl-9 pr-4 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
         {/* Filter Pills */}
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           {/* Seating Type Filter Tabs */}
-          <div className="flex w-full overflow-x-auto rounded-xl border border-neutral-800 bg-[#0D111A] p-1 sm:w-auto">
+          <div className="flex w-full overflow-x-auto rounded-xl border border-neutral-800 bg-vercel-elevated p-1 sm:w-auto">
             <button
               type="button"
               onClick={() => setSelectedSeatingType('all')}
@@ -140,7 +172,7 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value as typeof selectedStatus)}
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs text-neutral-300 focus:border-blue-500 focus:outline-none sm:w-auto"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs text-neutral-300 focus:border-blue-500 focus:outline-none sm:w-auto"
           >
             <option value="all">Semua Status</option>
             <option value="published">Dipublikasikan (Live)</option>
@@ -150,10 +182,10 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
       </div>
 
       {/* Events Table Card */}
-      <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14]">
+      <div data-reveal className="rounded-2xl border border-neutral-800 bg-vercel-card">
         <div className="overflow-x-auto md:overflow-visible">
           <table className="w-full min-w-[700px] text-left text-xs">
-            <thead className="rounded-t-2xl border-b border-neutral-800 bg-[#0D111A] text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+            <thead className="rounded-t-2xl border-b border-neutral-800 bg-vercel-elevated text-[11px] font-bold uppercase tracking-wider text-neutral-400">
               <tr>
                 <th className="rounded-tl-2xl px-6 py-4">Poster & Judul Event</th>
                 <th className="whitespace-nowrap px-4 py-4">Tipe Penayangan</th>
@@ -291,7 +323,7 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
 
                       {/* Venue & City */}
                       <td className="px-4 py-4">
-                        <EventVenueCell event={event} openUpward={true} />
+                        <EventVenueCell event={event} openUpward={openUpward} />
                       </td>
 
                       {/* Occupancy Rate Bar */}
@@ -325,7 +357,7 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
                           {/* Minimalist Responsive Hover Tooltip Breakdown per Sesi Jadwal */}
                           {event.schedules && event.schedules.length > 0 && (
                             <div
-                              className={`pointer-events-none absolute left-0 z-50 w-56 rounded-xl border border-neutral-800/80 bg-[#0D111A]/95 p-2 shadow-2xl backdrop-blur-md transition-all duration-200 ${
+                              className={`pointer-events-none absolute left-0 z-50 w-56 rounded-xl border border-neutral-800/80 bg-vercel-elevated/95 p-2 shadow-2xl backdrop-blur-md transition-all duration-200 ${
                                 openUpward
                                   ? 'bottom-full mb-2 origin-bottom'
                                   : 'top-full mt-2 origin-top'
@@ -333,7 +365,7 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
                             >
                               {/* Indicator Arrow */}
                               <div
-                                className={`absolute left-6 h-2 w-2 rotate-45 bg-[#0D111A] ${
+                                className={`absolute left-6 h-2 w-2 rotate-45 bg-vercel-elevated ${
                                   openUpward
                                     ? '-bottom-1 border-b border-r border-neutral-800/80'
                                     : '-top-1 border-l border-t border-neutral-800/80'
@@ -410,7 +442,7 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
                       {/* Status & Lifecycle Window */}
                       <td className="whitespace-nowrap px-4 py-4">
                         {(() => {
-                          const now = Date.now();
+                          const now = nowTimestamp;
                           const salesEnd = event.sales_end_at;
                           const salesStart = event.sales_start_at;
                           const concludesAt = event.event_concludes_at;
@@ -535,7 +567,7 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
                           <button
                             type="button"
                             onClick={() => onNavigate(`/admin/events/${event.id}/edit`)}
-                            className="rounded-lg border border-neutral-800 bg-[#0D111A] p-2 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-white"
+                            className="rounded-lg border border-neutral-800 bg-vercel-elevated p-2 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-white"
                             title="Edit Event & Denah"
                           >
                             <Edit className="h-3.5 w-3.5" />
@@ -546,7 +578,7 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
                             <button
                               type="button"
                               onClick={() => setProtectedEvent(event)}
-                              className="rounded-lg border border-neutral-800 bg-[#0D111A] p-2 text-neutral-500 transition-colors hover:border-amber-500/30 hover:bg-amber-500/10 hover:text-amber-400"
+                              className="rounded-lg border border-neutral-800 bg-vercel-elevated p-2 text-neutral-500 transition-colors hover:border-amber-500/30 hover:bg-amber-500/10 hover:text-amber-400"
                               title={`Event memiliki ${booked} tiket terjual (Dilindungi). Klik untuk info & opsi draf.`}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -555,7 +587,7 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
                             <button
                               type="button"
                               onClick={() => setDeletingEvent(event)}
-                              className="rounded-lg border border-neutral-800 bg-[#0D111A] p-2 text-neutral-500 transition-colors hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400"
+                              className="rounded-lg border border-neutral-800 bg-vercel-elevated p-2 text-neutral-500 transition-colors hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400"
                               title="Hapus Event"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -574,8 +606,13 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
 
       {/* Delete Confirmation Modal (Aman: 0 Tiket Terjual) */}
       {deletingEvent && (
-        <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-[#0B0E14] p-6 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hapus Event Penayangan"
+          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-vercel-card p-6 shadow-2xl">
             <div className="flex items-center gap-3 text-red-400">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
                 <Trash2 className="h-5 w-5" />
@@ -591,7 +628,7 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
             </div>
 
             {/* Event Summary Card */}
-            <div className="mt-4 flex items-start gap-3 rounded-xl border border-neutral-800/80 bg-[#0D111A] p-3">
+            <div className="mt-4 flex items-start gap-3 rounded-xl border border-neutral-800/80 bg-vercel-elevated p-3">
               <img
                 src={deletingEvent.poster_url}
                 alt={deletingEvent.title}
@@ -643,8 +680,13 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
 
       {/* Protected Event Modal (Dilindungi: Ada Tiket Terjual) */}
       {protectedEvent && (
-        <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-amber-500/30 bg-[#0B0E14] p-6 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Event Dilindungi dari Penghapusan"
+          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-amber-500/30 bg-vercel-card p-6 shadow-2xl">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400">
                 <ShieldAlert className="h-5 w-5" />
@@ -660,7 +702,7 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
             </div>
 
             {/* Event Summary Card */}
-            <div className="mt-4 flex items-start gap-3 rounded-xl border border-neutral-800 bg-[#0D111A] p-3">
+            <div className="mt-4 flex items-start gap-3 rounded-xl border border-neutral-800 bg-vercel-elevated p-3">
               <img
                 src={protectedEvent.poster_url}
                 alt={protectedEvent.title}
@@ -695,8 +737,8 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
                 riwayat tiket, e-tiket penonton, dan verifikasi QR scanner di bioskop.
               </p>
               <div className="mt-2.5 rounded-lg border border-blue-500/20 bg-blue-500/10 p-2 text-[11px] text-blue-300">
-                💡 <strong>Solusi:</strong> Jika ingin menutup penjualan, ubah status publikasi
-                menjadi <strong>Draf</strong>.
+                <strong>Solusi:</strong> Jika ingin menutup penjualan, ubah status publikasi menjadi{' '}
+                <strong>Draf</strong>.
               </div>
             </div>
 

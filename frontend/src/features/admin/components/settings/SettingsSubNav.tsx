@@ -49,7 +49,7 @@ export function SettingsSubNav({
             className={`flex flex-col items-start rounded-2xl border p-4 text-left transition-all ${
               isActive
                 ? 'border-[#0066FF] bg-[#0066FF]/10 text-white'
-                : 'border-neutral-800 bg-[#0B0E14] text-neutral-400 hover:border-neutral-700 hover:text-white'
+                : 'border-neutral-800 bg-vercel-card text-neutral-400 hover:border-neutral-700 hover:text-white'
             }`}
           >
             <div className="flex w-full items-center justify-between">

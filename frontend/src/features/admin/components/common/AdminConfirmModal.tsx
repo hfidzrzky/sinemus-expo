@@ -49,7 +49,7 @@ export function AdminConfirmModal({
       }}
     >
       <div
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] p-6 shadow-2xl transition-all"
+        className="w-full max-w-md overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card p-6 shadow-2xl transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3.5">

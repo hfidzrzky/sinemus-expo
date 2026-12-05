@@ -49,7 +49,7 @@ export function EventTabSchedules({
       </div>
 
       {/* Add New Schedule Form */}
-      <div className="rounded-xl border border-neutral-800 bg-[#0D111A] p-4">
+      <div className="rounded-xl border border-neutral-800 bg-vercel-elevated p-4">
         <h4 className="mb-3 flex items-center gap-1.5 text-xs font-bold text-white">
           <Plus className="h-3.5 w-3.5 text-blue-400" />
           Tambah Sesi Tayang Baru
@@ -132,7 +132,7 @@ export function EventTabSchedules({
             {schedules.map((schedule, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between rounded-xl border border-neutral-800 bg-[#0B0E14] px-4 py-3"
+                className="flex items-center justify-between rounded-xl border border-neutral-800 bg-vercel-card px-4 py-3"
               >
                 <div className="flex flex-wrap items-center gap-4 text-xs">
                   <span className="font-bold text-blue-400">#{idx + 1}</span>

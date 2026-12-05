@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
 import { Search, MapPin, SlidersHorizontal, AlertCircle, X, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useDebouncedSearch } from '@/hooks';
+import { useDebouncedSearch, useScrollReveal } from '@/hooks';
 import { EventCard, useEventsQuery, type EventSummary, type EventType } from '@/features/events';
 
 interface EventsCataloguePageProps {
@@ -9,6 +9,7 @@ interface EventsCataloguePageProps {
 }
 
 export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavigate }) => {
+  const pageRef = useRef<HTMLDivElement>(null);
   const [selectedCity, setSelectedCity] = useState<string>('Semua Kota');
   const [selectedFormat, setSelectedFormat] = useState<EventType | 'all'>('all');
 
@@ -23,6 +24,14 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
   });
 
   const events = data?.events ?? [];
+
+  useScrollReveal(pageRef, [
+    isLoading,
+    events.length,
+    selectedCity,
+    selectedFormat,
+    debouncedQuery,
+  ]);
 
   // Dinamis: Ambil daftar kota aktif dari meta.available_cities response API
   const cities = useMemo(() => {
@@ -57,9 +66,9 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
   const isSearchPending = isDebouncing || (isFetching && !isLoading);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <div ref={pageRef} className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       {/* 1. Page Header */}
-      <div className="space-y-3">
+      <div data-reveal="heading" className="space-y-3">
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           Jadwal Screening & Event Bioskop
         </h1>
@@ -70,7 +79,10 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
       </div>
 
       {/* 2. Search & Filter Bar */}
-      <div className="space-y-4 rounded-2xl border border-neutral-800 bg-neutral-950 p-5">
+      <div
+        data-reveal="block"
+        className="space-y-4 rounded-2xl border border-neutral-800 bg-neutral-950 p-5"
+      >
         {/* Search Input */}
         <div className="relative">
           {isSearchPending ? (
@@ -82,8 +94,8 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder="Cari judul film, bioskop, atau lokasi penayangan..."
-            className="w-full rounded-xl border border-neutral-800 bg-neutral-900 py-2.5 pl-10 pr-10 text-xs text-white outline-none transition-colors placeholder:text-neutral-500 focus:border-[#0066FF] sm:text-sm"
+            placeholder="Cari judul film, bioskop, atau lokasi"
+            className="w-full rounded-xl border border-neutral-800 bg-neutral-900 py-2.5 pl-10 pr-10 text-xs text-white transition-colors placeholder:text-neutral-500 focus:border-sinemus-blue focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sinemus-blue sm:text-sm"
           />
           {hasQuery && (
             <button
@@ -99,9 +111,9 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
 
         {/* City Filter Pills */}
         <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-400">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-neutral-400">
             <MapPin className="h-3.5 w-3.5 text-neutral-500" />
-            <span>Filter Kota:</span>
+            <span>Filter kota</span>
           </div>
           <div className="vercel-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
             {cities.map((city) => {
@@ -112,9 +124,9 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
                   type="button"
                   onClick={() => setSelectedCity(city)}
                   className={cn(
-                    'shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-150',
+                    'shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors duration-150',
                     isSelected
-                      ? 'border-[#0066FF] bg-[#0066FF] text-white'
+                      ? 'border-sinemus-blue bg-sinemus-blue text-white'
                       : 'border-neutral-800 bg-neutral-900 text-neutral-400 hover:border-neutral-700 hover:text-white'
                   )}
                 >
@@ -127,9 +139,9 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
 
         {/* Format Filter Tabs */}
         <div className="space-y-2 border-t border-neutral-900 pt-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-400">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-neutral-400">
             <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-500" />
-            <span>Format Acara:</span>
+            <span>Format acara</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {formatTabs.map((tab) => {
@@ -140,9 +152,9 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
                   type="button"
                   onClick={() => setSelectedFormat(tab.value)}
                   className={cn(
-                    'inline-flex items-center rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-all duration-150',
+                    'inline-flex items-center rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors duration-150',
                     isSelected
-                      ? 'border-white bg-neutral-100 font-bold text-neutral-950'
+                      ? 'border-white bg-neutral-100 font-semibold text-neutral-950'
                       : 'border-neutral-800 bg-neutral-900 text-neutral-400 hover:border-neutral-700 hover:text-white'
                   )}
                 >
@@ -176,7 +188,7 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
             ))}
           </div>
         ) : events.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div data-reveal-stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (
               <EventCard
                 key={event.id}

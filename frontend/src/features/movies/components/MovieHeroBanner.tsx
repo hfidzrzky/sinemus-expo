@@ -113,7 +113,10 @@ export const MovieHeroBanner: React.FC<MovieHeroBannerProps> = ({
 
       {/* 2. Hero Detail Content Frame (Sits in relative z-20 above fixed backdrop, scrolls naturally) */}
       <div className="relative z-20 flex h-[70vh] max-h-[820px] min-h-[560px] w-full flex-col justify-end px-4 pb-5 sm:h-[75vh] sm:px-8 sm:pb-8 lg:h-[80vh] lg:px-12 lg:pb-10 xl:max-h-[880px] xl:px-16">
-        <div className="flex max-w-4xl flex-row items-center gap-3.5 sm:gap-5 md:gap-6 lg:gap-8">
+        <div
+          data-reveal="heading"
+          className="flex max-w-4xl flex-row items-center gap-3.5 sm:gap-5 md:gap-6 lg:gap-8"
+        >
           {/* Poster Film (Sisi Kiri) */}
           {movie.poster_url ? (
             <div className="relative aspect-[2/3] w-24 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-neutral-900 shadow-2xl sm:w-36 sm:rounded-xl md:w-40 lg:w-44 xl:w-48">
@@ -269,7 +272,10 @@ export const MovieHeroBanner: React.FC<MovieHeroBannerProps> = ({
       </div>
 
       {/* 2. Sinopsis Section — Diletakkan langsung di bawah transisi banner dengan estetika rapi & nyaman dibaca */}
-      <div className="relative z-20 w-full px-4 pt-6 sm:px-8 sm:pt-8 lg:px-12 xl:px-16">
+      <div
+        data-reveal="block"
+        className="relative z-20 w-full px-4 pt-6 sm:px-8 sm:pt-8 lg:px-12 xl:px-16"
+      >
         <div className="max-w-3xl space-y-2 border-b border-neutral-800/80 pb-6 sm:pb-8">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
             Sinopsis

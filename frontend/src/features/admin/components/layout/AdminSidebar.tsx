@@ -167,12 +167,15 @@ export function AdminSidebar({
 
   return (
     <aside
-      className={`flex h-full flex-col justify-between border-r border-neutral-800 bg-[#0B0E14] text-neutral-200 transition-all duration-300 ${
+      className={`flex h-full flex-col justify-between border-r border-neutral-800 bg-vercel-card text-neutral-200 transition-all duration-300 ${
         isCollapsed ? 'w-20' : 'w-72'
       }`}
     >
       {/* Top Section */}
-      <div className="admin-sidebar-scrollbar flex-1 overflow-y-auto overflow-x-hidden">
+      <div
+        data-lenis-prevent
+        className="admin-sidebar-scrollbar flex-1 overflow-y-auto overflow-x-hidden"
+      >
         {/* Brand & User Header */}
         <div
           className={`flex items-center border-b border-neutral-800/80 py-4 transition-all duration-300 ${
@@ -183,7 +186,7 @@ export function AdminSidebar({
             <button
               type="button"
               onClick={() => handleNav('/admin')}
-              className="flex min-w-0 flex-1 items-center gap-2.5 text-left outline-none transition-opacity hover:opacity-90 focus:outline-none"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg text-left transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF]"
               aria-label="Beranda Admin Sinemus"
               title={currentUser?.email || 'Admin Sinemus'}
             >
@@ -210,7 +213,7 @@ export function AdminSidebar({
             <button
               type="button"
               onClick={() => handleNav('/admin')}
-              className="flex items-center justify-center outline-none transition-opacity hover:opacity-90 focus:outline-none"
+              className="flex items-center justify-center rounded-lg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF]"
               aria-label="Beranda Admin Sinemus"
               title={`${currentUser?.name || 'Super Admin'} (${currentUser?.email || 'Admin'})`}
             >

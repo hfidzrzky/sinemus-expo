@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { toast } from 'sonner';
+import { useScrollReveal } from '@/hooks';
+import { getSafeExternalUrl } from '@/lib/utils';
 import { HeroBannerCarousel, useBannersQuery, type BannerItem } from '@/features/banners';
 import { NetflixRowSlider } from '@/components/common';
 import { EventCard, EmptyEventsState, useEventsQuery, type EventSummary } from '@/features/events';
@@ -10,10 +12,13 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
+  const pageRef = useRef<HTMLDivElement>(null);
   const { data: banners = [], isLoading: isBannersLoading } = useBannersQuery();
   const { data: eventsData, isLoading: isEventsLoading } = useEventsQuery();
   const events = eventsData?.events ?? [];
   const { data: movies = [], isLoading: isMoviesLoading } = useMoviesQuery();
+
+  useScrollReveal(pageRef, [isEventsLoading, isMoviesLoading]);
 
   const handleSelectBanner = (banner: BannerItem) => {
     if (banner.link_type === 'event' && banner.event_slug) {
@@ -23,7 +28,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       onNavigate?.(`/film/${banner.movie_slug}`);
       toast.info(`Membuka film: ${banner.title}`);
     } else if (banner.target_url) {
-      onNavigate?.(banner.target_url);
+      const target = banner.target_url.trim();
+      if (target.startsWith('/')) {
+        onNavigate?.(target);
+        return;
+      }
+      const safeExternal = getSafeExternalUrl(target);
+      if (safeExternal) {
+        window.open(safeExternal, '_blank', 'noopener,noreferrer');
+      } else {
+        onNavigate?.('/events');
+      }
     } else {
       onNavigate?.('/events');
     }
@@ -40,7 +55,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="pb-16">
+    <div ref={pageRef} className="pb-16">
       {/* SECTION 1: HERO BANNER CAROUSEL (Full-Width Layar Penuh) */}
       <section className="relative w-full">
         <HeroBannerCarousel

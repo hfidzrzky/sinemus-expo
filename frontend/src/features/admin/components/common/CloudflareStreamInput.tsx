@@ -168,7 +168,7 @@ export function CloudflareStreamInput({
           onChange={(e) => handleInputChange(e.target.value)}
           placeholder={placeholder}
           maxLength={32}
-          className={`w-full rounded-xl border bg-[#0D111A] py-2.5 pl-3.5 pr-20 font-mono text-xs placeholder-neutral-500 transition-colors focus:outline-none ${
+          className={`w-full rounded-xl border bg-vercel-elevated py-2.5 pl-3.5 pr-20 font-mono text-xs placeholder-neutral-500 transition-colors focus:outline-none ${
             isVerified
               ? 'border-emerald-500/50 text-emerald-300 focus:border-emerald-500'
               : errorMessage
@@ -231,7 +231,7 @@ export function CloudflareStreamInput({
 
       {/* Verified Video Card Preview */}
       {isVerified && (
-        <div className="overflow-hidden rounded-xl border border-emerald-500/20 bg-[#0B131E] p-3.5 transition-all">
+        <div className="overflow-hidden rounded-xl border border-emerald-500/20 bg-vercel-card p-3.5 transition-all">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             {/* Thumbnail + Video Info */}
             <div className="flex items-center gap-3">

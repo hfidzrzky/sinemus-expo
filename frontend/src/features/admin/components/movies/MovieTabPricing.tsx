@@ -41,7 +41,7 @@ export function MovieTabPricing({ formData, onChange }: MovieTabPricingProps): R
                 });
               }
             }}
-            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
           >
             <option value="rental">Sewa Digital Berbayar (Pay-per-View)</option>
             <option value="free">Penayangan Gratis / Komunal (Free Access)</option>
@@ -67,7 +67,7 @@ export function MovieTabPricing({ formData, onChange }: MovieTabPricingProps): R
                 const cleaned = rawDigits.replace(/^0+(?=\d)/, '');
                 onChange({ rental_price: cleaned === '' ? 0 : Number(cleaned) });
               }}
-              className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2.5 pl-8 pr-3.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none disabled:opacity-40"
+              className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2.5 pl-8 pr-3.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none disabled:opacity-40"
             />
             <span className="pointer-events-none absolute left-3 top-2.5 text-xs text-neutral-500">
               Rp
@@ -107,7 +107,7 @@ export function MovieTabPricing({ formData, onChange }: MovieTabPricingProps): R
                   onChange({ active_rental_duration_hours: defaultRentalHours });
                 }
               }}
-              className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2.5 pl-8 pr-3.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2.5 pl-8 pr-3.5 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
             />
             <Clock className="pointer-events-none absolute left-3 top-3 h-3.5 w-3.5 text-neutral-500" />
           </div>

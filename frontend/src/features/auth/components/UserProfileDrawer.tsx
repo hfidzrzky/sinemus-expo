@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   X,
   User as UserIcon,
@@ -13,7 +13,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { useAuth, useUserProfileForm, useEscapeKey } from '../hooks';
-import { cn } from '@/lib/utils';
+import { cn, acquireBodyScrollLock } from '@/lib/utils';
 
 interface UserProfileDrawerProps {
   isOpen: boolean;
@@ -30,6 +30,11 @@ export function UserProfileDrawer({
 
   useEscapeKey(isOpen, onClose);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    return acquireBodyScrollLock();
+  }, [isOpen]);
+
   if (!isOpen || !currentUser) return null;
 
   return (
@@ -44,6 +49,7 @@ export function UserProfileDrawer({
       {/* Slide-over Drawer Panel */}
       <div className="fixed inset-y-0 right-0 flex max-w-full pl-10">
         <aside
+          data-lenis-prevent
           className="flex w-screen max-w-md flex-col justify-between overflow-y-auto border-l border-neutral-800 bg-neutral-950 p-6 shadow-2xl sm:p-8"
           role="dialog"
           aria-modal="true"
@@ -75,7 +81,7 @@ export function UserProfileDrawer({
                   className="h-14 w-14 rounded-full border border-neutral-700 object-cover shadow-md"
                 />
               ) : (
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-xl font-bold text-white shadow-md">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-sinemus-blue/30 bg-sinemus-blue/15 text-xl font-bold text-sinemus-blue-light shadow-vercel-card">
                   {currentUser.name.charAt(0).toUpperCase()}
                 </div>
               )}

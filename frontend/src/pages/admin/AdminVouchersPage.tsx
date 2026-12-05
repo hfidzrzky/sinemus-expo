@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Tag,
   Plus,
@@ -26,6 +26,7 @@ import {
   type AdminVoucherItem,
   type VoucherStatus,
 } from '@/features/admin';
+import { useScrollReveal } from '@/hooks';
 
 export interface AdminVouchersPageProps {
   onNavigate?: (path: string) => void;
@@ -81,6 +82,9 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
 
     return { total, active, exhausted, archived };
   }, [allVouchers, archivedVouchers]);
+
+  const pageRef = useRef<HTMLDivElement>(null);
+  useScrollReveal(pageRef, [isLoading]);
 
   const handleOpenCreate = () => {
     if (onNavigate) {
@@ -163,9 +167,12 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
   }, [vouchers, selectedTarget]);
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div>
           <h1 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
             Manajemen Voucher & Kupon Promo
@@ -187,9 +194,12 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
       </div>
 
       {/* KPI Summary Cards (Executive Overview) */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <div data-reveal-stagger className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {/* Total Promo */}
-        <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3.5 sm:p-4">
+        <div
+          data-reveal-item
+          className="rounded-2xl border border-neutral-800 bg-vercel-card p-3.5 sm:p-4"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-neutral-400">Total Promo</span>
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-neutral-800 text-neutral-300">
@@ -205,7 +215,10 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
         </div>
 
         {/* Promo Aktif */}
-        <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3.5 sm:p-4">
+        <div
+          data-reveal-item
+          className="rounded-2xl border border-neutral-800 bg-vercel-card p-3.5 sm:p-4"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-neutral-400">Promo Aktif</span>
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
@@ -221,7 +234,10 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
         </div>
 
         {/* Kuota Penuh */}
-        <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3.5 sm:p-4">
+        <div
+          data-reveal-item
+          className="rounded-2xl border border-neutral-800 bg-vercel-card p-3.5 sm:p-4"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-neutral-400">Kuota Penuh</span>
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
@@ -237,7 +253,10 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
         </div>
 
         {/* Diarsipkan */}
-        <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3.5 sm:p-4">
+        <div
+          data-reveal-item
+          className="rounded-2xl border border-neutral-800 bg-vercel-card p-3.5 sm:p-4"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-neutral-400">Diarsipkan</span>
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
@@ -254,7 +273,10 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
       </div>
 
       {/* Filter and Search Bar (Single Unified Row) */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-vercel-card p-3 text-xs sm:flex-row sm:items-center sm:justify-between"
+      >
         {/* Search */}
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-neutral-500" />
@@ -263,7 +285,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Cari kode atau nama promosi..."
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2 pl-9 pr-9 text-xs text-white placeholder-neutral-500 focus:border-[#0066FF] focus:outline-none"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2 pl-9 pr-9 text-xs text-white placeholder-neutral-500 focus:border-[#0066FF] focus:outline-none"
           />
           {searchTerm && (
             <button
@@ -283,7 +305,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
           <select
             value={selectedPromoType}
             onChange={(e) => setSelectedPromoType(e.target.value as typeof selectedPromoType)}
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs text-neutral-300 focus:border-[#0066FF] focus:outline-none sm:w-auto"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs text-neutral-300 focus:border-[#0066FF] focus:outline-none sm:w-auto"
           >
             <option value="all">Semua Tipe Promo</option>
             <option value="voucher_code">Voucher Kupon</option>
@@ -296,7 +318,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
             onChange={(e) =>
               setSelectedTarget(e.target.value as 'all' | 'tickets_only' | 'vod_only')
             }
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs text-neutral-300 focus:border-[#0066FF] focus:outline-none sm:w-auto"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs text-neutral-300 focus:border-[#0066FF] focus:outline-none sm:w-auto"
           >
             <option value="all">Semua Target Item</option>
             <option value="tickets_only">Hanya Tiket</option>
@@ -307,7 +329,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value as VoucherStatus)}
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs text-neutral-300 focus:border-[#0066FF] focus:outline-none sm:w-auto"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs text-neutral-300 focus:border-[#0066FF] focus:outline-none sm:w-auto"
           >
             <option value="all">Semua Status</option>
             <option value="active">Aktif</option>
@@ -321,10 +343,10 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14]">
+      <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[880px] border-collapse text-left text-xs">
-            <thead className="border-b border-neutral-800 bg-[#0D111A] text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+            <thead className="border-b border-neutral-800 bg-vercel-elevated text-[11px] font-bold uppercase tracking-wider text-neutral-400">
               <tr>
                 <th className="whitespace-nowrap px-5 py-4">Kode & Nama Promo</th>
                 <th className="whitespace-nowrap px-3.5 py-4">Tipe Promo</th>
@@ -567,7 +589,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
                             Semua Tiket
                           </span>
                         ) : targetItem === 'vod_only' ? (
-                          <span className="inline-flex items-center rounded-full border border-purple-500/20 bg-purple-950/40 px-2.5 py-0.5 text-[10px] font-semibold text-purple-400">
+                          <span className="inline-flex items-center rounded-full border border-sinemus-blue/25 bg-sinemus-blue/10 px-2.5 py-0.5 text-[10px] font-semibold text-sinemus-blue-light">
                             Semua VoD
                           </span>
                         ) : (
@@ -692,7 +714,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
         </div>
 
         {/* Table Footer Meta */}
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-neutral-800 bg-[#0D111A] px-6 py-3.5 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-neutral-800 bg-vercel-elevated px-6 py-3.5 sm:flex-row">
           <div className="text-xs text-neutral-400">
             Menampilkan{' '}
             <strong className="font-semibold text-white">{filteredVouchers.length}</strong> promo
@@ -719,9 +741,8 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
             {voucherToDelete &&
             (voucherToDelete.used_quota ?? voucherToDelete.quota_used ?? 0) > 0 ? (
               <p className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-2 text-amber-300">
-                ⚠️ Promo ini telah memiliki riwayat pemakaian. Promo akan ditiadakan dari daftar
-                utama dan dipindahkan ke <strong>Arsip</strong> agar rekam jejak keuangan tetap
-                aman.
+                Promo ini telah memiliki riwayat pemakaian. Promo akan ditiadakan dari daftar utama
+                dan dipindahkan ke <strong>Arsip</strong> agar rekam jejak keuangan tetap aman.
               </p>
             ) : (
               <p className="rounded-lg border border-neutral-700 bg-neutral-900 p-2 text-neutral-400">

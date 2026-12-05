@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Plus,
   Search,
@@ -24,6 +24,7 @@ import {
   type AdminMovieItem,
 } from '@/features/admin';
 import { formatMovieDuration } from '@/features/movies';
+import { useScrollReveal } from '@/hooks';
 
 export interface AdminMoviesPageProps {
   onNavigate: (path: string) => void;
@@ -37,6 +38,9 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
 
   const { data: movies = [], isLoading, isError, refetch } = useAdminMoviesQuery();
   const deleteMutation = useDeleteMovieMutation();
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(pageRef, [isLoading, isError]);
 
   const filteredMovies = (movies || []).filter((movie) => {
     if (!movie) return false;
@@ -70,9 +74,12 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div>
           <h1 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
             Manajemen Katalog Film (VoD)
@@ -93,7 +100,10 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-vercel-card p-3 text-xs sm:flex-row sm:items-center sm:justify-between"
+      >
         {/* Search */}
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-neutral-500" />
@@ -102,7 +112,7 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Cari judul film atau sutradara..."
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2 pl-9 pr-4 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2 pl-9 pr-4 text-xs text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
@@ -110,7 +120,7 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
         <select
           value={selectedGenre}
           onChange={(e) => setSelectedGenre(e.target.value)}
-          className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs text-neutral-300 focus:border-blue-500 focus:outline-none sm:w-auto"
+          className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs text-neutral-300 focus:border-blue-500 focus:outline-none sm:w-auto"
         >
           <option value="all">Semua Genre</option>
           <option value="Drama">Drama</option>
@@ -122,10 +132,13 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
       </div>
 
       {/* Movies Table */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14]">
+      <div
+        data-reveal
+        className="overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card"
+      >
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] text-left text-xs">
-            <thead className="border-b border-neutral-800 bg-[#0D111A] text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+            <thead className="border-b border-neutral-800 bg-vercel-elevated text-[11px] font-bold uppercase tracking-wider text-neutral-400">
               <tr>
                 <th className="px-6 py-4">Poster & Judul Film</th>
                 <th className="px-4 py-4">Genre & Tahun</th>
@@ -299,7 +312,7 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
                           <button
                             type="button"
                             onClick={() => setActiveTestMovie(movie)}
-                            className="rounded-lg border border-neutral-800 bg-[#0D111A] p-2 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-white"
+                            className="rounded-lg border border-neutral-800 bg-vercel-elevated p-2 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-white"
                             title="Uji Putar Stream HLS"
                           >
                             <Play className="h-3.5 w-3.5" />
@@ -308,7 +321,7 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
                         <button
                           type="button"
                           onClick={() => onNavigate(`/admin/movies/${movie.id}/edit`)}
-                          className="rounded-lg border border-neutral-800 bg-[#0D111A] p-2 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-white"
+                          className="rounded-lg border border-neutral-800 bg-vercel-elevated p-2 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-white"
                           title="Edit Film"
                         >
                           <Edit className="h-3.5 w-3.5" />
@@ -317,7 +330,7 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
                         <button
                           type="button"
                           onClick={() => setDeletingMovieId(movie.id)}
-                          className="rounded-lg border border-neutral-800 bg-[#0D111A] p-2 text-neutral-500 transition-colors hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400"
+                          className="rounded-lg border border-neutral-800 bg-vercel-elevated p-2 text-neutral-500 transition-colors hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400"
                           title="Hapus Film"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -334,7 +347,7 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
       {/* Delete Confirmation Modal */}
       {deletingMovieId && (
         <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl border border-neutral-800 bg-[#0B0E14] p-6">
+          <div className="w-full max-w-sm rounded-2xl border border-neutral-800 bg-vercel-card p-6">
             <div className="flex items-center gap-3 text-red-400">
               <AlertCircle className="h-6 w-6" />
               <h3 className="font-display text-sm font-bold text-white">Hapus Film VoD?</h3>

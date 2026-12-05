@@ -23,12 +23,12 @@ export function AdminMediaUploadCard({
 
   return (
     <div
-      className={`rounded-2xl border border-neutral-800 bg-[#0B0E14] p-4 shadow-lg transition-all sm:p-5 ${className}`}
+      className={`rounded-2xl border border-neutral-800 bg-vercel-card p-4 shadow-lg transition-all sm:p-5 ${className}`}
     >
       {/* Header Card */}
       <div className="flex items-center justify-between border-b border-neutral-800/80 pb-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-neutral-800 bg-[#0F1420] text-blue-400">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-neutral-800 bg-vercel-elevated text-blue-400">
             <ImageIcon className="h-3.5 w-3.5" />
           </div>
           <div>
@@ -39,7 +39,7 @@ export function AdminMediaUploadCard({
       </div>
 
       {/* Segmented Switcher Tab - Sinkron 100% dengan Live Preview Penonton */}
-      <div className="mt-3.5 grid grid-cols-2 gap-1 rounded-xl border border-neutral-800 bg-[#0D111A] p-1 text-xs">
+      <div className="mt-3.5 grid grid-cols-2 gap-1 rounded-xl border border-neutral-800 bg-vercel-elevated p-1 text-xs">
         <button
           type="button"
           onClick={() => setActiveTab('backdrop')}

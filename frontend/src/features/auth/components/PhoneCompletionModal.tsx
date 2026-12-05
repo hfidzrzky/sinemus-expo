@@ -32,7 +32,7 @@ export function PhoneCompletionModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
       <div
-        className="relative w-full max-w-md rounded-2xl border border-neutral-800 bg-[#0B0E14] p-6 shadow-2xl sm:p-7"
+        className="relative w-full max-w-md rounded-2xl border border-neutral-800 bg-vercel-card p-6 shadow-2xl sm:p-7"
         role="dialog"
         aria-modal="true"
         aria-labelledby="phone-completion-title"
@@ -97,7 +97,7 @@ export function PhoneCompletionModal({
                 value={phoneNumber}
                 onChange={(e) => handlePhoneChange(e.target.value)}
                 disabled={isPhoneLocked || isSubmitting}
-                className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2.5 pl-10 pr-4 text-xs text-white placeholder-neutral-500 outline-none transition-all focus:border-[#0066FF] focus:ring-1 focus:ring-[#0066FF] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2.5 pl-10 pr-4 text-xs text-white placeholder-neutral-500 outline-none transition-all focus:border-[#0066FF] focus:ring-1 focus:ring-[#0066FF] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
               />
             </div>
             {phoneError && <p className="pl-1 text-xs font-medium text-red-400">{phoneError}</p>}
@@ -124,7 +124,7 @@ export function PhoneCompletionModal({
                 value={birthDate}
                 onChange={(e) => handleBirthDateChange(e.target.value)}
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2.5 pl-10 pr-4 text-xs text-white placeholder-neutral-500 outline-none transition-all [color-scheme:dark] focus:border-[#0066FF] focus:ring-1 focus:ring-[#0066FF] sm:text-sm"
+                className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2.5 pl-10 pr-4 text-xs text-white placeholder-neutral-500 outline-none transition-all [color-scheme:dark] focus:border-[#0066FF] focus:ring-1 focus:ring-[#0066FF] sm:text-sm"
               />
             </div>
             {birthDateError && (

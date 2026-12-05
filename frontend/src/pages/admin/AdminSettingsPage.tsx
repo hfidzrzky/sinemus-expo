@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Settings, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import {
   useAdminSettingsQuery,
@@ -14,6 +14,7 @@ import {
   type PublicContactConfig,
   type EmergencyControlsConfig,
 } from '@/features/admin';
+import { useScrollReveal } from '@/hooks';
 
 export interface AdminSettingsPageProps {
   onNavigate?: (path: string) => void;
@@ -21,8 +22,11 @@ export interface AdminSettingsPageProps {
 
 export function AdminSettingsPage(_props: AdminSettingsPageProps): React.JSX.Element {
   const [activeTab, setActiveTab] = useState<SettingsActiveTab>('business');
+  const pageRef = useRef<HTMLDivElement>(null);
 
   const { data: settingsData, isLoading, isError, error, refetch } = useAdminSettingsQuery();
+
+  useScrollReveal(pageRef, [isLoading, isError, activeTab]);
 
   const updateBusinessMutation = useUpdateBusinessPoliciesMutation();
   const updateContactMutation = useUpdatePublicContactMutation();
@@ -74,9 +78,9 @@ export function AdminSettingsPage(_props: AdminSettingsPageProps): React.JSX.Ele
   const isMaintenanceActive = settingsData.emergency_controls.is_maintenance_mode;
 
   return (
-    <div className="animate-in fade-in space-y-6 duration-200">
+    <div ref={pageRef} className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div data-reveal className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
@@ -103,14 +107,16 @@ export function AdminSettingsPage(_props: AdminSettingsPageProps): React.JSX.Ele
       </div>
 
       {/* 3 Tab Navigation Buttons */}
-      <SettingsSubNav
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        isMaintenanceActive={isMaintenanceActive}
-      />
+      <div data-reveal>
+        <SettingsSubNav
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          isMaintenanceActive={isMaintenanceActive}
+        />
+      </div>
 
       {/* Active Tab Content */}
-      <div className="pt-2">
+      <div data-reveal className="pt-2">
         {activeTab === 'business' && (
           <SettingsBusinessTab
             initialData={settingsData.business_policies}

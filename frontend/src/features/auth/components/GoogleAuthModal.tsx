@@ -77,8 +77,8 @@ export function GoogleAuthModal({
         {/* ------------------------------------------------------------------ */}
         {authStatus === 'verifying' && (
           <div className="flex w-full flex-col items-center py-3 text-center">
-            {/* Animated Brand Squircle with Glowing Spinner */}
-            <div className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-500/30 bg-blue-500/10 shadow-lg shadow-blue-500/10">
+            {/* Brand Squircle with Clean Border */}
+            <div className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-sinemus-blue/30 bg-sinemus-blue/10 shadow-vercel-card">
               <img
                 src="/sinemus-logo.png"
                 alt="Sinemus Logo"
@@ -117,7 +117,7 @@ export function GoogleAuthModal({
         {/* ------------------------------------------------------------------ */}
         {authStatus === 'success' && (
           <div className="animate-in zoom-in-95 flex w-full flex-col items-center py-4 text-center duration-200">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-lg shadow-emerald-500/10">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-vercel-card">
               <CheckCircle2 className="animate-in zoom-in-50 h-8 w-8 duration-300" />
             </div>
             <h2 className="text-xl font-bold tracking-tight text-white">Berhasil Masuk!</h2>
@@ -132,7 +132,7 @@ export function GoogleAuthModal({
         {/* ------------------------------------------------------------------ */}
         {authStatus === 'error' && (
           <div className="animate-in fade-in flex w-full flex-col items-center py-2 text-center duration-200">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-400 shadow-lg shadow-rose-500/10">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-400 shadow-vercel-card">
               <AlertCircle className="h-7 w-7" />
             </div>
             <h2 className="text-xl font-bold tracking-tight text-white">Gagal Masuk</h2>

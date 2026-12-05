@@ -157,7 +157,7 @@ export function StudioScheduleCard({
   };
 
   return (
-    <div className="rounded-xl border border-neutral-800/90 bg-[#0A0D14] p-4 transition-all">
+    <div className="rounded-xl border border-neutral-800/90 bg-vercel-canvas p-4 transition-all">
       {/* Studio Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800/70 pb-3">
         <div className="flex items-center gap-2">
@@ -213,7 +213,7 @@ export function StudioScheduleCard({
       {/* Studio Default Settings & Presets */}
       <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {/* Default Ticket Price */}
-        <div className="flex flex-col justify-between rounded-xl border border-neutral-800 bg-[#0E121B] p-3.5">
+        <div className="flex flex-col justify-between rounded-xl border border-neutral-800 bg-vercel-elevated p-3.5">
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -298,7 +298,7 @@ export function StudioScheduleCard({
         {/* Capacity / Seating Context Block */}
         {isGeneralAdmission ? (
           /* General Admission: Smooth Quota Input & Steppers */
-          <div className="flex flex-col justify-between rounded-xl border border-neutral-800 bg-[#0E121B] p-3.5">
+          <div className="flex flex-col justify-between rounded-xl border border-neutral-800 bg-vercel-elevated p-3.5">
             <div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -369,7 +369,7 @@ export function StudioScheduleCard({
           </div>
         ) : (
           /* Assigned Seating: Dynamic Seat Map Indication */
-          <div className="flex flex-col justify-between rounded-xl border border-neutral-800/80 bg-[#0E121B] p-3.5">
+          <div className="flex flex-col justify-between rounded-xl border border-neutral-800/80 bg-vercel-elevated p-3.5">
             <div>
               <div className="flex items-start gap-2.5">
                 <LayoutGrid className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-400" />
@@ -428,7 +428,7 @@ export function StudioScheduleCard({
       )}
 
       {/* Quick Showtime Adder Section */}
-      <div className="mt-3.5 rounded-xl border border-neutral-800/80 bg-[#0E121B]/70 p-3.5">
+      <div className="mt-3.5 rounded-xl border border-neutral-800/80 bg-vercel-elevated/70 p-3.5">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2.5">
             <div>
@@ -515,7 +515,7 @@ export function StudioScheduleCard({
                 return (
                   <div
                     key={schedule.client_uid || schedule.id || sIdx}
-                    className="flex flex-col gap-3 rounded-xl border border-neutral-800 bg-[#090C13] p-2.5 transition-colors hover:border-neutral-700 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-xl border border-neutral-800 bg-vercel-canvas p-2.5 transition-colors hover:border-neutral-700 sm:flex-row sm:items-center sm:justify-between"
                   >
                     {/* Left: Time and Date badge */}
                     <div className="flex items-center gap-2">

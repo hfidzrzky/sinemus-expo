@@ -53,7 +53,7 @@ export function ScannerLiveStats({
   const { time: timeStr, date: dateStr } = formatWibDateTime(showTime);
 
   return (
-    <div className="mx-auto w-full max-w-sm rounded-2xl border border-neutral-800 bg-[#0B0E14] p-4 transition-all">
+    <div className="mx-auto w-full max-w-sm rounded-2xl border border-neutral-800 bg-vercel-card p-4 transition-all">
       {/* Active Session Header Bar */}
       <div className="flex items-start justify-between gap-2 border-b border-neutral-800/80 pb-3">
         <div className="min-w-0 flex-1">
@@ -64,7 +64,7 @@ export function ScannerLiveStats({
                 <span>Strict Gate</span>
               </span>
             )}
-            <span className="inline-flex items-center gap-1 rounded-md border border-neutral-800 bg-[#0D111A] px-1.5 py-0.5 font-mono text-[9px] font-medium text-neutral-300">
+            <span className="inline-flex items-center gap-1 rounded-md border border-neutral-800 bg-vercel-elevated px-1.5 py-0.5 font-mono text-[9px] font-medium text-neutral-300">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   gateStatus === 'open_now'
@@ -114,7 +114,7 @@ export function ScannerLiveStats({
         <button
           type="button"
           onClick={onOpenSessionPicker}
-          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-neutral-800 bg-[#0D111A] px-2.5 py-1.5 text-[11px] font-medium text-neutral-300 transition hover:border-neutral-700 hover:bg-[#131926] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-95"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-neutral-800 bg-vercel-elevated px-2.5 py-1.5 text-[11px] font-medium text-neutral-300 transition hover:border-neutral-700 hover:bg-vercel-overlay hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-95"
           title="Ganti Sesi Screening Yang Dijaga"
         >
           <ArrowRightLeft className="h-3 w-3 text-neutral-400" />
@@ -130,7 +130,7 @@ export function ScannerLiveStats({
         </div>
 
         {/* Minimalist Progress Bar */}
-        <div className="relative mt-2 h-2 w-full overflow-hidden rounded-full bg-[#0D111A]">
+        <div className="relative mt-2 h-2 w-full overflow-hidden rounded-full bg-vercel-elevated">
           <div
             className={`h-full rounded-full transition-all duration-300 ${
               percentage >= 100 ? 'bg-emerald-500' : 'bg-[#0066FF]'

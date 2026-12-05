@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, Save, Eye, Image as ImageIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { isAxiosError } from 'axios';
@@ -20,6 +20,7 @@ import {
   type MovieFormTab,
 } from '@/features/admin';
 import { formatMovieDuration } from '@/features/movies';
+import { useScrollReveal } from '@/hooks';
 
 export interface AdminMovieEditorPageProps {
   movieId?: number;
@@ -71,6 +72,9 @@ function MovieEditorForm({
   onNavigate,
 }: MovieEditorFormProps): React.JSX.Element {
   const isEditMode = Boolean(movieId);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useScrollReveal(formRef, [isEditMode]);
 
   // Inisialisasi form: Jika create mode dan ada draf di sessionStorage, pulihkan draf tersebut
   const [formData, setFormData] = useState<CreateMoviePayload>(() => {
@@ -300,14 +304,17 @@ function MovieEditorForm({
 
   return (
     <>
-      <form onSubmit={handleSave} className="space-y-6">
+      <form ref={formRef} onSubmit={handleSave} className="space-y-6">
         {/* Top Header */}
-        <div className="flex flex-col gap-4 border-b border-neutral-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          data-reveal
+          className="flex flex-col gap-4 border-b border-neutral-800 pb-4 sm:flex-row sm:items-center sm:justify-between"
+        >
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => onNavigate('/admin/movies')}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-800 bg-[#0D111A] text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-800 bg-vercel-elevated text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white"
               title="Kembali ke Katalog Film"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -349,7 +356,7 @@ function MovieEditorForm({
           {/* Left Form (7 Cols) */}
           <div className="space-y-6 lg:col-span-7">
             {/* Tab Pill Nav */}
-            <div className="no-scrollbar flex overflow-x-auto rounded-xl border border-neutral-800 bg-[#0B0E14] p-1 text-xs">
+            <div className="no-scrollbar flex overflow-x-auto rounded-xl border border-neutral-800 bg-vercel-card p-1 text-xs">
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -367,7 +374,10 @@ function MovieEditorForm({
             </div>
 
             {/* Tab Content Panels */}
-            <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-4 sm:p-6">
+            <div
+              data-reveal
+              className="rounded-2xl border border-neutral-800 bg-vercel-card p-4 sm:p-6"
+            >
               {activeTab === 'metadata' && (
                 <MovieTabMetadata formData={formData} onChange={handleUpdateField} />
               )}
@@ -448,7 +458,7 @@ function MovieEditorForm({
               />
 
               {/* Live Preview Card - Revisi 3: Sesuai output asli kartu film di beranda & katalog (Rasio 2:3 vertical) */}
-              <div className="space-y-4 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5 shadow-lg">
+              <div className="space-y-4 rounded-2xl border border-neutral-800 bg-vercel-card p-5 shadow-lg">
                 <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-white">
                     <Eye className="h-4 w-4 text-blue-400" />
@@ -460,7 +470,7 @@ function MovieEditorForm({
                 </div>
 
                 {/* Vertical Movie Poster Card (Representasi 100% Akurat MovieCard Beranda) */}
-                <div className="mx-auto flex max-w-[200px] flex-col items-start rounded-2xl border border-neutral-800 bg-[#0D111A] p-3 shadow-md transition-all hover:-translate-y-1 sm:max-w-[220px]">
+                <div className="mx-auto flex max-w-[200px] flex-col items-start rounded-2xl border border-neutral-800 bg-vercel-elevated p-3 shadow-vercel-card sm:max-w-[220px]">
                   <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-neutral-900 shadow-inner">
                     {formData.poster_url ? (
                       <img

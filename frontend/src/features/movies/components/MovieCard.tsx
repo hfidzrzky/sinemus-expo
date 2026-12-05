@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { useCardHover } from '@/hooks';
 import { formatMovieDuration } from '../utils/formatters';
 import type { MovieSummary } from '../types';
 
@@ -21,12 +22,16 @@ export const MovieCard: React.FC<MovieCardProps> = ({
   showMetadata = false,
   showPrice,
 }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  useCardHover(cardRef, { yOffset: -5, scale: 1.02 });
   const shouldShowMetadata = showMetadata || Boolean(showPrice);
   return (
     <div
+      ref={cardRef}
+      data-reveal-item
       onClick={() => onSelect?.(movie)}
       className={cn(
-        'group relative flex w-[130px] shrink-0 cursor-pointer select-none snap-start flex-col transition-all duration-300 hover:-translate-y-1 sm:w-[155px] md:w-[170px] lg:w-[185px]',
+        'group relative flex w-[130px] shrink-0 cursor-pointer select-none snap-start flex-col transition-colors duration-200 sm:w-[155px] md:w-[170px] lg:w-[185px]',
         className
       )}
       role="button"

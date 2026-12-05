@@ -1,5 +1,6 @@
 import React from 'react';
 import { Clapperboard, MessageCircle, RotateCcw } from 'lucide-react';
+import { getSafeExternalUrl } from '@/lib/utils';
 import type { PublicSettingsData } from '@/features/admin';
 
 export interface CinemaMaintenanceScreenProps {
@@ -26,6 +27,9 @@ export function CinemaMaintenanceScreen({
   const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(template)}`;
 
   const socialMedia = publicContact?.social_media || {};
+  const instagramUrl = getSafeExternalUrl(socialMedia.instagram);
+  const tiktokUrl = getSafeExternalUrl(socialMedia.tiktok);
+  const youtubeUrl = getSafeExternalUrl(socialMedia.youtube);
 
   return (
     <div
@@ -40,20 +44,15 @@ export function CinemaMaintenanceScreen({
           alt=""
           className="h-full w-full scale-105 object-cover object-center opacity-45"
         />
-        {/* Balanced dark gradients to ensure background is nicely visible while keeping text legible */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/50" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,rgba(0,0,0,0.8)_100%)]" />
+        {/* Balanced dark scrim overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/55" />
       </div>
 
-      {/* 1. Ambient Cinema Lighting & Projector Glow */}
-      <div className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[750px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#0066FF]/25 via-[#0066FF]/5 to-transparent blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 left-1/2 h-[300px] w-[600px] -translate-x-1/2 rounded-full bg-amber-500/5 blur-3xl" />
-
-      {/* 2. Top Header Brand Bar */}
+      {/* 1. Top Header Brand Bar */}
       <header className="relative z-10 flex w-full items-center justify-center pt-8 sm:pt-10">
         <div className="flex items-center gap-2.5">
           <img src="/sinemus-logo.png" alt="Sinemus Logo" className="h-8 w-8 object-contain" />
-          <span className="font-display text-sm font-bold tracking-widest text-white">
+          <span className="font-display text-sm font-bold tracking-tight text-white">
             SINEMUS SCREEN
           </span>
         </div>
@@ -88,7 +87,7 @@ export function CinemaMaintenanceScreen({
             <button
               type="button"
               onClick={onRefresh}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900/90 px-5 py-3 font-sans text-xs font-semibold text-white transition-all hover:border-neutral-500 hover:bg-neutral-800 active:scale-95"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900/90 px-5 py-3 font-sans text-xs font-semibold text-white transition-colors hover:border-neutral-500 hover:bg-neutral-800 active:scale-[0.98]"
             >
               <RotateCcw className="h-4 w-4 text-neutral-400" />
               <span>Periksa Kesiapan Layar</span>
@@ -98,7 +97,7 @@ export function CinemaMaintenanceScreen({
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-sans text-xs font-semibold text-white transition-all hover:bg-emerald-500 active:scale-95"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-sans text-xs font-semibold text-white transition-colors hover:bg-emerald-500 active:scale-[0.98]"
             >
               <MessageCircle className="h-4 w-4" />
               <span>Konsultasi WhatsApp</span>
@@ -109,11 +108,11 @@ export function CinemaMaintenanceScreen({
 
       {/* 4. Bottom Footer: Official Social Links & Copyright */}
       <footer className="relative z-10 flex flex-col items-center justify-center pb-6 text-center text-xs text-neutral-500 sm:pb-8">
-        {(socialMedia.instagram || socialMedia.tiktok || socialMedia.youtube) && (
+        {(instagramUrl || tiktokUrl || youtubeUrl) && (
           <div className="mb-3 flex items-center gap-5 font-sans text-xs text-neutral-400">
-            {socialMedia.instagram && (
+            {instagramUrl && (
               <a
-                href={socialMedia.instagram}
+                href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-white"
@@ -121,9 +120,9 @@ export function CinemaMaintenanceScreen({
                 Instagram
               </a>
             )}
-            {socialMedia.tiktok && (
+            {tiktokUrl && (
               <a
-                href={socialMedia.tiktok}
+                href={tiktokUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-white"
@@ -131,9 +130,9 @@ export function CinemaMaintenanceScreen({
                 TikTok
               </a>
             )}
-            {socialMedia.youtube && (
+            {youtubeUrl && (
               <a
-                href={socialMedia.youtube}
+                href={youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-white"

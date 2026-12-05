@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Film, RefreshCw, Plus, Calendar } from 'lucide-react';
 import {
   useDashboardStatsQuery,
@@ -12,6 +12,7 @@ import {
   type AdminDashboardStats,
   type AdminOrderItem,
 } from '@/features/admin';
+import { useScrollReveal } from '@/hooks';
 
 export interface AdminDashboardPageProps {
   onNavigate: (path: string) => void;
@@ -82,6 +83,9 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
   const { data: recentOrdersData, isLoading: isLoadingOrders } = useAdminOrdersQuery({
     per_page: 5,
   });
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(pageRef, [isLoading, isLoadingOrders]);
 
   const handlePeriodChange = (period: DashboardPeriod) => {
     setSelectedPeriod(period);
@@ -103,9 +107,12 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
   };
 
   return (
-    <div className="space-y-5 sm:space-y-8">
+    <div ref={pageRef} className="space-y-5 sm:space-y-8">
       {/* Top Header & Quick Action Buttons */}
-      <div className="flex flex-col gap-3 sm:gap-4 md:flex-row md:items-center md:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-3 sm:gap-4 md:flex-row md:items-center md:justify-between"
+      >
         <div>
           <h1 className="font-display text-lg font-extrabold tracking-tight text-white sm:text-2xl">
             Executive Control Dashboard
@@ -152,7 +159,10 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
       </div>
 
       {/* Global Date Filter Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3.5">
+      <div
+        data-reveal
+        className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-vercel-card p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3.5"
+      >
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-[#0066FF]">
             <Calendar className="h-4 w-4" />
@@ -163,7 +173,7 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
         <div className="flex flex-wrap items-center gap-2">
           {/* Tanggal Mulai & Tanggal Akhir Picker */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <div className="flex items-center gap-1 rounded-xl border border-neutral-800 bg-[#0D111A] px-2.5 py-1.5 text-xs text-neutral-300">
+            <div className="flex items-center gap-1 rounded-xl border border-neutral-800 bg-vercel-elevated px-2.5 py-1.5 text-xs text-neutral-300">
               <Calendar className="h-3.5 w-3.5 text-neutral-500" />
               <span className="text-[10px] text-neutral-500">Dari:</span>
               <input
@@ -174,7 +184,7 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
               />
             </div>
 
-            <div className="flex items-center gap-1 rounded-xl border border-neutral-800 bg-[#0D111A] px-2.5 py-1.5 text-xs text-neutral-300">
+            <div className="flex items-center gap-1 rounded-xl border border-neutral-800 bg-vercel-elevated px-2.5 py-1.5 text-xs text-neutral-300">
               <span className="text-[10px] text-neutral-500">Sampai:</span>
               <input
                 type="date"
@@ -231,7 +241,7 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-24 animate-pulse rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3.5 sm:h-28 sm:p-5"
+                  className="h-24 animate-pulse rounded-2xl border border-neutral-800 bg-vercel-card p-3.5 sm:h-28 sm:p-5"
                 />
               ))}
             </div>
@@ -243,22 +253,24 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
             />
           )}
 
-          <RevenueTrendChart
-            trends={currentStats.revenue_trends}
-            activeMetric={activeMetric}
-            period={selectedPeriod}
-            onSelectMetric={setActiveMetric}
-          />
+          <div data-reveal>
+            <RevenueTrendChart
+              trends={currentStats.revenue_trends}
+              activeMetric={activeMetric}
+              period={selectedPeriod}
+              onSelectMetric={setActiveMetric}
+            />
+          </div>
         </div>
 
         {/* Right 1 Col: Top Performers Leaderboard Widget */}
-        <div className="lg:col-span-1">
+        <div data-reveal className="lg:col-span-1">
           <TopPerformersWidget performers={currentStats.top_performers} isLoading={isLoading} />
         </div>
       </div>
 
       {/* Recent Orders Widget */}
-      <div>
+      <div data-reveal>
         <RecentOrdersWidget
           orders={
             (recentOrdersData?.orders as AdminOrderItem[] | undefined) ??

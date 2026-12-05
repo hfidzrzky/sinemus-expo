@@ -115,7 +115,7 @@ function StudioSeatGridEditor({
       )}
 
       {/* Grid Configuration Controls */}
-      <div className="flex flex-wrap items-center gap-6 rounded-xl border border-neutral-800 bg-[#0D111A] p-4 text-xs">
+      <div className="flex flex-wrap items-center gap-6 rounded-xl border border-neutral-800 bg-vercel-elevated p-4 text-xs">
         <div className="flex items-center gap-3">
           <Sliders className="h-4 w-4 text-blue-400" />
           <span className="font-bold text-white">Dimensi Denah:</span>
@@ -212,7 +212,7 @@ function StudioSeatGridEditor({
           <div className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="flex h-5 w-5 items-center justify-center rounded-md border border-dashed border-neutral-700 bg-[#080B10] font-mono text-[10px] font-medium text-neutral-500"
+              className="flex h-5 w-5 items-center justify-center rounded-md border border-dashed border-neutral-700 bg-vercel-canvas font-mono text-[10px] font-medium text-neutral-500"
             >
               +
             </span>
@@ -221,7 +221,7 @@ function StudioSeatGridEditor({
           <div className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="flex h-5 w-5 items-center justify-center rounded-md border border-neutral-800/70 bg-[#080B10] text-neutral-600"
+              className="flex h-5 w-5 items-center justify-center rounded-md border border-neutral-800/70 bg-vercel-canvas text-neutral-600"
             >
               <X className="h-3 w-3" strokeWidth={2.25} />
             </span>
@@ -232,7 +232,7 @@ function StudioSeatGridEditor({
 
       {/* VIP Surcharge Configuration Banner (Only shown if studio has VIP seats) */}
       {vipSeatsCount > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-amber-500/30 bg-[#0D111A] p-4 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-amber-500/30 bg-vercel-elevated p-4 text-xs">
           <div className="flex items-center gap-3">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/40 bg-amber-500/10 font-mono text-[10px] font-bold text-amber-300">
               VIP
@@ -249,7 +249,7 @@ function StudioSeatGridEditor({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-[#0B0E14] px-2.5 py-1">
+            <div className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-vercel-card px-2.5 py-1">
               <span className="font-mono text-xs font-medium text-neutral-400">+Rp</span>
               <input
                 type="text"
@@ -273,10 +273,10 @@ function StudioSeatGridEditor({
                   onClick={() => setVipPriceSurcharge(preset)}
                   className={`rounded-md px-2 py-1 font-mono text-[11px] font-semibold tabular-nums transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] ${
                     isLocked
-                      ? 'cursor-not-allowed border border-neutral-800 bg-[#0B0E14] text-neutral-600'
+                      ? 'cursor-not-allowed border border-neutral-800 bg-vercel-card text-neutral-600'
                       : vipPriceSurcharge === preset
                         ? 'bg-amber-500 text-black'
-                        : 'border border-neutral-800 bg-[#0B0E14] text-neutral-400 hover:border-neutral-700 hover:text-white'
+                        : 'border border-neutral-800 bg-vercel-card text-neutral-400 hover:border-neutral-700 hover:text-white'
                   }`}
                 >
                   +{preset / 1000}rb
@@ -288,7 +288,7 @@ function StudioSeatGridEditor({
       )}
 
       {/* Screen Canvas Visual */}
-      <div className="admin-canvas-scrollbar overflow-x-auto rounded-2xl border border-neutral-800 bg-[#0B0E14] p-4 sm:p-6">
+      <div className="admin-canvas-scrollbar overflow-x-auto rounded-2xl border border-neutral-800 bg-vercel-card p-4 sm:p-6">
         <div className="mx-auto flex min-w-max flex-col items-center space-y-6">
           {/* Minimalist Architectural Cinema Screen (1:1 SSOT with SeatGrid) */}
           <div className="w-full max-w-md text-center">
@@ -337,7 +337,7 @@ function StudioSeatGridEditor({
                           role="img"
                           aria-label={paidLabel}
                           title={paidLabel}
-                          className="relative flex h-8 w-8 cursor-not-allowed select-none items-center justify-center rounded-md border border-neutral-800/70 bg-[#080B10] text-neutral-600 sm:h-9 sm:w-9 sm:rounded-lg"
+                          className="relative flex h-8 w-8 cursor-not-allowed select-none items-center justify-center rounded-md border border-neutral-800/70 bg-vercel-canvas text-neutral-600 sm:h-9 sm:w-9 sm:rounded-lg"
                         >
                           <X className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
                         </div>
@@ -356,10 +356,10 @@ function StudioSeatGridEditor({
                           onClick={() => cycleSeatStatus(cell.gridKey)}
                           aria-label={aisleLabel}
                           title={aisleLabel}
-                          className={`group relative flex h-8 w-8 items-center justify-center rounded-md border border-dashed border-neutral-700/80 bg-[#080B10] font-mono text-[11px] font-medium text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] sm:h-9 sm:w-9 sm:rounded-lg ${
+                          className={`group relative flex h-8 w-8 items-center justify-center rounded-md border border-dashed border-neutral-700/80 bg-vercel-canvas font-mono text-[11px] font-medium text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] sm:h-9 sm:w-9 sm:rounded-lg ${
                             isLocked
                               ? 'cursor-not-allowed opacity-50'
-                              : 'transition-all duration-150 hover:border-[#0066FF]/60 hover:bg-[#0D111A] hover:text-blue-400 active:scale-95'
+                              : 'transition-all duration-150 hover:border-[#0066FF]/60 hover:bg-vercel-elevated hover:text-blue-400 active:scale-95'
                           }`}
                         >
                           +
@@ -446,10 +446,10 @@ function StudioSeatGridEditor({
                         onClick={() => toggleAisleColumn(colNum)}
                         className={`h-7 w-8 rounded-md font-mono text-[10px] font-semibold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] sm:w-9 ${
                           isLocked
-                            ? 'cursor-not-allowed border border-neutral-800 bg-[#0D111A] text-neutral-600'
+                            ? 'cursor-not-allowed border border-neutral-800 bg-vercel-elevated text-neutral-600'
                             : isAisle
                               ? 'border border-dashed border-[#0066FF]/60 bg-[#0066FF]/15 text-blue-300 transition-all duration-150 active:scale-95'
-                              : 'border border-neutral-800 bg-[#0D111A] text-neutral-400 transition-all duration-150 hover:border-neutral-700 hover:bg-[#131926] hover:text-white active:scale-95'
+                              : 'border border-neutral-800 bg-vercel-elevated text-neutral-400 transition-all duration-150 hover:border-neutral-700 hover:bg-vercel-overlay hover:text-white active:scale-95'
                         }`}
                         title={
                           isLocked
@@ -470,7 +470,7 @@ function StudioSeatGridEditor({
       </div>
 
       {/* Summary Metrics Banner */}
-      <div className="grid grid-cols-2 gap-3 rounded-xl border border-neutral-800 bg-[#0D111A] p-4 text-center sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 rounded-xl border border-neutral-800 bg-vercel-elevated p-4 text-center sm:grid-cols-4">
         <div>
           <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
             Total Dimensi Grid
@@ -570,7 +570,7 @@ export function EventTabSeatMapBuilder({
 
       {/* Target Studio Selector Bar */}
       {studioTargets.length > 0 && (
-        <div className="rounded-xl border border-neutral-800 bg-[#0D111A] p-3.5">
+        <div className="rounded-xl border border-neutral-800 bg-vercel-elevated p-3.5">
           <div className="flex items-center gap-2">
             <Film className="h-4 w-4 text-blue-400" />
             <span className="text-xs font-bold text-white">Target Studio Denah:</span>

@@ -101,3 +101,41 @@ export function maskPhoneNumber(phone?: string | null): string {
 
   return `${prefix}${asterisks}${suffix}`;
 }
+
+/**
+ * Memvalidasi URL eksternal agar hanya mengizinkan protokol http/https (cegah javascript: XSS).
+ */
+export function getSafeExternalUrl(rawUrl?: string | null): string | null {
+  if (!rawUrl) return null;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+let bodyLockCount = 0;
+
+/**
+ * Mengunci scroll body dengan reference counter aman agar modal/drawer bertumpuk tidak saling menimpa.
+ */
+export function acquireBodyScrollLock(): () => void {
+  if (typeof document === 'undefined') return () => {};
+  bodyLockCount += 1;
+  if (bodyLockCount === 1) {
+    document.body.style.overflow = 'hidden';
+  }
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    bodyLockCount = Math.max(0, bodyLockCount - 1);
+    if (bodyLockCount === 0) {
+      document.body.style.overflow = '';
+    }
+  };
+}

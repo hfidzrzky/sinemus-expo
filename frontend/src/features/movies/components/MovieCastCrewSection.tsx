@@ -32,7 +32,11 @@ export const MovieCastCrewSection: React.FC<MovieCastCrewSectionProps> = ({
   const directorName = movie.director?.trim() || '-';
 
   return (
-    <section className={cn('space-y-3', className)} aria-labelledby="movie-credits-heading">
+    <section
+      data-reveal="block"
+      className={cn('space-y-3', className)}
+      aria-labelledby="movie-credits-heading"
+    >
       <h2
         id="movie-credits-heading"
         className="font-display text-lg font-bold tracking-tight text-white sm:text-xl"

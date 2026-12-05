@@ -86,7 +86,7 @@ export const TagInput: React.FC<TagInputProps> = ({
   return (
     <div
       onClick={() => inputRef.current?.focus()}
-      className={`flex min-h-[42px] cursor-text flex-wrap items-center gap-1.5 rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs transition-colors focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 ${
+      className={`flex min-h-[42px] cursor-text flex-wrap items-center gap-1.5 rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs transition-colors focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 ${
         disabled ? 'cursor-not-allowed opacity-60' : ''
       } ${className}`}
     >

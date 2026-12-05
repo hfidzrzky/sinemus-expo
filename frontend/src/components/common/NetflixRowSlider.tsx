@@ -71,7 +71,7 @@ export const NetflixRowSlider: React.FC<NetflixRowSliderProps> = ({
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Row Header */}
-      <div className="flex items-end justify-between px-1">
+      <div data-reveal="heading" className="flex items-end justify-between px-1">
         <div className="space-y-0.5">
           <h3 className="flex items-center gap-2 font-display text-base font-bold tracking-tight text-white sm:text-2xl">
             {title}
@@ -113,6 +113,7 @@ export const NetflixRowSlider: React.FC<NetflixRowSliderProps> = ({
         {/* Scrollable Track */}
         <div
           ref={rowRef}
+          data-reveal-stagger
           className={cn(
             'vercel-scrollbar flex snap-x snap-mandatory items-stretch overflow-x-auto scroll-smooth px-1 py-2 focus:outline-none',
             gapClassName

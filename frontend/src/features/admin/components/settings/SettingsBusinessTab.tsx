@@ -91,7 +91,7 @@ export function SettingsBusinessTab({
       {/* Grid 2 Kolom */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* Card 1: Seat Lock Duration */}
-        <div className="space-y-3 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+        <div className="space-y-3 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-center gap-2.5 text-white">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-[#0066FF]">
               <Clock className="h-4 w-4" />
@@ -127,7 +127,7 @@ export function SettingsBusinessTab({
         </div>
 
         {/* Card 2: VoD Rental Duration */}
-        <div className="space-y-3 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+        <div className="space-y-3 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-center gap-2.5 text-white">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
               <Film className="h-4 w-4" />
@@ -161,7 +161,7 @@ export function SettingsBusinessTab({
         </div>
 
         {/* Card 3: Platform Service Fee */}
-        <div className="space-y-3 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+        <div className="space-y-3 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-center gap-2.5 text-white">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
               <Coins className="h-4 w-4" />
@@ -198,9 +198,9 @@ export function SettingsBusinessTab({
         </div>
 
         {/* Card 4: Max Tickets Limit per Order */}
-        <div className="space-y-3 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-5">
+        <div className="space-y-3 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-center gap-2.5 text-white">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-500/10 text-purple-400">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sinemus-blue/10 text-sinemus-blue-light">
               <Users className="h-4 w-4" />
             </div>
             <label htmlFor="max_tickets_per_order" className="text-xs font-bold sm:text-sm">

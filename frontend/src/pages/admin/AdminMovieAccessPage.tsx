@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Plus,
   Search,
@@ -14,7 +14,7 @@ import {
   AlertCircle,
   Loader2,
 } from 'lucide-react';
-import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
+import { useDebouncedSearch, useScrollReveal } from '@/hooks';
 import {
   useAdminMovieAccessQuery,
   GrantAccessModal,
@@ -119,6 +119,9 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
 
   const [fallbackTime] = useState(() => Date.now());
   const serverTime = data?.server_time ? new Date(data.server_time).getTime() : fallbackTime;
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(pageRef, [isLoading, isError]);
 
   const handleStatusChange = (status: typeof selectedStatus) => {
     setSelectedStatus(status);
@@ -136,9 +139,12 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div>
           <h1 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
             Entitlement Hak Tonton Film (Manual Grant)
@@ -160,9 +166,12 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
       </div>
 
       {/* KPI Summary Cards (Executive Overview) */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <div data-reveal-stagger className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {/* Total Entitlement */}
-        <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3.5 sm:p-4">
+        <div
+          data-reveal-item
+          className="rounded-2xl border border-neutral-800 bg-vercel-card p-3.5 sm:p-4"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-neutral-400">Total Entitlement</span>
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-neutral-800 text-neutral-300">
@@ -178,7 +187,10 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
         </div>
 
         {/* Akses Aktif */}
-        <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3.5 sm:p-4">
+        <div
+          data-reveal-item
+          className="rounded-2xl border border-neutral-800 bg-vercel-card p-3.5 sm:p-4"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-neutral-400">Akses Aktif</span>
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
@@ -194,7 +206,10 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
         </div>
 
         {/* Kedaluwarsa */}
-        <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3.5 sm:p-4">
+        <div
+          data-reveal-item
+          className="rounded-2xl border border-neutral-800 bg-vercel-card p-3.5 sm:p-4"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-neutral-400">Kedaluwarsa</span>
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
@@ -210,7 +225,10 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
         </div>
 
         {/* Dicabut */}
-        <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3.5 sm:p-4">
+        <div
+          data-reveal-item
+          className="rounded-2xl border border-neutral-800 bg-vercel-card p-3.5 sm:p-4"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-neutral-400">Dicabut (Revoked)</span>
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/10 text-rose-400">
@@ -227,7 +245,10 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-[#0B0E14] p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-reveal
+        className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-vercel-card p-3 text-xs sm:flex-row sm:items-center sm:justify-between"
+      >
         {/* Search */}
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-neutral-500" />
@@ -236,7 +257,7 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
             value={searchTerm}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Cari email pengguna, nama, atau judul film..."
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2 pl-9 pr-9 text-xs text-white placeholder-neutral-500 focus:border-[#0066FF] focus:outline-none"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2 pl-9 pr-9 text-xs text-white placeholder-neutral-500 focus:border-[#0066FF] focus:outline-none"
           />
           {isDebouncing ? (
             <Loader2 className="absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-neutral-500" />
@@ -257,7 +278,7 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
           <select
             value={selectedStatus}
             onChange={(e) => handleStatusChange(e.target.value as typeof selectedStatus)}
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3 py-2 text-xs text-neutral-300 focus:border-[#0066FF] focus:outline-none sm:w-auto"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3 py-2 text-xs text-neutral-300 focus:border-[#0066FF] focus:outline-none sm:w-auto"
           >
             <option value="all">Semua Status</option>
             <option value="active">Aktif (Tonton)</option>
@@ -268,10 +289,13 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
       </div>
 
       {/* Entitlement Table */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14]">
+      <div
+        data-reveal
+        className="overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card"
+      >
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] text-left text-xs">
-            <thead className="border-b border-neutral-800 bg-[#0D111A] text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+            <thead className="border-b border-neutral-800 bg-vercel-elevated text-[11px] font-bold uppercase tracking-wider text-neutral-400">
               <tr>
                 <th className="px-6 py-4">Pengguna Penerima</th>
                 <th className="px-4 py-4">Film Ditonton</th>
@@ -390,7 +414,7 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
         </div>
 
         {/* Pagination & Footer Meta */}
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-neutral-800 bg-[#0D111A] px-6 py-3.5 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-neutral-800 bg-vercel-elevated px-6 py-3.5 sm:flex-row">
           <div className="text-xs text-neutral-400">
             Menampilkan <strong className="font-semibold text-white">{meta.from || 0}</strong> -{' '}
             <strong className="font-semibold text-white">{meta.to || 0}</strong> dari{' '}
@@ -402,7 +426,7 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
               type="button"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={meta.current_page <= 1 || isLoading}
-              className="inline-flex items-center gap-1 rounded-lg border border-neutral-800 bg-[#0B0E14] px-3 py-1.5 text-xs font-semibold text-neutral-300 transition hover:bg-[#131926] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg border border-neutral-800 bg-vercel-card px-3 py-1.5 text-xs font-semibold text-neutral-300 transition hover:bg-vercel-overlay hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
               <span>Sebelumnya</span>
@@ -416,7 +440,7 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
               type="button"
               onClick={() => setCurrentPage((p) => Math.min(meta.last_page, p + 1))}
               disabled={meta.current_page >= meta.last_page || isLoading}
-              className="inline-flex items-center gap-1 rounded-lg border border-neutral-800 bg-[#0B0E14] px-3 py-1.5 text-xs font-semibold text-neutral-300 transition hover:bg-[#131926] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg border border-neutral-800 bg-vercel-card px-3 py-1.5 text-xs font-semibold text-neutral-300 transition hover:bg-vercel-overlay hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <span>Berikutnya</span>
               <ChevronRight className="h-4 w-4" />

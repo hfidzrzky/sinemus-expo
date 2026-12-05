@@ -208,7 +208,7 @@ export function GateSessionPicker({
           <button
             type="button"
             onClick={onCloseModal}
-            className="rounded-lg border border-neutral-800 bg-[#0D111A] p-1.5 text-neutral-400 hover:bg-[#131926] hover:text-white"
+            className="rounded-lg border border-neutral-800 bg-vercel-elevated p-1.5 text-neutral-400 hover:bg-vercel-overlay hover:text-white"
             aria-label="Tutup"
           >
             <X className="h-4 w-4" />
@@ -217,14 +217,14 @@ export function GateSessionPicker({
       </div>
 
       {/* Segmented Scope Filter (Semua vs Hari Ini vs Mendatang) */}
-      <div className="flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-[#0D111A] p-1">
+      <div className="flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-vercel-elevated p-1">
         <button
           type="button"
           onClick={() => setSelectedScope('all')}
           className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition ${
             selectedScope === 'all'
               ? 'bg-[#0066FF] text-white'
-              : 'text-neutral-400 hover:bg-[#131926] hover:text-white'
+              : 'text-neutral-400 hover:bg-vercel-overlay hover:text-white'
           }`}
         >
           Semua ({sessions.length})
@@ -235,7 +235,7 @@ export function GateSessionPicker({
           className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition ${
             selectedScope === 'today'
               ? 'bg-[#0066FF] text-white'
-              : 'text-neutral-400 hover:bg-[#131926] hover:text-white'
+              : 'text-neutral-400 hover:bg-vercel-overlay hover:text-white'
           }`}
         >
           Hari Ini ({todayCount})
@@ -246,7 +246,7 @@ export function GateSessionPicker({
           className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition ${
             selectedScope === 'upcoming'
               ? 'bg-[#0066FF] text-white'
-              : 'text-neutral-400 hover:bg-[#131926] hover:text-white'
+              : 'text-neutral-400 hover:bg-vercel-overlay hover:text-white'
           }`}
         >
           Mendatang ({upcomingCount})
@@ -262,7 +262,7 @@ export function GateSessionPicker({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari film, studio, atau venue..."
-            className="w-full rounded-xl border border-neutral-800 bg-[#0D111A] py-2 pl-9 pr-3 text-xs text-white placeholder-neutral-500 transition focus:border-[#0066FF] focus:outline-none focus:ring-1 focus:ring-[#0066FF]"
+            className="w-full rounded-xl border border-neutral-800 bg-vercel-elevated py-2 pl-9 pr-3 text-xs text-white placeholder-neutral-500 transition focus:border-[#0066FF] focus:outline-none focus:ring-1 focus:ring-[#0066FF]"
           />
         </div>
       )}
@@ -273,7 +273,7 @@ export function GateSessionPicker({
           {[1, 2].map((i) => (
             <div
               key={i}
-              className="h-28 w-full animate-pulse rounded-2xl border border-neutral-800 bg-[#0D111A]"
+              className="h-28 w-full animate-pulse rounded-2xl border border-neutral-800 bg-vercel-elevated"
             />
           ))}
         </div>
@@ -281,7 +281,7 @@ export function GateSessionPicker({
 
       {/* Empty State */}
       {!isLoading && groupedData.length === 0 && (
-        <div className="rounded-2xl border border-neutral-800 bg-[#0D111A] p-6 text-center">
+        <div className="rounded-2xl border border-neutral-800 bg-vercel-elevated p-6 text-center">
           <Film className="mx-auto mb-2 h-6 w-6 text-neutral-500" />
           <p className="text-xs font-semibold text-white">Tidak Ada Sesi di Kategori Ini</p>
           <p className="mt-1 text-[11px] leading-relaxed text-neutral-400">
@@ -319,7 +319,7 @@ export function GateSessionPicker({
                 {group.events.map((evt) => (
                   <div
                     key={evt.eventId}
-                    className="overflow-hidden rounded-2xl border border-neutral-800 bg-[#0D111A] p-3.5 transition hover:border-neutral-700"
+                    className="overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-elevated p-3.5 transition hover:border-neutral-700"
                   >
                     {/* Event Meta Header (Read Once) */}
                     <div className="flex items-start gap-3 border-b border-neutral-800/80 pb-2.5">
@@ -331,7 +331,7 @@ export function GateSessionPicker({
                           loading="lazy"
                         />
                       ) : (
-                        <div className="flex h-11 w-8 shrink-0 items-center justify-center rounded-md border border-neutral-800 bg-[#0B0E14] text-neutral-500">
+                        <div className="flex h-11 w-8 shrink-0 items-center justify-center rounded-md border border-neutral-800 bg-vercel-card text-neutral-500">
                           <Film className="h-4 w-4" />
                         </div>
                       )}
@@ -366,7 +366,7 @@ export function GateSessionPicker({
                             className={`group relative flex flex-col justify-between rounded-xl border p-2.5 text-left transition active:scale-[0.98] ${
                               isSelected
                                 ? 'border-[#0066FF] bg-[#0066FF]/10 shadow-sm'
-                                : 'border-neutral-800 bg-[#0B0E14] hover:border-neutral-700 hover:bg-[#131926]'
+                                : 'border-neutral-800 bg-vercel-card hover:border-neutral-700 hover:bg-vercel-overlay'
                             }`}
                           >
                             {/* Top row: Jam & Status */}
@@ -418,12 +418,12 @@ export function GateSessionPicker({
   if (isOpenAsModal) {
     return (
       <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4">
-        <div className="w-full max-w-lg rounded-t-3xl border border-neutral-800 bg-[#0B0E14] p-4 shadow-2xl sm:rounded-2xl sm:p-5">
+        <div className="w-full max-w-lg rounded-t-3xl border border-neutral-800 bg-vercel-card p-4 shadow-2xl sm:rounded-2xl sm:p-5">
           {content}
         </div>
       </div>
     );
   }
 
-  return <div className="rounded-2xl border border-neutral-800 bg-[#0B0E14] p-4">{content}</div>;
+  return <div className="rounded-2xl border border-neutral-800 bg-vercel-card p-4">{content}</div>;
 }

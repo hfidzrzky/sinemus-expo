@@ -53,7 +53,7 @@ export function RevokeAccessModal({
       />
 
       {/* Modal Dialog Content */}
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-neutral-800 bg-[#0B0E14] shadow-2xl">
+      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-neutral-800 px-6 py-4">
           <div className="flex items-center gap-2.5">
@@ -81,7 +81,7 @@ export function RevokeAccessModal({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
-          <div className="space-y-1 rounded-xl border border-neutral-800 bg-[#0D111A] p-3 text-xs">
+          <div className="space-y-1 rounded-xl border border-neutral-800 bg-vercel-elevated p-3 text-xs">
             <p className="text-neutral-400">
               Pengguna: <strong className="text-white">{accessItem.user_name}</strong> (
               {accessItem.user_email})
@@ -98,7 +98,7 @@ export function RevokeAccessModal({
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value as typeof reason)}
-              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2 text-xs text-white focus:border-red-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2 text-xs text-white focus:border-red-500 focus:outline-none"
             >
               <option value="manual_admin">
                 Penarikan Manual Kebijakan Admin (Admin Decision)
@@ -118,7 +118,7 @@ export function RevokeAccessModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Catatan verifikasi audit..."
-              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-[#0D111A] px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:border-red-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-vercel-elevated px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:border-red-500 focus:outline-none"
             />
           </div>
 

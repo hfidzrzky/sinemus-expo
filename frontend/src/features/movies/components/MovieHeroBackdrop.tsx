@@ -58,14 +58,14 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
                 setFailedBackdropUrl(movie.backdrop_url);
               }
             }}
-            className="h-full w-full object-cover object-center opacity-40 transition-transform duration-700 hover:scale-105"
+            className="h-full w-full object-cover object-center opacity-40"
           />
         ) : movie.poster_url ? (
           <div className="relative h-full w-full overflow-hidden bg-neutral-950">
             <img
               src={movie.poster_url}
               alt={`${movie.title} Backdrop Fallback`}
-              className="h-full w-full scale-110 object-cover object-center opacity-30 blur-2xl transition-all duration-700"
+              className="h-full w-full scale-110 object-cover object-center opacity-30 blur-2xl"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/30" />
           </div>
@@ -106,7 +106,7 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
           {/* Kolom Informasi & Aksi */}
           <div className="flex flex-1 flex-col justify-end space-y-4">
             {/* Judul Utama */}
-            <h1 className="font-display text-2xl font-black tracking-tight text-white sm:text-4xl md:text-5xl">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
               {movie.title}
             </h1>
 
@@ -153,7 +153,7 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
                 <button
                   type="button"
                   onClick={onWatchClick}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 active:bg-blue-700"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-sinemus-blue px-6 py-3 text-sm font-semibold text-white shadow-vercel-card transition-[background-color,transform] hover:bg-sinemus-blue-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-[0.98]"
                 >
                   <Play className="h-4 w-4 fill-white" />
                   Tonton Gratis
@@ -162,7 +162,7 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
                 <button
                   type="button"
                   onClick={onWatchClick}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 active:bg-blue-700"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-sinemus-blue px-6 py-3 text-sm font-semibold text-white shadow-vercel-card transition-[background-color,transform] hover:bg-sinemus-blue-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-[0.98]"
                 >
                   <Play className="h-4 w-4 fill-white" />
                   Nonton Sekarang
@@ -173,10 +173,10 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
                   onClick={onOpenRentalModal}
                   disabled={isVodFrozen}
                   className={cn(
-                    'inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-blue-500',
+                    'inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white shadow-vercel-card transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black',
                     isVodFrozen
                       ? 'cursor-not-allowed bg-neutral-800 text-neutral-500'
-                      : 'bg-blue-600 hover:bg-blue-500 active:bg-blue-700'
+                      : 'bg-sinemus-blue hover:bg-sinemus-blue-hover active:scale-[0.98]'
                   )}
                 >
                   <Play className="h-4 w-4 fill-white" />
@@ -188,10 +188,10 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
                   onClick={onOpenRentalModal}
                   disabled={isVodFrozen}
                   className={cn(
-                    'inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-blue-500',
+                    'inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white shadow-vercel-card transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black',
                     isVodFrozen
                       ? 'cursor-not-allowed bg-neutral-800 text-neutral-500'
-                      : 'bg-blue-600 hover:bg-blue-500 active:bg-blue-700'
+                      : 'bg-sinemus-blue hover:bg-sinemus-blue-hover active:scale-[0.98]'
                   )}
                 >
                   <Play className="h-4 w-4 fill-white" />
@@ -204,7 +204,7 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
                 <button
                   type="button"
                   onClick={onOpenTrailerModal}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900/80 px-5 py-3 text-sm font-semibold text-neutral-200 backdrop-blur transition-all hover:border-neutral-500 hover:bg-neutral-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-neutral-400"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-800 bg-vercel-card px-5 py-3 text-sm font-semibold text-neutral-200 transition-colors hover:border-neutral-700 hover:bg-vercel-elevated hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-[0.98]"
                 >
                   <Film className="h-4 w-4 text-neutral-400" />
                   Tonton Trailer

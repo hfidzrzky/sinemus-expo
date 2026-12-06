@@ -1,13 +1,26 @@
+/**
+ * Komponen widget tabel transaksi penjualan terbaru pada halaman dasbor admin.
+ */
+
+// Impor React untuk komponen fungsional
 import React from 'react';
+// Impor ikon tipe produk dan status pembayaran dari lucide-react
 import { ArrowRight, Ticket, Film, Clock, CheckCircle2, AlertCircle, XCircle } from 'lucide-react';
+// Impor tipe data item pesanan admin
 import type { AdminOrderItem } from '../../types';
 
+/**
+ * Properti komponen RecentOrdersWidget untuk daftar pesanan, fungsi navigasi, dan status loading.
+ */
 export interface RecentOrdersWidgetProps {
   orders?: AdminOrderItem[];
   onNavigate: (path: string) => void;
   isLoading?: boolean;
 }
 
+/**
+ * Memformat string tanggal ISO-8601 menjadi format tanggal pendek Indonesia (misal: "28 Okt 2026").
+ */
 function formatOrderDate(dateStr?: string | null): string {
   if (!dateStr) return '-';
   try {
@@ -23,6 +36,9 @@ function formatOrderDate(dateStr?: string | null): string {
   }
 }
 
+/**
+ * Memformat string waktu ISO-8601 menjadi format jam:menit WIB.
+ */
 function formatOrderTime(dateStr?: string | null): string {
   if (!dateStr) return '';
   try {
@@ -37,11 +53,15 @@ function formatOrderTime(dateStr?: string | null): string {
   }
 }
 
+/**
+ * Widget tabel ringkas yang menampilkan transaksi checkout tiket dan sewa VoD terbaru.
+ */
 export function RecentOrdersWidget({
   orders = [],
   onNavigate,
   isLoading = false,
 }: RecentOrdersWidgetProps): React.JSX.Element {
+  // Mengembalikan elemen badge status pembayaran sesuai nilai payment_status
   const getStatusBadge = (status: AdminOrderItem['payment_status']) => {
     switch (status) {
       case 'paid':
@@ -78,6 +98,7 @@ export function RecentOrdersWidget({
 
   return (
     <div className="rounded-2xl border border-neutral-800 bg-vercel-card">
+      {/* Header widget dan tombol tautan menuju halaman daftar transaksi lengkap */}
       <div className="flex flex-col gap-2.5 border-b border-neutral-800/80 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
         <div>
           <h2 className="font-display text-sm font-extrabold text-white">
@@ -97,6 +118,7 @@ export function RecentOrdersWidget({
         </button>
       </div>
 
+      {/* Kontainer tabel responsif dengan scroll horizontal */}
       <div className="no-scrollbar overflow-x-auto">
         <table className="w-full min-w-[540px] text-left text-xs">
           <thead className="bg-vercel-elevated text-[10px] font-bold uppercase tracking-wider text-neutral-400">
@@ -109,6 +131,7 @@ export function RecentOrdersWidget({
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-800/60 text-neutral-300">
+            {/* Kondisi loading saat mengambil daftar transaksi */}
             {isLoading && (
               <tr>
                 <td colSpan={5} className="py-8 text-center text-neutral-500">
@@ -118,6 +141,7 @@ export function RecentOrdersWidget({
               </tr>
             )}
 
+            {/* Kondisi kosong ketika belum ada transaksi tercatat */}
             {!isLoading && orders.length === 0 && (
               <tr>
                 <td colSpan={5} className="py-8 text-center text-[11px] text-neutral-500">
@@ -126,6 +150,7 @@ export function RecentOrdersWidget({
               </tr>
             )}
 
+            {/* Daftar baris transaksi terbaru */}
             {!isLoading &&
               orders.map((order) => {
                 const buyerName = order.user_name || order.buyer_name || 'Guest';

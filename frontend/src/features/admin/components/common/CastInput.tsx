@@ -1,7 +1,17 @@
+/**
+ * Komponen input dinamis untuk mengelola daftar pemeran (aktor dan karakter/peran) pada formulir film atau event.
+ */
+
+// Impor React beserta hook state, ref, memo, dan tipe event keyboard
 import React, { useState, useRef, useMemo, KeyboardEvent } from 'react';
+// Impor ikon tambah, hapus, grup pengguna, dan individu dari lucide-react
 import { Plus, X, Users, User } from 'lucide-react';
+// Impor tipe data anggota cast dan item cast (mendukung string legacy maupun objek)
 import type { CastMember, CastItem } from '../../types';
 
+/**
+ * Properti komponen CastInput untuk nilai daftar cast dan callback perubahannya.
+ */
 export interface CastInputProps {
   value?: CastItem[];
   onChange: (cast: CastMember[]) => void;
@@ -27,21 +37,28 @@ function normalizeItem(item: CastItem): CastMember {
   return { actor: '', role: null };
 }
 
+/**
+ * Komponen formulir dual-input (Aktor & Peran) dengan pencegahan duplikasi dan daftar kartu pemeran.
+ */
 export const CastInput: React.FC<CastInputProps> = ({
   value = [],
   onChange,
   disabled = false,
   className = '',
 }) => {
+  // State sementara input nama aktor dan input karakter/peran sebelum ditambahkan ke daftar
   const [actorInput, setActorInput] = useState('');
   const [roleInput, setRoleInput] = useState('');
+  // Referensi elemen input untuk memindahkan fokus secara ergonomis saat menekan Enter
   const actorInputRef = useRef<HTMLInputElement>(null);
   const roleInputRef = useRef<HTMLInputElement>(null);
 
+  // Daftar item cast ternormalisasi yang hanya menyimpan entri dengan nama aktor tidak kosong
   const items = useMemo(() => {
     return (value || []).map(normalizeItem).filter((item) => item.actor.length > 0);
   }, [value]);
 
+  // Handler penambahan anggota pemeran baru ke daftar dengan validasi kekosongan dan duplikasi
   const handleAdd = () => {
     if (disabled) return;
     const actorTrimmed = actorInput.trim();
@@ -72,11 +89,13 @@ export const CastInput: React.FC<CastInputProps> = ({
     actorInputRef.current?.focus();
   };
 
+  // Handler penghapusan anggota pemeran berdasarkan indeks pada daftar
   const handleRemove = (indexToRemove: number) => {
     if (disabled) return;
     onChange(items.filter((_, idx) => idx !== indexToRemove));
   };
 
+  // Handler tombol Enter pada input aktor: lompat ke kolom peran jika masih kosong atau langsung tambah
   const handleActorKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (disabled) return;
     if (e.key === 'Enter') {
@@ -90,6 +109,7 @@ export const CastInput: React.FC<CastInputProps> = ({
     }
   };
 
+  // Handler tombol Enter pada input peran untuk langsung menambahkan anggota pemeran
   const handleRoleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (disabled) return;
     if (e.key === 'Enter') {

@@ -1,15 +1,27 @@
+/**
+ * Hook Pengunduh PDF E-Tiket (useDownloadTicketPdf)
+ * Mengambil file PDF resmi e-tiket dari backend sebagai blob dan memicu unduhan otomatis di browser.
+ */
+
+// Hook React untuk melacak status proses unduhan yang sedang berjalan
 import { useState } from 'react';
+// Utilitas notifikasi toast untuk memberi umpan balik status unduhan ke pengguna
 import { toast } from 'sonner';
+// Klien HTTP Axios terkonfigurasi untuk komunikasi ke backend API
 import apiClient from '@/lib/api-client';
 
+// Ekspor custom hook untuk mengunduh file PDF tiket berdasarkan orderId
 export function useDownloadTicketPdf() {
+  // State penanda apakah proses pengambilan dan pembuatan file PDF sedang berlangsung
   const [isDownloading, setIsDownloading] = useState(false);
 
+  // Fungsi asinkron untuk mengunduh PDF e-tiket dan mengekstrak nama file dari header respons
   const downloadTicketPdf = async (orderId: string, defaultFilename?: string) => {
     setIsDownloading(true);
     toast.info('Menyiapkan file PDF tiket resmi...');
 
     try {
+      // Minta file PDF dari server dalam format blob biner
       const response = await apiClient.get(`/user/tickets/${orderId}/pdf`, {
         responseType: 'blob',
         headers: {
@@ -27,7 +39,7 @@ export function useDownloadTicketPdf() {
         }
       }
 
-      // Trigger download via temporary Object URL
+      // Picu unduhan file di browser melalui Object URL sementara lalu bersihkan memori
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const downloadUrl = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -46,6 +58,7 @@ export function useDownloadTicketPdf() {
     }
   };
 
+  // Kembalikan fungsi pemicu unduhan dan status loading-nya
   return {
     downloadTicketPdf,
     isDownloading,

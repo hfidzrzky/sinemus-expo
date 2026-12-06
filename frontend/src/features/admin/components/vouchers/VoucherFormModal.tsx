@@ -1,49 +1,85 @@
+/**
+ * Komponen modal formulir untuk membuat atau menyunting promosi (Kupon Voucher berkode maupun Diskon Langsung / Coret Harga).
+ */
+
+// Hook React untuk state bidang formulir dan efek keyboard/scroll lock
 import React, { useEffect, useState } from 'react';
+// Ikon Lucide untuk tutup modal, tag kupon, spinner, film, kalender event, dan diskon gunting
 import { X, Tag, Loader2, Film, Calendar, Scissors } from 'lucide-react';
+// Utilitas notifikasi toast untuk validasi dan hasil penyimpanan promo
 import { toast } from 'sonner';
+// Utilitas pengunci scroll halaman latar belakang saat modal terbuka
 import { acquireBodyScrollLock } from '@/lib/utils';
+// Hook mutasi buat/ubah voucher serta query daftar film dan event admin untuk target promo spesifik
 import {
   useCreateVoucherMutation,
   useUpdateVoucherMutation,
   useAdminMoviesQuery,
   useAdminEventsQuery,
 } from '../../api';
+// Komponen pemilih tanggal dan jam format 24 jam
 import { DateTimePicker24 } from '../common';
+// Tipe item voucher admin, payload pembuatan voucher, dan jenis promo
 import type { AdminVoucherItem, CreateVoucherPayload, PromoType } from '../../types';
 
+/**
+ * Properti komponen VoucherFormModal.
+ */
 export interface VoucherFormModalProps {
+  /** Menentukan apakah modal formulir sedang terbuka. */
   isOpen: boolean;
+  /** Callback untuk menutup modal. */
   onClose: () => void;
+  /** Data voucher yang sedang disunting; null/undefined untuk mode buat baru. */
   voucherToEdit?: AdminVoucherItem | null;
 }
 
+/**
+ * Properti internal konten formulir VoucherFormModalContent.
+ */
 interface VoucherFormModalContentProps {
+  /** Callback untuk menutup modal. */
   onClose: () => void;
+  /** Data voucher opsional saat mode edit. */
   voucherToEdit?: AdminVoucherItem | null;
 }
 
+/**
+ * Jenis cakupan target pemberlakuan voucher/promo.
+ */
 export type VoucherScopeType = 'all' | 'event' | 'movie' | 'tickets_only' | 'vod_only';
 
+/**
+ * Konten internal formulir pembuatan dan penyuntingan voucher agar state ter-reset bersih via key prop.
+ */
 function VoucherFormModalContent({
   onClose,
   voucherToEdit,
 }: VoucherFormModalContentProps): React.JSX.Element {
+  // Penanda apakah formulir berada dalam mode edit voucher yang sudah ada
   const isEditing = Boolean(voucherToEdit);
 
+  // Mengambil daftar film VoD dan event bioskop untuk opsi dropdown target spesifik
   const { data: movies = [], isLoading: _isLoadingMovies } = useAdminMoviesQuery();
   const { data: events = [], isLoading: _isLoadingEvents } = useAdminEventsQuery();
 
+  // State tipe promosi: kupon berkode ('voucher_code') atau coret harga otomatis ('direct_discount')
   const [promoType, setPromoType] = useState<PromoType>(
     voucherToEdit?.promo_type ?? 'voucher_code'
   );
+  // State nama kampanye promosi
   const [name, setName] = useState(voucherToEdit?.name ?? '');
+  // State kode unik kupon voucher
   const [code, setCode] = useState(voucherToEdit ? voucherToEdit.code : '');
+  // State batas maksimal pemakaian voucher per satu akun pengguna
   const [maxUsesPerUser, setMaxUsesPerUser] = useState<number>(
     voucherToEdit?.max_uses_per_user ?? 1
   );
+  // State apakah pembatasan penggunaan per pengguna diaktifkan
   const [isUserLimitEnabled, setIsUserLimitEnabled] = useState<boolean>(
     Boolean(voucherToEdit?.max_uses_per_user)
   );
+  // State tipe potongan harga (persentase, nominal tetap, atau coret harga langsung)
   const [discountType, setDiscountType] = useState<'percentage' | 'fixed_amount' | 'slashed_price'>(
     () => {
       if (!voucherToEdit) return 'percentage';
@@ -54,19 +90,23 @@ function VoucherFormModalContent({
         : (voucherToEdit.discount_type as 'percentage' | 'fixed_amount' | 'slashed_price');
     }
   );
+  // State nilai potongan (persen atau nominal Rupiah)
   const [discountValue, setDiscountValue] = useState<number>(
     voucherToEdit ? (voucherToEdit.discount_value ?? 20) : 20
   );
+  // State batas maksimal nominal potongan untuk diskon berbasis persentase
   const [maxDiscountAmount, setMaxDiscountAmount] = useState<string>(() => {
     if (!voucherToEdit) return '20000';
     const maxVal = voucherToEdit.max_discount_amount ?? voucherToEdit.max_discount;
     return maxVal != null ? String(maxVal) : '';
   });
+  // State minimum nilai transaksi agar voucher dapat digunakan
   const [minTransactionAmount, setMinTransactionAmount] = useState<number>(() => {
     if (!voucherToEdit) return 20000;
     return voucherToEdit.min_transaction_amount ?? voucherToEdit.min_purchase ?? 20000;
   });
 
+  // State cakupan target item yang berhak menerima promo
   const [scopeType, setScopeType] = useState<VoucherScopeType>(() => {
     if (!voucherToEdit) return 'all';
     if (voucherToEdit.event_id) return 'event';
@@ -80,19 +120,23 @@ function VoucherFormModalContent({
     return 'all';
   });
 
+  // State ID event bioskop target jika scopeType === 'event'
   const [selectedEventId, setSelectedEventId] = useState<number | ''>(() => {
     return voucherToEdit && voucherToEdit.event_id ? voucherToEdit.event_id : '';
   });
 
+  // State ID film VoD target jika scopeType === 'movie'
   const [selectedMovieId, setSelectedMovieId] = useState<number | ''>(() => {
     return voucherToEdit && voucherToEdit.movie_id ? voucherToEdit.movie_id : '';
   });
 
+  // State total kuota klaim voucher
   const [quota, setQuota] = useState<number>(() => {
     if (!voucherToEdit) return 100;
     return voucherToEdit.quota ?? voucherToEdit.quota_total ?? 100;
   });
 
+  // State waktu mulai berlakunya promo (format YYYY-MM-DDTHH:mm)
   const [validFrom, setValidFrom] = useState(() => {
     if (voucherToEdit && voucherToEdit.valid_from) {
       return voucherToEdit.valid_from.substring(0, 16);
@@ -100,6 +144,7 @@ function VoucherFormModalContent({
     return new Date().toISOString().substring(0, 16);
   });
 
+  // State waktu berakhirnya promo (default 1 bulan dari sekarang)
   const [validUntil, setValidUntil] = useState(() => {
     if (voucherToEdit && voucherToEdit.valid_until) {
       return voucherToEdit.valid_until.substring(0, 16);
@@ -109,8 +154,10 @@ function VoucherFormModalContent({
     return inOneMonth.toISOString().substring(0, 16);
   });
 
+  // State status aktif/nonaktif promo
   const [isActive, setIsActive] = useState(voucherToEdit ? voucherToEdit.is_active : true);
 
+  // Menyesuaikan cakupan target dan tipe potongan secara otomatis ketika tipe promosi diubah
   const handleSelectPromoType = (type: PromoType) => {
     setPromoType(type);
     if (type === 'direct_discount') {
@@ -127,11 +174,14 @@ function VoucherFormModalContent({
     }
   };
 
+  // Mutasi API untuk membuat promo baru atau memperbarui promo yang sudah ada
   const createMutation = useCreateVoucherMutation();
   const updateMutation = useUpdateVoucherMutation();
 
+  // Efek mengunci scroll halaman belakang dan mendengarkan tombol Escape untuk menutup modal
   useEffect(() => {
     const releaseLock = acquireBodyScrollLock();
+    // Handler penekanan tombol Escape pada keyboard
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
@@ -144,6 +194,7 @@ function VoucherFormModalContent({
     };
   }, [onClose]);
 
+  // Handler validasi seluruh input formulir dan pengiriman payload pembuatan/pembaruan promo ke API
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -249,25 +300,27 @@ function VoucherFormModalContent({
     }
   };
 
+  // Gabungan status pending mutasi buat atau perbarui voucher
   const isPending = createMutation.isPending || updateMutation.isPending;
 
+  // Merender overlay modal formulir voucher
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
+      {/* Lapisan backdrop gelap penutup latar belakang */}
       <div
         className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Modal Dialog */}
+      {/* Kontainer utama dialog modal */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label={isEditing ? 'Edit Voucher Promo' : 'Buat Voucher Promo Baru'}
         className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-vercel-card"
       >
-        {/* Header */}
+        {/* Bagian header modal dengan judul mode buat/edit dan tombol tutup */}
         <div className="flex items-center justify-between border-b border-neutral-800 bg-vercel-elevated px-6 py-4">
           <div className="flex items-center gap-2">
             <Tag className="h-5 w-5 text-blue-400" />
@@ -285,13 +338,13 @@ function VoucherFormModalContent({
           </button>
         </div>
 
-        {/* Form Body */}
+        {/* Bagian isi formulir konfigurasi voucher dan promo yang dapat digulir */}
         <form
           data-lenis-prevent
           onSubmit={handleSubmit}
           className="max-h-[82vh] space-y-4 overflow-y-auto p-6"
         >
-          {/* Tipe Promosi */}
+          {/* Pilihan tipe promosi: Kupon Voucher vs Diskon Langsung */}
           <div>
             <label className="block text-xs font-semibold text-neutral-300">
               Tipe Promosi <span className="text-rose-400">*</span>
@@ -700,7 +753,7 @@ function VoucherFormModalContent({
             </label>
           </div>
 
-          {/* Action Buttons */}
+          {/* Baris tombol aksi batal dan simpan/terbitkan voucher */}
           <div className="flex items-center justify-end gap-2.5 border-t border-neutral-800 pt-4">
             <button
               type="button"
@@ -725,6 +778,9 @@ function VoucherFormModalContent({
   );
 }
 
+/**
+ * Wrapper modal formulir voucher yang hanya merender VoucherFormModalContent saat isOpen aktif.
+ */
 export function VoucherFormModal(props: VoucherFormModalProps): React.JSX.Element | null {
   if (!props.isOpen) return null;
   return <VoucherFormModalContent key={props.voucherToEdit?.id ?? 'new'} {...props} />;

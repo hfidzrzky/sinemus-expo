@@ -1,8 +1,19 @@
+/**
+ * Komponen kerangka tata letak utama (Admin Shell) yang menggabungkan Sidebar persisten, Drawer mobile, TopBar, dan area konten halaman admin.
+ */
+
+// Impor React dan useState untuk mengatur status drawer mobile dan lipat sidebar desktop
 import React, { useState } from 'react';
+// Impor komponen sidebar navigasi admin
 import { AdminSidebar } from './AdminSidebar';
+// Impor komponen topbar breadcrumb dan logout admin
 import { AdminTopBar } from './AdminTopBar';
+// Impor tipe User dari modul auth untuk informasi profil admin yang sedang login
 import type { User } from '@/features/auth';
 
+/**
+ * Properti komponen AdminLayout untuk children halaman, rute aktif, navigasi, data pengguna, dan aksi keluar.
+ */
 export interface AdminLayoutProps {
   children: React.ReactNode;
   currentPath: string;
@@ -11,6 +22,9 @@ export interface AdminLayoutProps {
   onLogout?: () => void;
 }
 
+/**
+ * Tata letak utama panel admin yang responsif antara tampilan desktop (collapsible sidebar) dan mobile (slide-over drawer).
+ */
 export function AdminLayout({
   children,
   currentPath,
@@ -18,6 +32,7 @@ export function AdminLayout({
   currentUser,
   onLogout,
 }: AdminLayoutProps): React.JSX.Element {
+  // State buka/tutup menu drawer pada layar kecil dan status sidebar terlipat pada layar desktop
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 

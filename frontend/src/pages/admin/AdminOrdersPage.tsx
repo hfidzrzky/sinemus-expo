@@ -1,4 +1,12 @@
+/**
+ * Halaman riwayat transaksi dan audit keuangan admin (AdminOrdersPage).
+ * Menyediakan filter multi-kriteria (tipe order, status pembayaran, rentang tanggal, pencarian),
+ * ringkasan omzet cepat, tabel transaksi dengan pagination, drawer audit detail, serta ekspor CSV aman.
+ */
+
+// Hook React untuk memoization, ref kontainer, dan state filter/pagination/drawer
 import React, { useMemo, useRef, useState } from 'react';
+// Ikon status transaksi, aksi detail, urutan kolom, pagination, struk, tiket, film, dan kunci WA
 import {
   CheckCircle2,
   AlertCircle,
@@ -13,37 +21,55 @@ import {
   Film,
   Lock,
 } from 'lucide-react';
+// Notifikasi toast untuk status keberhasilan/kegagalan ekspor laporan CSV
 import { toast } from 'sonner';
+// Query daftar transaksi admin, komponen filter bar, drawer detail order, dan tipe AdminOrderItem
 import {
   useAdminOrdersQuery,
   OrderFilterBar,
   OrderDetailDrawer,
   type AdminOrderItem,
 } from '@/features/admin';
+// Hook animasi scroll reveal
 import { useScrollReveal } from '@/hooks';
 
+// Kontrak properti komponen AdminOrdersPage
 export interface AdminOrdersPageProps {
+  /** Callback navigasi opsional antar rute admin */
   onNavigate?: (path: string) => void;
 }
 
+// Komponen halaman riwayat transaksi dan audit keuangan
 export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element {
   // Filter states
+  // Filter jenis pesanan: semua, tiket event, atau sewa film VoD
   const [selectedType, setSelectedType] = useState<'all' | 'ticket' | 'movie_rental'>('all');
+  // Referensi elemen root untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
 
+  // Memicu animasi scroll reveal satu kali saat komponen dipasang
   useScrollReveal(pageRef, []);
+  // Filter status pembayaran transaksi
   const [selectedStatus, setSelectedStatus] = useState<
     'all' | 'pending' | 'paid' | 'expired' | 'failed'
   >('all');
+  // State kata kunci pencarian order ID, nama, email, atau nomor WhatsApp
   const [searchTerm, setSearchTerm] = useState('');
+  // State batas tanggal awal transaksi
   const [startDate, setStartDate] = useState('');
+  // State batas tanggal akhir transaksi
   const [endDate, setEndDate] = useState('');
+  // State nomor halaman pagination aktif
   const [page, setPage] = useState(1);
+  // Jumlah baris transaksi per halaman
   const perPage = 10;
 
   // Drawer state
+  // ID order yang sedang dibuka pada slide-over drawer detail
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  // Status buka/tutup drawer detail transaksi
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  // Indikator proses ekspor CSV sedang berjalan
   const [isExporting, setIsExporting] = useState(false);
 
   // Fetch orders with current filters
@@ -57,7 +83,9 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
     per_page: perPage,
   });
 
+  // Daftar order pada halaman aktif dengan fallback array kosong
   const orders = useMemo(() => data?.orders ?? [], [data?.orders]);
+  // Metadata pagination dari API dengan nilai default aman
   const meta = data?.meta || {
     current_page: 1,
     from: 0,
@@ -80,6 +108,7 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
     return { totalNet, paidCount, pendingCount, expiredCount, failedCount };
   }, [orders]);
 
+  // Mengatur ulang seluruh filter pencarian, status, dan rentang tanggal ke kondisi awal
   const handleResetFilters = () => {
     setSelectedType('all');
     setSelectedStatus('all');
@@ -89,16 +118,19 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
     setPage(1);
   };
 
+  // Membuka drawer detail audit untuk order tertentu
   const handleOpenDetail = (orderId: string) => {
     setSelectedOrderId(orderId);
     setIsDrawerOpen(true);
   };
 
+  // Menutup drawer detail order dan membersihkan pilihan order aktif
   const handleCloseDetail = () => {
     setIsDrawerOpen(false);
     setSelectedOrderId(null);
   };
 
+  // Mengekspor daftar transaksi yang sedang tampil ke berkas CSV dengan sanitasi formula injection
   const handleExportCsv = () => {
     if (orders.length === 0) {
       toast.error('Tidak ada data transaksi untuk diekspor.');
@@ -126,6 +158,7 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
         'Status Check-In',
       ];
 
+      // Menetralkan awalan karakter formula (=, +, -, @, tab, CR) agar aman dibuka di Excel/Sheets
       const escapeCsvCell = (value: string | number | null | undefined): string => {
         const raw = value === null || value === undefined || value === '' ? '-' : String(value);
         const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
@@ -294,6 +327,7 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
             </thead>
             <tbody className="divide-y divide-neutral-800/80 text-neutral-300">
               {isLoading && (
+                /* Status loading tabel transaksi */
                 <tr>
                   <td colSpan={6} className="px-6 py-16 text-center text-neutral-500">
                     <div className="flex flex-col items-center justify-center gap-2">
@@ -305,6 +339,7 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
               )}
 
               {isError && !isLoading && (
+                /* Status error pemuatan data transaksi */
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center text-rose-400">
                     <div className="flex flex-col items-center justify-center gap-2">
@@ -323,6 +358,7 @@ export function AdminOrdersPage(_props: AdminOrdersPageProps): React.JSX.Element
               )}
 
               {!isLoading && !isError && orders.length === 0 && (
+                /* Tampilan kosong saat filter tidak menghasilkan transaksi */
                 <tr>
                   <td colSpan={6} className="px-6 py-16 text-center text-neutral-500">
                     <div className="flex flex-col items-center justify-center gap-2">

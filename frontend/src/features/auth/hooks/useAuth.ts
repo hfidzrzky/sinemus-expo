@@ -1,6 +1,14 @@
+/**
+ * Custom Hook pengakses AuthContext.
+ * Menyediakan akses tipe-aman terhadap state dan aksi autentikasi di dalam pohon AuthProvider.
+ */
+
+// Mengimpor useContext dari React untuk membaca nilai AuthContext
 import { useContext } from 'react';
+// Mengimpor instance AuthContext
 import { AuthContext } from '../context/auth-context';
 
+// Mengimpor tipe nilai AuthContext
 import type { AuthContextValue } from '../types';
 
 /**
@@ -13,7 +21,9 @@ import type { AuthContextValue } from '../types';
  *
  * @throws Error jika dipanggil di luar AuthProvider
  */
+// Mengekspor fungsi hook useAuth yang memastikan pemanggilan berada di dalam AuthProvider
 export function useAuth(): AuthContextValue {
+  // Mengambil nilai context autentikasi saat ini
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error('useAuth harus digunakan di dalam <AuthProvider>');

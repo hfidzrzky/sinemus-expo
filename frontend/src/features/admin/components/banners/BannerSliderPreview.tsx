@@ -1,5 +1,12 @@
+/**
+ * Komponen pratinjau interaktif Hero Carousel beranda admin menggunakan Embla Carousel.
+ */
+
+// Impor React beserta hook state, efek, dan callback memoized
 import React, { useState, useEffect, useCallback } from 'react';
+// Impor hook Embla Carousel untuk fungsionalitas slider dan loop
 import useEmblaCarousel from 'embla-carousel-react';
+// Impor ikon kontrol carousel dan metadata dari lucide-react
 import {
   Monitor,
   ChevronLeft,
@@ -15,35 +22,48 @@ import {
   Maximize2,
   Minimize2,
 } from 'lucide-react';
+// Impor utilitas penggabung class Tailwind
 import { cn } from '@/lib/utils';
+// Impor helper pemformatan durasi film
 import { formatMovieDuration } from '@/features/events';
+// Impor tipe data item banner admin
 import type { AdminBannerItem } from '../../types';
 
+/**
+ * Properti komponen BannerSliderPreview untuk daftar banner dan handler edit opsional.
+ */
 export interface BannerSliderPreviewProps {
   banners: AdminBannerItem[];
   onEditBanner?: (banner: AdminBannerItem) => void;
 }
 
+/**
+ * Komponen slider pratinjau interaktif dengan dukungan auto-play, ganti ukuran tampilan, navigasi slide, dan shortcut edit.
+ */
 export function BannerSliderPreview({
   banners,
   onEditBanner,
 }: BannerSliderPreviewProps): React.JSX.Element {
+  // Inisialisasi instance Embla Carousel dengan loop aktif jika slide lebih dari satu
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: banners.length > 1,
     duration: 25,
   });
 
+  // State indeks slide aktif, status auto-play, status hover, lipat panel, dan mode ukuran pratinjau
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(banners.length > 1);
   const [isHovered, setIsHovered] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [previewSize, setPreviewSize] = useState<'compact' | 'cinema'>('compact');
 
+  // Callback untuk menyinkronkan indeks slide yang sedang aktif pada Embla
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
     setSelectedIndex(emblaApi.selectedScrollSnap());
   }, [emblaApi]);
 
+  // Efek registrasi event listener Embla saat slide berpindah atau diinisialisasi ulang
   useEffect(() => {
     if (!emblaApi) return;
 
@@ -59,7 +79,7 @@ export function BannerSliderPreview({
     };
   }, [emblaApi, onSelect]);
 
-  // Auto-play timer
+  // Efek interval auto-play carousel setiap 4,5 detik saat tidak dijeda atau di-hover
   useEffect(() => {
     if (!emblaApi || !isAutoPlay || isHovered || banners.length <= 1) return;
 
@@ -70,6 +90,7 @@ export function BannerSliderPreview({
     return () => clearInterval(interval);
   }, [emblaApi, isAutoPlay, isHovered, banners.length]);
 
+  // Handler navigasi ke slide sebelumnya, berikutnya, atau ke indeks tertentu
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();
   }, [emblaApi]);
@@ -85,6 +106,7 @@ export function BannerSliderPreview({
     [emblaApi]
   );
 
+  // Tampilan kosong jika belum ada slide banner yang terdaftar
   if (!banners || banners.length === 0) {
     return (
       <div className="flex h-48 w-full flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-800 bg-neutral-950 p-6 text-center">
@@ -94,6 +116,7 @@ export function BannerSliderPreview({
     );
   }
 
+  // Referensi slide banner yang sedang aktif ditampilkan untuk tombol Edit Slide
   const currentBanner = banners[selectedIndex] || banners[0];
 
   return (

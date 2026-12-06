@@ -1,14 +1,29 @@
+/**
+ * Komponen Tab 1 formulir event untuk mengisi informasi dasar, slug, sales window, spesifikasi film, teaser, dan status publikasi.
+ */
+
+// Impor React dan useMemo untuk kalkulasi turunan durasi serta target bulan tayang
 import React, { useMemo } from 'react';
+// Impor ikon kalender, sorotan, jam, dan film dari lucide-react
 import { CalendarRange, Sparkles, Clock, Film } from 'lucide-react';
+// Impor hook penentu status penjualan tiket berdasarkan sales window dan waktu berakhir acara
 import { useEventSalesStatus } from '@/features/events';
+// Impor komponen input bersama admin (CastInput, DateTimePicker24, CloudflareStreamInput)
 import { CastInput, DateTimePicker24, CloudflareStreamInput } from '../common';
+// Impor tipe payload formulir event admin
 import type { CreateEventPayload } from '../../types';
 
+/**
+ * Properti komponen EventTabInfo untuk menerima state formData dan callback pembaruan parsial.
+ */
 export interface EventTabInfoProps {
   formData: CreateEventPayload;
   onChange: (updates: Partial<CreateEventPayload>) => void;
 }
 
+/**
+ * Daftar pilihan genre baku untuk chip seleksi genre pada formulir event.
+ */
 const ALL_EVENT_GENRES = [
   'Drama',
   'Horor',
@@ -25,6 +40,9 @@ const ALL_EVENT_GENRES = [
   'Eksperimental',
 ];
 
+/**
+ * Tab Informasi Dasar & Media Event yang mengelola judul, URL slug, tipe tempat duduk, jendela penjualan, dan metadata karya.
+ */
 export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.JSX.Element {
   // Live Sales status badge calculation via shared headless hook (menghormati event_concludes_at)
   const salesStatus = useEventSalesStatus(
@@ -33,6 +51,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
     formData.event_concludes_at
   );
 
+  // Menambah atau menghapus genre dari array genre terpilih saat chip diklik
   const toggleGenre = (genre: string) => {
     const current = formData.genre || [];
     if (current.includes(genre)) {
@@ -42,6 +61,7 @@ export function EventTabInfo({ formData, onChange }: EventTabInfoProps): React.J
     }
   };
 
+  // Mengonversi durasi menit menjadi format teks ramah pengguna (misal: "2j 5m (2 Jam 5 Menit)")
   const humanizedDuration = useMemo(() => {
     const minutes = Number(formData.duration_minutes) || 0;
     if (minutes <= 0) return 'Belum diisi';

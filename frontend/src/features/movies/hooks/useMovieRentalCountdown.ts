@@ -1,5 +1,12 @@
+/**
+ * Hook Hitung Mundur Masa Sewa Film VoD (useMovieRentalCountdown)
+ * Menghitung sisa waktu akses tonton berdasarkan server_time sebagai Single Source of Truth (SSOT).
+ */
+
+// Hook React untuk state lokal, efek interval timer, dan referensi callback stabil
 import { useState, useEffect, useRef } from 'react';
 
+// Opsi konfigurasi untuk hook hitung mundur masa sewa film
 export interface UseMovieRentalCountdownOptions {
   rentalExpiresAt?: string | null;
   serverTime?: string | null;
@@ -7,6 +14,7 @@ export interface UseMovieRentalCountdownOptions {
   onExpire?: () => void;
 }
 
+// Bentuk state hasil perhitungan hitung mundur yang dikembalikan ke komponen UI
 export interface MovieRentalCountdownState {
   remainingSeconds: number;
   hours: number;
@@ -19,6 +27,7 @@ export interface MovieRentalCountdownState {
   isCritical: boolean;
 }
 
+// Fungsi helper untuk menghitung selisih detik awal antara waktu kedaluwarsa dan server_time
 function calculateInitialRemaining(
   rentalExpiresAt?: string | null,
   serverTime?: string | null
@@ -35,28 +44,34 @@ function calculateInitialRemaining(
 /**
  * Headless Hook: Sisa Waktu Sewa Film Digital (SSOT server_time)
  */
+// Ekspor custom hook hitung mundur masa sewa film digital
 export function useMovieRentalCountdown({
   rentalExpiresAt,
   serverTime,
   isFreeAccess = false,
   onExpire,
 }: UseMovieRentalCountdownOptions): MovieRentalCountdownState {
+  // Referensi callback onExpire agar tidak memicu reset interval saat referensi fungsi berubah
   const onExpireRef = useRef(onExpire);
+  // Efek sinkronisasi nilai callback onExpire terbaru ke dalam ref
   useEffect(() => {
     onExpireRef.current = onExpire;
   });
 
+  // Penanda apakah akses film bersifat bebas batas waktu (film gratis atau tanpa tanggal kedaluwarsa)
   const isNonExpiring = Boolean(isFreeAccess || !rentalExpiresAt);
 
+  // State sisa detik sewa yang dihitung secara awal menggunakan serverTime
   const [remainingSeconds, setRemainingSeconds] = useState<number>(() =>
     isNonExpiring ? -1 : calculateInitialRemaining(rentalExpiresAt, serverTime)
   );
 
+  // State pelacak nilai props sebelumnya untuk sinkronisasi ulang saat props berubah
   const [prevExpiresAt, setPrevExpiresAt] = useState(rentalExpiresAt);
   const [prevServerTime, setPrevServerTime] = useState(serverTime);
   const [prevIsFreeAccess, setPrevIsFreeAccess] = useState(isFreeAccess);
 
-  // Synchronize state during render when props change
+  // Sinkronisasi state selama fase render ketika props kedaluwarsa, waktu server, atau akses gratis berubah
   if (
     prevExpiresAt !== rentalExpiresAt ||
     prevServerTime !== serverTime ||
@@ -73,6 +88,7 @@ export function useMovieRentalCountdown({
   // Hanya expired jika bukan film gratis/tanpa batas dan sisa detik sudah habis
   const isExpired = !isNonExpiring && remainingSeconds <= 0;
 
+  // Efek interval setiap 1 detik untuk mengurangi sisa waktu sewa dan memicu onExpire saat habis
   useEffect(() => {
     if (isNonExpiring || isExpired) {
       return;
@@ -92,6 +108,7 @@ export function useMovieRentalCountdown({
     return () => clearInterval(timer);
   }, [rentalExpiresAt, serverTime, isNonExpiring, isExpired]);
 
+  // Kembalikan state akses penuh statis jika film tidak memiliki batas waktu sewa
   if (isNonExpiring) {
     return {
       remainingSeconds: -1,
@@ -106,14 +123,17 @@ export function useMovieRentalCountdown({
     };
   }
 
+  // Pecah sisa detik menjadi komponen jam, menit, dan detik yang aman (minimal 0)
   const safeSeconds = Math.max(0, remainingSeconds);
   const hours = Math.floor(safeSeconds / 3600);
   const minutes = Math.floor((safeSeconds % 3600) / 60);
   const seconds = safeSeconds % 60;
 
+  // Helper pemformat angka dua digit (misal 5 -> "05") dan string waktu HH:MM:SS
   const pad = (n: number) => String(n).padStart(2, '0');
   const formattedTime = isExpired ? '00:00:00' : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
 
+  // Format ringkas humanis untuk badge atau kartu informasi sisa waktu
   const formattedShort = isExpired
     ? 'Masa Sewa Habis'
     : hours > 0
@@ -122,6 +142,7 @@ export function useMovieRentalCountdown({
         ? `${minutes} Menit ${seconds} Detik`
         : `${seconds} Detik`;
 
+  // Kembalikan objek state hitung mundur lengkap beserta indikator peringatan dan kritis
   return {
     remainingSeconds,
     hours,

@@ -1,7 +1,16 @@
+/**
+ * Custom hook headless untuk membungkus integrasi Midtrans Snap JS SDK (`window.snap.pay`),
+ * mengelola tahapan UI pembayaran (`PaymentStage`), dan menyediakan simulasi khusus mode Mock MSW.
+ */
+
+// Impor React hooks untuk manajemen state tahapan pembayaran dan memoization callback
 import { useState, useCallback } from 'react';
+// Impor utilitas notifikasi toast dari sonner
 import { toast } from 'sonner';
+// Impor tipe callback, hasil transaksi Midtrans Snap, dan tipe stage pembayaran
 import type { MidtransSnapCallbacks, MidtransSnapResult, PaymentStage } from '../types';
 
+// Antarmuka opsi callback global untuk hook useSnapPayment
 export interface UseSnapPaymentOptions {
   onSuccess?: (result: MidtransSnapResult) => void;
   onPending?: (result: MidtransSnapResult) => void;
@@ -9,6 +18,7 @@ export interface UseSnapPaymentOptions {
   onClose?: () => void;
 }
 
+// Antarmuka nilai kembalian hook useSnapPayment
 export interface UseSnapPaymentReturn {
   isPaying: boolean;
   paymentStage: PaymentStage;
@@ -18,15 +28,22 @@ export interface UseSnapPaymentReturn {
   resetPaymentState: () => void;
 }
 
+/**
+ * Hook pengelola popup pembayaran Midtrans Snap dan siklus status transaksinya.
+ */
 export function useSnapPayment(options?: UseSnapPaymentOptions): UseSnapPaymentReturn {
+  // State tahapan pembayaran saat ini (idle, opening, awaiting_customer, verifying, settled, pending, failed)
   const [paymentStage, setPaymentStage] = useState<PaymentStage>('idle');
+  // State hasil transaksi mentah terakhir yang diterima dari Midtrans Snap
   const [paymentResult, setPaymentResult] = useState<MidtransSnapResult | null>(null);
 
+  // Penanda apakah alur pembayaran sedang aktif berjalan atau diverifikasi
   const isPaying =
     paymentStage === 'opening' ||
     paymentStage === 'awaiting_customer' ||
     paymentStage === 'verifying';
 
+  // Fungsi untuk membuka popup pembayaran Midtrans Snap menggunakan snap_token dari backend
   const payWithSnap = useCallback(
     (token: string, customCallbacks?: MidtransSnapCallbacks) => {
       if (!token) {
@@ -101,6 +118,7 @@ export function useSnapPayment(options?: UseSnapPaymentOptions): UseSnapPaymentR
     [options]
   );
 
+  // Fungsi untuk mereset status pembayaran kembali ke keadaan awal (idle)
   const resetPaymentState = useCallback(() => {
     setPaymentStage('idle');
     setPaymentResult(null);

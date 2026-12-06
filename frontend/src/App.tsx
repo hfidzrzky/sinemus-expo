@@ -1,6 +1,16 @@
+/**
+ * Komponen Root Aplikasi (`App.tsx`)
+ * Mengelola routing sisi klien (customer & admin), sinkronisasi histori browser,
+ * penyedia smooth-scroll Lenis, layout utama, serta modal/drawer autentikasi global.
+ */
+
+// Hook inti React untuk mengelola state rute dan efek samping listener browser
 import React, { useState, useEffect } from 'react';
+// Layout utama area pelanggan untuk membungkus navigasi, konten, dan footer
 import { RootLayout } from '@/components/layout';
+// Komponen penangkap error rendering agar kegagalan satu halaman tidak merusak seluruh aplikasi
 import { ErrorBoundary } from '@/components/common';
+// Seluruh komponen halaman untuk area publik/pelanggan dan panel administrasi
 import {
   HomePage,
   EventsCataloguePage,
@@ -26,18 +36,30 @@ import {
   AdminSettingsPage,
   AdminScannerPage,
 } from '@/pages';
+// Hook serta komponen modal/drawer autentikasi dan profil pengguna
 import { useAuth, GoogleAuthModal, PhoneCompletionModal, UserProfileDrawer } from '@/features/auth';
+// Hook untuk menghitung jumlah tiket dan film aktif milik pengguna yang sedang login
 import { useTicketsAndFilmsCount } from '@/features/tickets';
+// Layout dan penjaga akses rute khusus role super_admin
 import { AdminLayout, AdminRouteGuard } from '@/features/admin';
+// Utilitas penyimpanan token autentikasi untuk validasi tampilan modal login
 import { tokenStorage } from '@/lib/token-storage';
+// Provider global smooth scrolling menggunakan Lenis
 import { LenisProvider } from '@/providers/lenis-provider';
+// Hook kontrol scroll Lenis untuk reset posisi scroll saat perpindahan halaman
 import { useLenis } from '@/hooks';
 
+/**
+ * Komponen utama aplikasi yang memantau perubahan URL browser (popstate)
+ * dan membungkus seluruh pohon rute di dalam `LenisProvider`.
+ */
 export default function App(): React.JSX.Element {
+  // State path rute aktif yang diinisialisasi dari `window.location.pathname`
   const [currentPath, setCurrentPath] = useState(() => {
     return typeof window !== 'undefined' ? window.location.pathname || '/' : '/';
   });
 
+  // Listener event `popstate` untuk menyinkronkan state rute saat tombol back/forward browser ditekan
   useEffect(() => {
     const handlePopState = () => {
       setCurrentPath(window.location.pathname || '/');
@@ -47,19 +69,31 @@ export default function App(): React.JSX.Element {
   }, []);
 
   return (
+    // Pembungkus smooth-scroll global yang memantau rute aktif
     <LenisProvider currentPath={currentPath}>
+      {/* Komponen perutean utama untuk halaman admin dan pelanggan */}
       <AppRoutes currentPath={currentPath} setCurrentPath={setCurrentPath} />
     </LenisProvider>
   );
 }
 
+/**
+ * Properti untuk komponen internal `AppRoutes`.
+ */
 interface AppRoutesProps {
+  /** Path URL yang sedang aktif saat ini */
   currentPath: string;
+  /** Setter state React untuk memperbarui path aktif */
   setCurrentPath: React.Dispatch<React.SetStateAction<string>>;
 }
 
+/**
+ * Komponen pengatur percabangan rute untuk panel admin (`/admin/*`) dan situs pelanggan.
+ */
 function AppRoutes({ currentPath, setCurrentPath }: AppRoutesProps): React.JSX.Element {
+  // Ambil helper `scrollToTop` untuk menggulir halaman ke atas saat berpindah rute
   const { scrollToTop } = useLenis();
+  // Ambil seluruh state autentikasi, profil, serta kontrol buka/tutup modal & drawer global
   const {
     currentUser,
     isAuthenticated,
@@ -76,8 +110,13 @@ function AppRoutes({ currentPath, setCurrentPath }: AppRoutesProps): React.JSX.E
 
   // Dynamic active tickets & films count for logged-in user
   const { totalActiveCount } = useTicketsAndFilmsCount(isAuthenticated);
+  // Alias jumlah tiket/akses aktif untuk diteruskan ke navigasi header
   const activeTicketCount = totalActiveCount;
 
+  /**
+   * Handler navigasi SPA: memperbarui histori URL browser, mengubah state rute,
+   * dan mengembalikan posisi scroll ke paling atas secara halus.
+   */
   const handleNavigate = (path: string) => {
     if (typeof window !== 'undefined' && window.location.pathname !== path) {
       window.history.pushState({}, '', path);
@@ -90,6 +129,9 @@ function AppRoutes({ currentPath, setCurrentPath }: AppRoutesProps): React.JSX.E
   // Admin Route Handler
   // ---------------------------------------------------------------------------
   if (currentPath.startsWith('/admin')) {
+    /**
+     * Memetakan path `/admin/*` ke halaman dashboard, manajemen konten, pesanan, atau scanner.
+     */
     const renderAdminContent = () => {
       if (currentPath === '/admin' || currentPath === '/admin/dashboard') {
         return <AdminDashboardPage onNavigate={handleNavigate} />;
@@ -159,18 +201,21 @@ function AppRoutes({ currentPath, setCurrentPath }: AppRoutesProps): React.JSX.E
 
     return (
       <>
+        {/* Pelindung rute admin yang memverifikasi sesi dan role super_admin */}
         <AdminRouteGuard
           currentPath={currentPath}
           onNavigate={handleNavigate}
           onOpenAuthModal={openAuthModal}
           onLogout={logout}
         >
+          {/* Kerangka sidebar dan header khusus panel admin */}
           <AdminLayout
             currentPath={currentPath}
             onNavigate={handleNavigate}
             currentUser={currentUser}
             onLogout={logout}
           >
+            {/* Penangkap error per halaman admin dengan tombol pemulihan ke dashboard */}
             <ErrorBoundary
               key={currentPath}
               fallbackTitle="Gagal Menampilkan Halaman Admin Ini"
@@ -182,10 +227,12 @@ function AppRoutes({ currentPath, setCurrentPath }: AppRoutesProps): React.JSX.E
         </AdminRouteGuard>
 
         {/* Global Modals for Admin Scope */}
+        {/* Modal login Google saat sesi admin belum terautentikasi */}
         <GoogleAuthModal
           isOpen={isAuthModalOpen && !isAuthenticated && !tokenStorage.hasToken()}
           onClose={closeAuthModal}
         />
+        {/* Modal pengisian nomor WhatsApp wajib jika profil pengguna belum lengkap */}
         <PhoneCompletionModal
           isOpen={isPhoneCompletionModalOpen}
           onClose={closePhoneCompletionModal}
@@ -197,6 +244,9 @@ function AppRoutes({ currentPath, setCurrentPath }: AppRoutesProps): React.JSX.E
   // ---------------------------------------------------------------------------
   // Customer Website Route Handler
   // ---------------------------------------------------------------------------
+  /**
+   * Memetakan path situs publik/pelanggan ke halaman katalog, detail, pemutar VoD, atau profil.
+   */
   const renderCustomerRoute = () => {
     if (currentPath === '/') {
       return <HomePage onNavigate={handleNavigate} />;
@@ -247,6 +297,7 @@ function AppRoutes({ currentPath, setCurrentPath }: AppRoutesProps): React.JSX.E
   };
 
   return (
+    // Kerangka layout utama pelanggan (navbar, area konten utama, dan footer)
     <RootLayout
       currentUser={currentUser}
       activeTicketCount={activeTicketCount}
@@ -261,14 +312,17 @@ function AppRoutes({ currentPath, setCurrentPath }: AppRoutesProps): React.JSX.E
       {renderCustomerRoute()}
 
       {/* Global Modals & Drawers */}
+      {/* Modal autentikasi Google OAuth untuk pengguna yang belum masuk */}
       <GoogleAuthModal
         isOpen={isAuthModalOpen && !isAuthenticated && !tokenStorage.hasToken()}
         onClose={closeAuthModal}
       />
+      {/* Modal pelengkapan nomor WhatsApp permanen setelah login perdana */}
       <PhoneCompletionModal
         isOpen={isPhoneCompletionModalOpen}
         onClose={closePhoneCompletionModal}
       />
+      {/* Drawer profil ringkas pengguna yang dapat dibuka dari navbar */}
       <UserProfileDrawer isOpen={isProfileDrawerOpen} onClose={closeProfileDrawer} />
     </RootLayout>
   );

@@ -1,6 +1,18 @@
+/**
+ * @file CloudflareStreamPlayer.tsx
+ * Berkas ini mendefinisikan komponen pemutar video berbasis iframe Cloudflare Stream.
+ * Mendukung pemutaran video publik (UID) maupun privat (RS256 JWT Signed Token) dengan validasi host terpercaya,
+ * tampilan poster sebelum putar, indikator loading, dan penanganan error jaringan.
+ */
+
+// Mengimpor React serta hook useState untuk mengelola status pemutaran, pemuatan iframe, dan error
 import React, { useState } from 'react';
+// Mengimpor ikon play, peringatan error, muat ulang, dan ikon film dari lucide-react
 import { Play, AlertCircle, RefreshCw, Film } from 'lucide-react';
 
+/**
+ * Properti (props) untuk komponen CloudflareStreamPlayer.
+ */
 export interface CloudflareStreamPlayerProps {
   /** 32-karakter Cloudflare Stream UID */
   videoUid?: string | null;
@@ -22,6 +34,9 @@ export interface CloudflareStreamPlayerProps {
   isPrivate?: boolean;
 }
 
+/**
+ * Komponen pemutar video Cloudflare Stream berbasis iframe dengan allowlist domain keamanan.
+ */
 export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
   videoUid,
   signedToken,
@@ -33,11 +48,16 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
   className = '',
   isPrivate = false,
 }) => {
+  // State untuk menentukan apakah pemutaran video sudah dipicu oleh pengguna atau autoplay
   const [isPlaying, setIsPlaying] = useState<boolean>(autoplay);
+  // State untuk menandai apakah iframe pemutar telah selesai dimuat
   const [isIframeLoaded, setIsIframeLoaded] = useState<boolean>(false);
+  // State untuk menandai terjadinya kegagalan saat memuat iframe stream
   const [hasError, setHasError] = useState<boolean>(false);
 
-  // Tentukan URL pemutaran target dengan allowlist Cloudflare Stream & HTTPS wajib
+  /**
+   * Menentukan dan memvalidasi URL pemutaran target dengan allowlist host Cloudflare Stream serta protokol HTTPS wajib.
+   */
   const resolveTargetUrl = (): string | null => {
     const rawUrl =
       iframeUrl ||
@@ -53,10 +73,12 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
 
     try {
       const url = new URL(rawUrl.trim());
+      // Tolak protokol non-HTTPS demi keamanan konten terenkripsi
       if (url.protocol !== 'https:') {
         return null;
       }
       const host = url.hostname.toLowerCase();
+      // Pastikan domain termasuk dalam daftar host resmi Cloudflare Stream
       const isTrustedCloudflareHost =
         host === 'iframe.videodelivery.net' ||
         host === 'watch.cloudflarestream.com' ||
@@ -66,6 +88,7 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
         return null;
       }
 
+      // Tambahkan parameter kueri autoplay dan controls sesuai properti
       if (autoplay || isPlaying) {
         url.searchParams.set('autoplay', 'true');
       }
@@ -78,20 +101,25 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
     }
   };
 
+  // Hasil URL aman siap pakai untuk disematkan ke elemen iframe
   const targetUrl = resolveTargetUrl();
 
+  /**
+   * Mengatur ulang status error dan pemuatan untuk mencoba memuat ulang iframe pemutar video.
+   */
   const handleRetry = () => {
     setHasError(false);
     setIsIframeLoaded(false);
     setIsPlaying(true);
   };
 
-  // State: Video belum tersedia
+  // Kondisi tampilan kosong apabila UID, token, maupun URL stream tidak tersedia
   if (!targetUrl && !videoUid && !signedToken) {
     return (
       <div
         className={`flex aspect-video w-full flex-col items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900/90 p-6 text-center ${className}`}
       >
+        {/* Ikon film dan keterangan video belum tersedia */}
         <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-neutral-800 text-neutral-500">
           <Film className="h-6 w-6" />
         </div>
@@ -103,21 +131,24 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
     );
   }
 
-  // State: Error saat memuat
+  // Kondisi tampilan fallback apabila pemuatan video mengalami galat
   if (hasError) {
     return (
       <div
         className={`flex aspect-video w-full flex-col items-center justify-center rounded-xl border border-red-900/30 bg-neutral-950 p-6 text-center ${className}`}
       >
+        {/* Ikon peringatan error */}
         <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-red-800/40 bg-red-950/50 text-red-400">
           <AlertCircle className="h-6 w-6" />
         </div>
+        {/* Judul dan deskripsi kesalahan yang menyesuaikan status privat/publik */}
         <p className="text-sm font-semibold text-white">Gagal Memuat Video</p>
         <p className="mt-1 max-w-sm text-xs text-neutral-400">
           {isPrivate
             ? 'Izin akses pemutaran video tidak valid atau masa berlaku sesi streaming telah berakhir.'
             : 'Terjadi kendala jaringan saat menghubungkan ke CDN Cloudflare Stream.'}
         </p>
+        {/* Tombol coba muat ulang */}
         <button
           type="button"
           onClick={handleRetry}
@@ -130,13 +161,15 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
     );
   }
 
+  // Menentukan apakah iframe pemutar sudah boleh dirender (langsung autoplay atau setelah diklik)
   const shouldRenderPlayer = autoplay || isPlaying;
 
   return (
+    // Kontainer utama pemutar berasio 16:9
     <div
       className={`group relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl bg-black ${className}`}
     >
-      {/* Play button overlay jika autoplay dimatikan dan belum di-play */}
+      {/* Overlay poster dan tombol Putar apabila autoplay dimatikan dan belum diputar */}
       {!shouldRenderPlayer && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 transition-opacity">
           {posterUrl && (
@@ -148,6 +181,7 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
           )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
 
+          {/* Tombol pemicu pemutaran manual */}
           <button
             type="button"
             onClick={() => setIsPlaying(true)}
@@ -162,7 +196,7 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
       {/* Frame Pemutar Cloudflare Stream */}
       {shouldRenderPlayer && targetUrl && (
         <>
-          {/* Skeleton Spinner saat iframe mengunduh manifest pertama */}
+          {/* Indikator spinner loading saat iframe sedang mengunduh manifest awal */}
           {!isIframeLoaded && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-950">
               <div className="flex flex-col items-center gap-2.5">
@@ -174,6 +208,7 @@ export const CloudflareStreamPlayer: React.FC<CloudflareStreamPlayerProps> = ({
             </div>
           )}
 
+          {/* Elemen iframe resmi pemutar Cloudflare Stream */}
           <iframe
             src={targetUrl}
             className="h-full w-full border-0"

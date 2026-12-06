@@ -1,26 +1,44 @@
+/**
+ * Komponen FilmRentalCard
+ * Menampilkan kartu daftar film VoD yang disewa pengguna beserta hitung mundur sisa masa akses dan tombol putar.
+ */
+
+// Pustaka React beserta hook useState dan useEffect untuk penghitung waktu berjalan tiap detik
 import React, { useState, useEffect } from 'react';
+// Ikon pemutar film dari Lucide React
 import { Play } from 'lucide-react';
+// Utilitas pemformat waktu hitung mundur ke format jam:menit:detik
 import { formatCountdownTimer } from '@/lib/utils';
+// Hook pengaturan publik platform untuk durasi standar sewa VoD
 import { usePublicSettingsQuery } from '@/features/admin';
+// Utilitas pemformat durasi film dari domain movies
 import { formatMovieDuration } from '@/features/movies';
+// Tipe data item film sewa milik pengguna
 import type { MyFilmRentalItem } from '../types';
 
+// Properti komponen FilmRentalCard
 export interface FilmRentalCardProps {
   film: MyFilmRentalItem;
   onWatch?: (slug: string) => void;
 }
 
+// Ekspor komponen kartu film sewa pengguna
 export const FilmRentalCard: React.FC<FilmRentalCardProps> = ({ film, onWatch }) => {
+  // Ambil pengaturan publik platform untuk mengetahui durasi sewa VoD bawaan
   const { data: publicSettings } = usePublicSettingsQuery();
+  // Durasi sewa dalam jam (default 48 jam bila belum dimuat)
   const vodRentalHours = publicSettings?.business_policies.vod_rental_duration_hours ?? 48;
+  // State penghitung detik berlalu yang disinkronkan terhadap nilai awal film.remaining_seconds
   const [tick, setTick] = useState<{ sourceSeconds: number; elapsed: number }>({
     sourceSeconds: film.remaining_seconds,
     elapsed: 0,
   });
 
+  // Hitung detik berlalu aktif dan sisa detik akses sewa saat ini
   const activeElapsed = tick.sourceSeconds === film.remaining_seconds ? tick.elapsed : 0;
   const remainingSeconds = Math.max(0, film.remaining_seconds - activeElapsed);
 
+  // Efek interval setiap 1 detik untuk mengurangi sisa waktu sewa selama masih positif
   useEffect(() => {
     if (film.remaining_seconds <= 0) return;
 
@@ -41,8 +59,10 @@ export const FilmRentalCard: React.FC<FilmRentalCardProps> = ({ film, onWatch })
     return () => window.clearInterval(interval);
   }, [film.remaining_seconds]);
 
+  // Penanda apakah masa akses sewa film sudah habis
   const isExpired = film.is_expired || remainingSeconds <= 0;
 
+  // Fungsi helper untuk memformat sisa detik ke format jam & menit yang mudah dibaca
   const formatRemainingHuman = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
@@ -57,7 +77,7 @@ export const FilmRentalCard: React.FC<FilmRentalCardProps> = ({ film, onWatch })
       data-reveal-item
       className="flex flex-col justify-between gap-4 px-4 py-4 transition-colors hover:bg-neutral-900/50 sm:flex-row sm:items-center sm:px-5 sm:py-5"
     >
-      {/* Left: Poster & Info */}
+      {/* Bagian Kiri: Poster & Informasi Judul, Genre, Durasi, serta Sisa Waktu Akses */}
       <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
         <img
           src={film.poster_url}
@@ -92,8 +112,9 @@ export const FilmRentalCard: React.FC<FilmRentalCardProps> = ({ film, onWatch })
         </div>
       </div>
 
-      {/* Right: Quiet Status & Action Button */}
+      {/* Bagian Kanan: Indikator Status Streaming & Tombol Aksi Nonton */}
       <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-2.5">
+        {/* Badge Status Aktif atau Selesai */}
         <div className="inline-flex items-center gap-1.5 text-xs font-medium">
           <span
             aria-hidden="true"
@@ -104,6 +125,7 @@ export const FilmRentalCard: React.FC<FilmRentalCardProps> = ({ film, onWatch })
           </span>
         </div>
 
+        {/* Tombol Nonton Film atau Status Nonaktif Saat Kedaluwarsa */}
         <div>
           {isExpired ? (
             <button

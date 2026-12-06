@@ -1,12 +1,22 @@
+/**
+ * Custom headless hook untuk mengelola pemindai QR berbasis kamera perangkat menggunakan `html5-qrcode`.
+ * Mengatur antrean operasi kamera secara serial agar bebas race-condition, pemilihan kamera fisik,
+ * fitur senter (torch), cooldown anti-spam pemindaian, serta pause/resume decoding.
+ */
+
+// Impor hooks React untuk state, efek samping lifecycle, referensi mutable, dan memoized callbacks
 import { useState, useEffect, useRef, useCallback } from 'react';
+// Impor kelas Html5Qrcode dan tipe CameraDevice dari pustaka html5-qrcode
 import { Html5Qrcode, type CameraDevice } from 'html5-qrcode';
 
+/** Opsi konfigurasi untuk hook useCameraScanner. */
 export interface UseCameraScannerOptions {
   viewportElementId: string;
   onScan: (decodedText: string) => void | Promise<void>;
   cooldownMs?: number; // default 2500ms anti-spam
 }
 
+/** Nilai kembalian state dan kontrol aksi dari hook useCameraScanner. */
 export interface UseCameraScannerReturn {
   isScanning: boolean;
   isCooldown: boolean;
@@ -26,6 +36,7 @@ export interface UseCameraScannerReturn {
 }
 
 // Filter out virtual camera software (OBS Virtual Camera, DroidCam, etc.)
+/** Mendeteksi kamera virtual/software agar kamera fisik diprioritaskan saat inisialisasi. */
 const isVirtualCamera = (label: string): boolean => {
   return /obs|virtual|screen|droidcam|iriun|vysor|fake|manycam|splitcam|xsplit|software/i.test(
     label
@@ -33,6 +44,7 @@ const isVirtualCamera = (label: string): boolean => {
 };
 
 // Normalisasi pesan error dari Html5Qrcode (yang sering melempar string mentah alih-alih Error)
+/** Mengubah error kamera browser menjadi pesan Bahasa Indonesia yang ramah pengguna. */
 const formatCameraError = (err: unknown): string => {
   const raw =
     err instanceof Error
@@ -53,57 +65,69 @@ const formatCameraError = (err: unknown): string => {
   return raw.trim() || 'Gagal mengakses kamera perangkat.';
 };
 
+/** Hook pengelola kamera QR scanner lengkap dengan serialisasi operasi dan cooldown anti-duplikasi scan. */
 export function useCameraScanner({
   viewportElementId,
   onScan,
   cooldownMs = 2500,
 }: UseCameraScannerOptions): UseCameraScannerReturn {
+  // State status aktif pemindaian, jeda cooldown, pause decoding, dan pesan error kamera
   const [isScanning, setIsScanning] = useState(false);
   const [isCooldown, setIsCooldown] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  // State daftar kamera yang tersedia, kamera aktif, serta dukungan & status lampu senter (torch)
   const [availableCameras, setAvailableCameras] = useState<CameraDevice[]>([]);
   const [activeCameraId, setActiveCameraId] = useState<string | null>(null);
   const [isTorchOn, setIsTorchOn] = useState(false);
   const [hasTorch, setHasTorch] = useState(false);
 
+  // Referensi instance Html5Qrcode, status mount, ID operasi, dan antrean promise serial
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const isMountedRef = useRef(true);
   const operationIdRef = useRef(0);
   const operationQueueRef = useRef<Promise<void>>(Promise.resolve());
+  // Referensi sinkronisasi state agar selalu terbaca akurat di dalam callback asinkron
   const availableCamerasRef = useRef<CameraDevice[]>([]);
   const activeCameraIdRef = useRef<string | null>(null);
   const isScanningRef = useRef(false);
   const isCooldownRef = useRef(false);
   const isPausedRef = useRef(false);
   const isProcessingRef = useRef(false);
+  // Referensi epoch scan, timer cooldown, resolver cooldown, dan callback onScan terbaru
   const scanEpochRef = useRef(0);
   const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cooldownResolveRef = useRef<(() => void) | null>(null);
   const onScanRef = useRef(onScan);
 
+  // Sinkronkan callback onScan terbaru ke ref agar tidak memicu restart kamera
   useEffect(() => {
     onScanRef.current = onScan;
   }, [onScan]);
 
+  // Sinkronkan daftar kamera tersedia ke ref
   useEffect(() => {
     availableCamerasRef.current = availableCameras;
   }, [availableCameras]);
 
+  // Sinkronkan ID kamera aktif ke ref
   useEffect(() => {
     activeCameraIdRef.current = activeCameraId;
   }, [activeCameraId]);
 
+  // Sinkronkan status isScanning ke ref
   useEffect(() => {
     isScanningRef.current = isScanning;
   }, [isScanning]);
 
+  // Mengantrekan operasi kamera secara berurutan agar start/stop/switch tidak saling bertabrakan
   const enqueueOperation = useCallback((task: () => Promise<void>): Promise<void> => {
     const next = operationQueueRef.current.then(task, task);
     operationQueueRef.current = next.catch(() => {});
     return next;
   }, []);
 
+  // Mengecek kapabilitas lampu senter (torch) pada track video yang sedang berjalan
   const syncTorchCapability = useCallback(() => {
     if (!scannerRef.current) {
       setHasTorch(false);
@@ -122,6 +146,7 @@ export function useCameraScanner({
     }
   }, []);
 
+  // Membersihkan timer cooldown yang masih berjalan dan menyelesaikan promise-nya
   const clearCooldownTimer = useCallback(() => {
     if (cooldownTimerRef.current) {
       clearTimeout(cooldownTimerRef.current);
@@ -133,6 +158,7 @@ export function useCameraScanner({
     }
   }, []);
 
+  // Handler internal saat QR berhasil terdekode: menjaga cooldown dan mencegah eksekusi ganda
   const handleScanSuccess = useCallback(
     (decodedText: string) => {
       const cleaned = decodedText.trim();
@@ -174,11 +200,13 @@ export function useCameraScanner({
     [cooldownMs, clearCooldownTimer]
   );
 
+  // Menjeda pemrosesan hasil dekode QR tanpa mematikan aliran kamera
   const pauseDecoding = useCallback(() => {
     isPausedRef.current = true;
     setIsPaused(true);
   }, []);
 
+  // Melanjutkan kembali pemrosesan dekode QR dan mereset status cooldown/processing
   const resumeDecoding = useCallback(() => {
     scanEpochRef.current += 1;
     isPausedRef.current = false;
@@ -189,6 +217,7 @@ export function useCameraScanner({
     setIsCooldown(false);
   }, [clearCooldownTimer]);
 
+  // Menghapus masa tunggu cooldown lebih awal agar operator bisa langsung memindai tiket berikutnya
   const resetCooldown = useCallback(() => {
     scanEpochRef.current += 1;
     isCooldownRef.current = false;
@@ -197,6 +226,7 @@ export function useCameraScanner({
     setIsCooldown(false);
   }, [clearCooldownTimer]);
 
+  // Menghentikan stream kamera aktif dan membersihkan instance Html5Qrcode secara aman
   const stopScanner = useCallback(async () => {
     const opId = ++operationIdRef.current;
     await enqueueOperation(async () => {
@@ -227,6 +257,7 @@ export function useCameraScanner({
     });
   }, [enqueueOperation, clearCooldownTimer]);
 
+  // Mendeteksi daftar kamera, memilih kamera terbaik, dan memulai stream pemindaian QR
   const startScanner = useCallback(async () => {
     const opId = ++operationIdRef.current;
     await enqueueOperation(async () => {
@@ -334,6 +365,7 @@ export function useCameraScanner({
     });
   }, [enqueueOperation, viewportElementId, handleScanSuccess, syncTorchCapability]);
 
+  // Berpindah secara berputar ke kamera fisik berikutnya jika tersedia lebih dari satu kamera
   const switchCamera = useCallback(async () => {
     const opId = ++operationIdRef.current;
     await enqueueOperation(async () => {
@@ -385,6 +417,7 @@ export function useCameraScanner({
     });
   }, [handleScanSuccess, enqueueOperation, syncTorchCapability]);
 
+  // Menyalakan atau mematikan lampu flash/torch kamera jika perangkat mendukungnya
   const toggleTorch = useCallback(async () => {
     if (!scannerRef.current || !hasTorch) return;
 
@@ -399,6 +432,7 @@ export function useCameraScanner({
     }
   }, [hasTorch, isTorchOn]);
 
+  // Efek cleanup saat komponen unmount: menghentikan kamera dan membersihkan timer
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
@@ -423,6 +457,7 @@ export function useCameraScanner({
     };
   }, [enqueueOperation]);
 
+  // Kembalikan seluruh state dan kontrol scanner kamera ke komponen pemanggil
   return {
     isScanning,
     isCooldown,

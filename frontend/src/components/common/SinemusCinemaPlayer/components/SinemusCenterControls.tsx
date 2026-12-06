@@ -1,14 +1,33 @@
+/**
+ * @file SinemusCenterControls.tsx
+ * Berkas ini mendefinisikan komponen kontrol cepat di tengah layar pemutar video (Mundur 10 detik, Play/Pause utama, dan Maju 10 detik).
+ * Muncul dan menghilang secara halus mengikuti state visibilitas kontrol pemutar.
+ */
+
+// Mengimpor React untuk deklarasi tipe komponen JSX
 import React from 'react';
+// Mengimpor ikon Play dan Pause dari lucide-react
 import { Play, Pause } from 'lucide-react';
 
+/**
+ * Properti (props) untuk komponen SinemusCenterControls.
+ */
 export interface SinemusCenterControlsProps {
+  /** Status apakah video sedang diputar */
   isPlaying: boolean;
+  /** Menentukan apakah tombol kontrol tengah sedang terlihat */
   showControls: boolean;
+  /** Handler untuk membalik status Putar/Jeda */
   onTogglePlay: () => void;
+  /** Handler untuk melompatkan durasi secara relatif (misal -10 atau +10 detik) */
   onSeekRelative: (seconds: number) => void;
+  /** Callback interaksi untuk mereset timer auto-hide kontrol */
   onInteraction: () => void;
 }
 
+/**
+ * Komponen tombol kontrol utama di tengah layar pemutar Sinemus (gaya YouTube/Netflix).
+ */
 export const SinemusCenterControls: React.FC<SinemusCenterControlsProps> = ({
   isPlaying,
   showControls,
@@ -17,6 +36,7 @@ export const SinemusCenterControls: React.FC<SinemusCenterControlsProps> = ({
   onInteraction,
 }) => {
   return (
+    // Overlay tengah layar dengan transisi skala dan opasitas mengikuti showControls
     <div
       className={`pointer-events-none absolute inset-0 z-30 flex items-center justify-center transition-all duration-300 ${
         showControls ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
@@ -40,6 +60,7 @@ export const SinemusCenterControls: React.FC<SinemusCenterControlsProps> = ({
           aria-label="Mundur 10 detik"
           title="Mundur 10 detik"
         >
+          {/* Ikon SVG kustom panah melingkar ke kiri bertuliskan angka 10 */}
           <svg
             viewBox="0 0 32 32"
             fill="none"
@@ -68,7 +89,7 @@ export const SinemusCenterControls: React.FC<SinemusCenterControlsProps> = ({
           </svg>
         </button>
 
-        {/* Tombol Utama Play / Pause (Besar di Tengah Layar) */}
+        {/* Tombol Utama Play / Pause (Besar di Tengah Layar dengan warna aksen biru Sinemus) */}
         <button
           type="button"
           onClick={(e) => {
@@ -109,6 +130,7 @@ export const SinemusCenterControls: React.FC<SinemusCenterControlsProps> = ({
           aria-label="Maju 10 detik"
           title="Maju 10 detik"
         >
+          {/* Ikon SVG kustom panah melingkar ke kanan bertuliskan angka 10 */}
           <svg
             viewBox="0 0 32 32"
             fill="none"

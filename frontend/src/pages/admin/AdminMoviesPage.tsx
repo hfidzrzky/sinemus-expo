@@ -1,4 +1,12 @@
+/**
+ * Halaman manajemen katalog film VoD admin (AdminMoviesPage).
+ * Menampilkan daftar film digital beserta status video & trailer Cloudflare Stream,
+ * tarif sewa, jumlah penyewa aktif, fitur uji putar stream HLS, serta modal konfirmasi hapus.
+ */
+
+// React hooks untuk ref kontainer dan state pencarian/filter/modal
 import React, { useRef, useState } from 'react';
+// Ikon antarmuka untuk tambah, cari, edit, hapus, uji putar, status, dan indikator video
 import {
   Plus,
   Search,
@@ -14,34 +22,52 @@ import {
   Video,
   VideoOff,
 } from 'lucide-react';
+// Notifikasi toast untuk status penghapusan film
 import { toast } from 'sonner';
+// Helper pendeteksi error respons Axios
 import { isAxiosError } from 'axios';
+// Kelas error terstruktur dari API client
 import { ApiError } from '@/lib/api-client';
+// Query daftar film admin, mutasi hapus film, modal uji putar stream, dan tipe AdminMovieItem
 import {
   useAdminMoviesQuery,
   useDeleteMovieMutation,
   AdminStreamTestModal,
   type AdminMovieItem,
 } from '@/features/admin';
+// Helper format durasi film dalam jam & menit
 import { formatMovieDuration } from '@/features/movies';
+// Hook animasi scroll reveal
 import { useScrollReveal } from '@/hooks';
 
+// Kontrak properti komponen AdminMoviesPage
 export interface AdminMoviesPageProps {
+  /** Callback navigasi internal SPA ke form tambah atau edit film */
   onNavigate: (path: string) => void;
 }
 
+// Komponen halaman manajemen katalog film streaming (VoD)
 export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX.Element {
+  // State kata kunci pencarian judul film atau sutradara
   const [searchTerm, setSearchTerm] = useState('');
+  // State filter genre film aktif ('all' atau nama genre)
   const [selectedGenre, setSelectedGenre] = useState('all');
+  // ID film yang sedang dipilih untuk konfirmasi penghapusan
   const [deletingMovieId, setDeletingMovieId] = useState<number | null>(null);
+  // Film yang sedang dibuka pada modal uji putar stream HLS
   const [activeTestMovie, setActiveTestMovie] = useState<AdminMovieItem | null>(null);
 
+  // Mengambil inventaris film VoD admin dari backend
   const { data: movies = [], isLoading, isError, refetch } = useAdminMoviesQuery();
+  // Mutasi untuk menghapus entri film dari katalog
   const deleteMutation = useDeleteMovieMutation();
+  // Referensi elemen root untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
 
+  // Memicu animasi scroll reveal saat pemuatan data atau status error berubah
   useScrollReveal(pageRef, [isLoading, isError]);
 
+  // Menyaring daftar film secara lokal berdasarkan kata kunci pencarian dan genre terpilih
   const filteredMovies = (movies || []).filter((movie) => {
     if (!movie) return false;
     const matchesSearch =
@@ -52,6 +78,7 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
     return matchesSearch && matchesGenre;
   });
 
+  // Menjalankan penghapusan film permanen setelah dikonfirmasi admin
   const handleDeleteConfirm = async () => {
     if (!deletingMovieId) return;
 
@@ -150,6 +177,7 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
             </thead>
             <tbody className="divide-y divide-neutral-800/80 text-neutral-300">
               {isLoading && (
+                /* Status loading inventaris film */
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-xs text-neutral-500">
                     Memuat inventaris film VoD...
@@ -158,6 +186,7 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
               )}
 
               {isError && !isLoading && (
+                /* Status error gagal memuat katalog film */
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center text-rose-400">
                     <div className="flex flex-col items-center justify-center gap-2">
@@ -176,6 +205,7 @@ export function AdminMoviesPage({ onNavigate }: AdminMoviesPageProps): React.JSX
               )}
 
               {!isLoading && !isError && filteredMovies.length === 0 && (
+                /* Tampilan kosong ketika tidak ada film sesuai kriteria filter */
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-xs text-neutral-500">
                     Tidak ada film yang cocok dengan kriteria pencarian.

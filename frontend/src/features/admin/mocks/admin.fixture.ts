@@ -1,3 +1,9 @@
+/**
+ * Kumpulan data fixture tiruan (mock data) untuk seluruh modul pada panel Admin.
+ * Digunakan oleh MSW handlers (`admin.handler.ts`) saat pengembangan UI atau pengujian tanpa backend.
+ */
+
+// Impor tipe-tipe entitas domain admin untuk menjamin kesesuaian struktur fixture dengan kontrak API
 import type {
   AdminDashboardStats,
   RevenueTrendDataPoint,
@@ -12,8 +18,10 @@ import type {
   TicketValidationResponse,
 } from '../types';
 
+// Impor tipe rentang periode filter dashboard
 import type { DashboardPeriod } from '../types';
 
+/** Data dummy tren pendapatan harian (7 hari) untuk grafik dashboard admin. */
 export const mockRevenueTrends: RevenueTrendDataPoint[] = [
   {
     date: '2026-09-24',
@@ -80,6 +88,7 @@ export const mockRevenueTrends: RevenueTrendDataPoint[] = [
   },
 ];
 
+/** Data dummy peringkat item terlaris (event dan film VoD) untuk widget top performers. */
 export const mockTopPerformers: TopPerformerItem[] = [
   {
     id: 1,
@@ -143,6 +152,7 @@ export const mockTopPerformers: TopPerformerItem[] = [
   },
 ];
 
+/** Ringkasan statistik dashboard admin default untuk periode 7 hari. */
 export const mockAdminStats: AdminDashboardStats = {
   total_revenue: 148500000,
   formatted_total_revenue: 'Rp 148.500.000',
@@ -155,6 +165,7 @@ export const mockAdminStats: AdminDashboardStats = {
   top_performers: mockTopPerformers,
 };
 
+/** Menghasilkan data statistik dashboard tiruan berdasarkan periode filter atau rentang tanggal custom. */
 export function getMockAdminStats(
   period: DashboardPeriod = '7d',
   startDate?: string,
@@ -384,6 +395,7 @@ export function getMockAdminStats(
   return mockAdminStats;
 }
 
+/** Daftar data fixture event pemutaran bioskop beserta venue dan jadwal penayangannya. */
 export const mockAdminEvents: AdminEventItem[] = [
   {
     id: 1,
@@ -599,6 +611,7 @@ export const mockAdminEvents: AdminEventItem[] = [
   },
 ];
 
+/** Daftar data fixture katalog film VoD untuk manajemen film admin. */
 export const mockAdminMovies: AdminMovieItem[] = [
   {
     id: 101,
@@ -670,6 +683,7 @@ export const mockAdminMovies: AdminMovieItem[] = [
   },
 ];
 
+/** Daftar data fixture hak akses sewa film manual (entitlement) milik pengguna. */
 export const mockAdminMovieAccess: AdminMovieAccessItem[] = [
   {
     id: 8820,
@@ -712,6 +726,7 @@ export const mockAdminMovieAccess: AdminMovieAccessItem[] = [
   },
 ];
 
+/** Daftar data fixture transaksi pesanan (tiket dan sewa VoD) beserta detail pembelinya. */
 export const mockAdminOrders: AdminOrderDetail[] = [
   {
     order_id: 'SNM-TKT-849201',
@@ -859,6 +874,7 @@ export const mockAdminOrders: AdminOrderDetail[] = [
   },
 ];
 
+/** Daftar data fixture kode voucher dan promo diskon admin. */
 export const mockAdminVouchers: AdminVoucherItem[] = [
   {
     id: 1,
@@ -895,6 +911,7 @@ export const mockAdminVouchers: AdminVoucherItem[] = [
   },
 ];
 
+/** Daftar data fixture slide hero banner beranda. */
 export const mockAdminBanners: AdminBannerItem[] = [
   {
     id: 1,
@@ -934,6 +951,7 @@ export const mockAdminBanners: AdminBannerItem[] = [
   },
 ];
 
+/** Daftar data fixture akun pengguna terdaftar (customer dan super_admin). */
 export const mockAdminUsers: AdminUserListItem[] = [
   {
     id: 1,
@@ -971,6 +989,7 @@ export const mockAdminUsers: AdminUserListItem[] = [
   },
 ];
 
+/** Peta respons validasi QR e-tiket yang valid untuk simulasi QR scanner di venue. */
 export const mockScannerValidResponses: Record<string, TicketValidationResponse> = {
   'QR-VALID-DIMAS-B8B9': {
     ticket_code: 'SNM-TKT-849201-B8B9',
@@ -984,6 +1003,7 @@ export const mockScannerValidResponses: Record<string, TicketValidationResponse>
   },
 };
 
+/** Data fixture konfigurasi pengaturan sistem (kebijakan bisnis, kontak publik, dan kontrol darurat). */
 export const mockSystemSettings: import('../types').SystemSettingsData = {
   business_policies: {
     seat_lock_duration_minutes: 15,

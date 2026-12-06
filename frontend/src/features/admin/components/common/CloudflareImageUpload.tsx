@@ -1,6 +1,15 @@
+/**
+ * Komponen pengunggah gambar langsung ke Cloudflare Images CDN (Direct Creator Upload)
+ * dengan dukungan drag-and-drop, pratinjau instan optimistik, input URL manual, dan pembersihan aset orphan.
+ */
+
+// Impor React beserta hook state dan callback
 import React, { useState, useCallback } from 'react';
+// Impor hook useDropzone untuk fungsionalitas drag-and-drop berkas gambar
 import { useDropzone } from 'react-dropzone';
+// Impor axios untuk mengirim FormData biner langsung ke one-time upload URL Cloudflare beserta progress
 import axios from 'axios';
+// Impor ikon status, aksi, dan pratinjau dari lucide-react
 import {
   ImagePlus,
   Loader2,
@@ -11,9 +20,14 @@ import {
   CheckCircle2,
   Sparkles,
 } from 'lucide-react';
+// Impor toast dari sonner untuk umpan balik proses unggah dan hapus
 import { toast } from 'sonner';
+// Impor hook mutasi React Query untuk membuat sesi upload langsung dan menghapus gambar Cloudflare
 import { useCreateImageDirectUploadMutation, useDeleteCloudflareImageMutation } from '../../api';
 
+/**
+ * Properti komponen CloudflareImageUpload untuk rasio aspek, nilai URL, batas ukuran, dan teks bantuan.
+ */
 export interface CloudflareImageUploadProps {
   label: string;
   aspectRatio: '2:3' | '16:9';
@@ -28,6 +42,9 @@ export interface CloudflareImageUploadProps {
   className?: string;
 }
 
+/**
+ * Komponen uploader gambar dengan pratinjau rasio 2:3 atau 16:9 serta deteksi URL gambar rusak.
+ */
 export function CloudflareImageUpload({
   label,
   aspectRatio,
@@ -41,6 +58,7 @@ export function CloudflareImageUpload({
   helperText,
   className = '',
 }: CloudflareImageUploadProps): React.JSX.Element {
+  // State progres unggah, toggle input URL manual, ID terakhir yang diunggah, pratinjau lokal, dan URL rusak
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [showManualInput, setShowManualInput] = useState(false);
@@ -48,9 +66,11 @@ export function CloudflareImageUpload({
   const [optimisticPreview, setOptimisticPreview] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
+  // Hook mutasi pembuatan one-time direct upload URL dan penghapusan aset di Cloudflare
   const createUploadMutation = useCreateImageDirectUploadMutation();
   const deleteMutation = useDeleteCloudflareImageMutation();
 
+  // Penanda apakah rasio yang digunakan adalah poster portrait 2:3
   const isPoster = aspectRatio === '2:3';
 
   // Derived state: gambar mengalami error jika URL yang gagal cocok dengan URL aktif saat ini
@@ -161,6 +181,7 @@ export function CloudflareImageUpload({
     [maxSizeMB, assetType, createUploadMutation, deleteMutation, lastUploadedId, isPoster, onChange]
   );
 
+  // Konfigurasi react-dropzone untuk menerima satu berkas gambar dalam satu waktu
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: {
@@ -314,6 +335,7 @@ export function CloudflareImageUpload({
               )}
             </div>
 
+            {/* Baris info rasio aspek dan status sinkronisasi CDN */}
             <div className="mt-2.5 flex items-center gap-2 text-[11px] text-neutral-400">
               <span className="font-mono text-neutral-300">Rasio {aspectRatio}</span>
               <span>•</span>

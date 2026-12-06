@@ -1,24 +1,43 @@
+/**
+ * Komponen tab pengaturan kebijakan bisnis dan parameter transaksi (kunci kursi, sewa VoD, biaya layanan, dan batas kursi).
+ */
+
+// Hook React untuk state formulir dan pesan status penyimpanan
 import React, { useState } from 'react';
+// Ikon Lucide untuk tombol simpan, status sukses/error, durasi, film, koin biaya, dan batas pengguna
 import { Save, CheckCircle2, AlertCircle, Clock, Film, Coins, Users } from 'lucide-react';
+// Tipe konfigurasi kebijakan bisnis dari modul tipe fitur admin
 import type { BusinessPoliciesConfig } from '../../types';
 
+/**
+ * Properti komponen SettingsBusinessTab.
+ */
 export interface SettingsBusinessTabProps {
+  /** Data awal konfigurasi kebijakan bisnis yang diambil dari backend. */
   initialData: BusinessPoliciesConfig;
+  /** Callback async untuk menyimpan pembaruan konfigurasi kebijakan bisnis. */
   onSave: (data: BusinessPoliciesConfig) => Promise<void>;
+  /** Status loading saat mutasi penyimpanan sedang berjalan. */
   isSaving: boolean;
 }
 
+/**
+ * Formulir pengaturan kebijakan bisnis dan batasan transaksi platform Sinemus.
+ */
 export function SettingsBusinessTab({
   initialData,
   onSave,
   isSaving,
 }: SettingsBusinessTabProps): React.JSX.Element {
+  // State lokal isi formulir kebijakan bisnis
   const [formData, setFormData] = useState<BusinessPoliciesConfig>(initialData);
+  // State umpan balik alert sukses atau validasi error di atas formulir
   const [statusMessage, setStatusMessage] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
 
+  // Handler validasi batas nilai parameter bisnis lalu mengirim data melalui callback onSave
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
@@ -68,8 +87,10 @@ export function SettingsBusinessTab({
     }
   };
 
+  // Merender formulir pengaturan kebijakan bisnis 2 kolom
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Alert umpan balik hasil validasi atau penyimpanan konfigurasi */}
       {statusMessage && (
         <div
           role="alert"
@@ -88,9 +109,9 @@ export function SettingsBusinessTab({
         </div>
       )}
 
-      {/* Grid 2 Kolom */}
+      {/* Grid 2 kolom kartu parameter kebijakan bisnis */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {/* Card 1: Seat Lock Duration */}
+        {/* Kartu 1: Durasi penguncian kursi saat checkout tiket bioskop */}
         <div className="space-y-3 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-center gap-2.5 text-white">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-[#0066FF]">
@@ -126,7 +147,7 @@ export function SettingsBusinessTab({
           </div>
         </div>
 
-        {/* Card 2: VoD Rental Duration */}
+        {/* Kartu 2: Masa aktif sewa film digital VoD dalam jam */}
         <div className="space-y-3 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-center gap-2.5 text-white">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
@@ -160,7 +181,7 @@ export function SettingsBusinessTab({
           </div>
         </div>
 
-        {/* Card 3: Platform Service Fee */}
+        {/* Kartu 3: Biaya layanan operasional platform per transaksi */}
         <div className="space-y-3 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-center gap-2.5 text-white">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
@@ -197,7 +218,7 @@ export function SettingsBusinessTab({
           </div>
         </div>
 
-        {/* Card 4: Max Tickets Limit per Order */}
+        {/* Kartu 4: Batas maksimal pembelian kursi dalam satu transaksi */}
         <div className="space-y-3 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-center gap-2.5 text-white">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sinemus-blue/10 text-sinemus-blue-light">
@@ -232,7 +253,7 @@ export function SettingsBusinessTab({
         </div>
       </div>
 
-      {/* Submit Button Bar */}
+      {/* Baris tombol simpan perubahan kebijakan bisnis */}
       <div className="flex justify-end pt-2">
         <button
           type="submit"

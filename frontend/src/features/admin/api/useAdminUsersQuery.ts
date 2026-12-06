@@ -1,10 +1,20 @@
+/**
+ * API Query Hook untuk mengambil daftar pengguna terdaftar beserta ringkasan statistik akun pada panel Admin.
+ */
+
+// Impor useQuery dan tipe hasil query dari TanStack Query
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+// Impor instance Axios terkonfigurasi untuk komunikasi API
 import apiClient from '@/lib/api-client';
+// Impor tipe respons paginasi dan metadata halaman API standar
 import type { PaginatedApiResponse, PaginationMeta } from '@/types/api';
+// Impor tipe item pengguna, parameter filter pengguna, dan ringkasan statistik pengguna
 import type { AdminUserListItem, AdminUsersFilterParams, AdminUsersSummary } from '../types';
 
+/** Prefix query key utama untuk cache daftar dan detail pengguna admin. */
 export const ADMIN_USERS_QUERY_KEY = ['admin', 'users'] as const;
 
+/** Struktur hasil query daftar pengguna beserta metadata paginasi dan ringkasan peran/telepon. */
 export interface AdminUsersResult {
   users: AdminUserListItem[];
   meta: PaginationMeta & {
@@ -12,7 +22,9 @@ export interface AdminUsersResult {
   };
 }
 
+/** Mengambil daftar pengguna terdaftar dari endpoint `/admin/users` dengan filter pencarian, peran, dan status telepon. */
 export async function fetchAdminUsers(params?: AdminUsersFilterParams): Promise<AdminUsersResult> {
+  // Susun parameter query hanya untuk filter yang aktif
   const queryParams: Record<string, string | number> = {};
 
   if (params?.search?.trim()) queryParams.search = params.search.trim();
@@ -33,6 +45,7 @@ export async function fetchAdminUsers(params?: AdminUsersFilterParams): Promise<
   };
 }
 
+/** Custom React Query hook untuk memuat daftar pengguna terpaginasi pada halaman manajemen pengguna. */
 export function useAdminUsersQuery(
   params?: AdminUsersFilterParams,
   enabled = true

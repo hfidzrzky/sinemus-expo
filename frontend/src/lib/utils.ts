@@ -1,4 +1,13 @@
+/**
+ * Kumpulan Fungsi Utilitas Umum (`utils.ts`)
+ * Berisi helper penggabungan class Tailwind, pemformatan mata uang Rupiah & tanggal Indonesia,
+ * kalkulasi waktu mundur berbasis `server_time`, penyamaran nomor telepon, sanitasi URL eksternal,
+ * serta penguncian scroll body aman untuk modal bertumpuk.
+ */
+
+// Utilitas penggabung class kondisional beserta tipe nilainya
 import { clsx, type ClassValue } from 'clsx';
+// Utilitas penyelesai konflik antar kelas utilitas Tailwind CSS
 import { twMerge } from 'tailwind-merge';
 
 /**
@@ -29,6 +38,7 @@ export function formatDateIndonesia(
   isoDateString: string,
   options?: Intl.DateTimeFormatOptions
 ): string {
+  // Opsi format tanggal lokal WIB bawaan jika pemanggil tidak mengirim override
   const defaultOptions: Intl.DateTimeFormatOptions = {
     weekday: 'long',
     day: 'numeric',
@@ -118,6 +128,7 @@ export function getSafeExternalUrl(rawUrl?: string | null): string | null {
   }
 }
 
+/** Penghitung referensi global untuk menjaga status `overflow: hidden` saat banyak modal terbuka */
 let bodyLockCount = 0;
 
 /**
@@ -129,6 +140,7 @@ export function acquireBodyScrollLock(): () => void {
   if (bodyLockCount === 1) {
     document.body.style.overflow = 'hidden';
   }
+  // Penjaga idempoten agar fungsi pelepasan kunci tidak mengurangi counter lebih dari satu kali
   let released = false;
   return () => {
     if (released) return;

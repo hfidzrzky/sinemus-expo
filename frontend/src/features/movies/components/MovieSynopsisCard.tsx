@@ -1,23 +1,37 @@
+/**
+ * Komponen MovieSynopsisCard
+ * Menampilkan kartu sinopsis cerita, nama sutradara, informasi jaminan akses digital, dan daftar pemeran utama.
+ */
+
+// Pustaka React untuk mendefinisikan komponen fungsional
 import React from 'react';
+// Ikon informasi sutradara, jaminan layanan, dan daftar pemeran dari Lucide React
 import { UserCheck, ShieldCheck, Sparkles } from 'lucide-react';
+// Hook query pengaturan publik platform untuk mengambil durasi sewa default
 import { usePublicSettingsQuery } from '@/features/admin';
+// Utilitas penggabungan kelas CSS/Tailwind secara kondisional
 import { cn } from '@/lib/utils';
+// Tipe data detail film dan item pemeran
 import type { MovieDetail, CastItem } from '../types';
 
+// Properti komponen MovieSynopsisCard
 export interface MovieSynopsisCardProps {
   movie: MovieDetail;
   className?: string;
 }
 
+// Ekspor komponen kartu sinopsis dan kredensial pemeran film
 export const MovieSynopsisCard: React.FC<MovieSynopsisCardProps> = ({ movie, className = '' }) => {
+  // Ambil pengaturan publik platform untuk durasi sewa film VoD
   const { data: publicSettings } = usePublicSettingsQuery();
 
+  // Tentukan durasi akses sewa dalam jam (prioritas per film, fallback pengaturan publik, default 48 jam)
   const rentalDurationHours =
     movie.rental_duration_hours ||
     publicSettings?.business_policies?.vod_rental_duration_hours ||
     48;
 
-  // Normalisasi daftar pemain (baik string atau object CastMember)
+  // Helper renderer untuk menormalisasi daftar pemain (baik string maupun objek CastMember)
   const renderCastItem = (castItem: CastItem, index: number) => {
     if (typeof castItem === 'string') {
       return (
@@ -48,7 +62,7 @@ export const MovieSynopsisCard: React.FC<MovieSynopsisCardProps> = ({ movie, cla
         className
       )}
     >
-      {/* Sinopsis Cerita */}
+      {/* Seksi Sinopsis Cerita */}
       <div className="space-y-3">
         <h3 className="font-display text-lg font-bold text-white sm:text-xl">Sinopsis</h3>
         <p className="whitespace-pre-line text-sm leading-relaxed text-neutral-300 sm:text-base">
@@ -56,9 +70,10 @@ export const MovieSynopsisCard: React.FC<MovieSynopsisCardProps> = ({ movie, cla
         </p>
       </div>
 
+      {/* Seksi Kredensial Sutradara, Jaminan Layanan, dan Pemeran Utama */}
       <div className="border-t border-neutral-800/70 pt-6">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {/* Sutradara */}
+          {/* Blok Informasi Sutradara */}
           <div className="space-y-2">
             <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-400">
               <UserCheck className="h-4 w-4 text-blue-400" />
@@ -69,7 +84,7 @@ export const MovieSynopsisCard: React.FC<MovieSynopsisCardProps> = ({ movie, cla
             </p>
           </div>
 
-          {/* Jaminan Layanan Digital */}
+          {/* Blok Jaminan Layanan Digital Resmi */}
           <div className="flex items-start gap-3 rounded-xl border border-blue-500/20 bg-blue-950/20 p-4 text-xs text-blue-200">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-blue-400" />
             <div className="space-y-1">
@@ -83,7 +98,7 @@ export const MovieSynopsisCard: React.FC<MovieSynopsisCardProps> = ({ movie, cla
           </div>
         </div>
 
-        {/* Daftar Pemeran / Cast */}
+        {/* Blok Daftar Pemeran / Cast */}
         {Array.isArray(movie.cast) && movie.cast.length > 0 && (
           <div className="mt-6 space-y-3">
             <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-400">

@@ -1,18 +1,35 @@
+/**
+ * Komponen sub-navigasi tab untuk berpindah antar kategori pengaturan sistem pada halaman Pengaturan Admin.
+ */
+
+// Pustaka inti React
 import React from 'react';
+// Ikon Lucide untuk masing-masing tab pengaturan (Kebijakan Bisnis, Kontak Layanan, Kontrol Darurat)
 import { Sliders, MessageSquare, ShieldAlert } from 'lucide-react';
+// Tipe identifier tab pengaturan yang aktif
 import type { SettingsActiveTab } from '../../types';
 
+/**
+ * Properti komponen SettingsSubNav.
+ */
 export interface SettingsSubNavProps {
+  /** Tab pengaturan yang sedang aktif ditampilkan. */
   activeTab: SettingsActiveTab;
+  /** Callback saat admin mengklik tab pengaturan lain. */
   onTabChange: (tab: SettingsActiveTab) => void;
+  /** Menampilkan lencana status 'Aktif' pada tab Kontrol Darurat jika Mode Pemeliharaan menyala. */
   isMaintenanceActive?: boolean;
 }
 
+/**
+ * Navigasi 3 kartu tab untuk memilih bagian pengaturan sistem admin.
+ */
 export function SettingsSubNav({
   activeTab,
   onTabChange,
   isMaintenanceActive = false,
 }: SettingsSubNavProps): React.JSX.Element {
+  // Konfigurasi daftar tab beserta judul, deskripsi, ikon, dan indikator status darurat
   const tabs = [
     {
       id: 'business' as const,
@@ -35,8 +52,10 @@ export function SettingsSubNav({
     },
   ];
 
+  // Merender grid 3 kolom tombol tab sub-navigasi
   return (
     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      {/* Pemetaan setiap item konfigurasi tab menjadi kartu tombol interaktif */}
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         const Icon = tab.icon;

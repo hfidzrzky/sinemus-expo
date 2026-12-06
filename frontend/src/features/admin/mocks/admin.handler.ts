@@ -1,4 +1,11 @@
+/**
+ * Kumpulan Mock Service Worker (MSW) request handlers untuk seluruh endpoint API Admin.
+ * Mensimulasikan operasi CRUD, filter, paginasi, validasi QR scanner, Cloudflare gateway, dan pengaturan sistem secara in-memory.
+ */
+
+// Impor utilitas http dan HttpResponse dari MSW untuk mencegat dan merespons request HTTP
 import { http, HttpResponse } from 'msw';
+// Impor seluruh data fixture dan generator statistik dashboard dari admin.fixture
 import {
   getMockAdminStats,
   mockAdminEvents,
@@ -11,6 +18,7 @@ import {
   mockScannerValidResponses,
   mockSystemSettings,
 } from './admin.fixture';
+// Impor tipe entitas dan payload domain admin untuk type-safety state in-memory
 import type {
   AdminEventItem,
   AdminMovieItem,
@@ -23,8 +31,10 @@ import type {
   ShowtimeSlotInput,
 } from '../types';
 
+// State in-memory untuk mensimulasikan persistensi data selama sesi mock berlangsung
 let adminEventsState = [...mockAdminEvents];
 let adminMoviesState = [...mockAdminMovies];
+/** Mengambil snapshot state katalog film VoD in-memory saat ini (dipakai juga oleh mock publik). */
 export function getAdminMoviesState(): AdminMovieItem[] {
   return adminMoviesState;
 }
@@ -33,11 +43,13 @@ let adminVouchersState = [...mockAdminVouchers];
 let adminBannersState = [...mockAdminBanners];
 const adminUsersState = [...mockAdminUsers];
 const adminOrdersState = [...mockAdminOrders];
+// Set penyimpan hash QR yang sudah dipindai untuk mendeteksi simulasi double check-in
 const scannedQrRecords = new Set<string>();
 let systemSettingsState = { ...mockSystemSettings };
 
+/** Daftar lengkap MSW HTTP handlers untuk mensimulasikan API backend panel admin dan public settings. */
 export const adminHandlers = [
-  // 1. Dashboard Stats (getDashboardStats)
+  // 1. Dashboard Stats (getDashboardStats): mengambil statistik eksekutif dan 5 transaksi terbaru
   http.get('*/api/v1/admin/dashboard/stats', ({ request }) => {
     const url = new URL(request.url);
     const period =
@@ -60,7 +72,7 @@ export const adminHandlers = [
     });
   }),
 
-  // 2. Events List & CRUD
+  // 2. Events List & CRUD: daftar event dengan filter pencarian, tipe, kursi, kota, dan status
   http.get('*/api/v1/admin/events', ({ request }) => {
     const url = new URL(request.url);
     const search = url.searchParams.get('search')?.toLowerCase() || '';
@@ -114,6 +126,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Mengambil detail satu event berdasarkan ID
   http.get('*/api/v1/admin/events/:id', ({ params }) => {
     const id = Number(params.id);
     const event = adminEventsState.find((e) => e.id === id);
@@ -137,6 +150,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Membuat event baru beserta venue dan jadwal penayangannya ke state in-memory
   http.post('*/api/v1/admin/events', async ({ request }) => {
     const body = (await request.json()) as CreateEventPayload;
     const newId = Math.max(...adminEventsState.map((e) => e.id), 0) + 1;
@@ -273,6 +287,7 @@ export const adminHandlers = [
     );
   }),
 
+  // Memperbarui data event yang ada berdasarkan ID dan menyinkronkan flag publish/featured
   http.put('*/api/v1/admin/events/:id', async ({ params, request }) => {
     const id = Number(params.id);
     const body = (await request.json()) as Partial<AdminEventItem>;
@@ -317,6 +332,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Menghapus event jika belum memiliki transaksi tiket terjual
   http.delete('*/api/v1/admin/events/:id', ({ params }) => {
     const id = Number(params.id);
     const existing = adminEventsState.find((e) => e.id === id);
@@ -346,6 +362,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Menambahkan slot jadwal penayangan baru ke sebuah event
   http.post('*/api/v1/admin/events/:id/schedules', async ({ params, request }) => {
     const eventId = Number(params.id);
     const body = (await request.json()) as {
@@ -389,6 +406,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Mensimulasikan pembuatan denah kursi untuk jadwal penayangan tertentu
   http.post('*/api/v1/admin/schedules/:schedule_id/seats/generate', async ({ params, request }) => {
     const scheduleId = Number(params.schedule_id);
     const body = (await request.json()) as {
@@ -409,7 +427,7 @@ export const adminHandlers = [
     });
   }),
 
-  // 3. Movies VoD List & CRUD
+  // 3. Movies VoD List & CRUD: mengambil seluruh daftar katalog film VoD
   http.get('*/api/v1/admin/movies', () => {
     return HttpResponse.json({
       success: true,
@@ -427,6 +445,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Mengambil detail satu film VoD berdasarkan ID
   http.get('*/api/v1/admin/movies/:id', ({ params }) => {
     const id = Number(params.id);
     const movie = adminMoviesState.find((m) => m.id === id);
@@ -450,6 +469,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Menambahkan film VoD baru ke katalog in-memory
   http.post('*/api/v1/admin/movies', async ({ request }) => {
     const body = (await request.json()) as Partial<AdminMovieItem>;
     const newId = Math.max(...adminMoviesState.map((m) => m.id), 100) + 1;
@@ -509,6 +529,7 @@ export const adminHandlers = [
     );
   }),
 
+  // Memperbarui metadata atau model harga film VoD berdasarkan ID
   http.put('*/api/v1/admin/movies/:id', async ({ params, request }) => {
     const id = Number(params.id);
     const body = (await request.json()) as Partial<AdminMovieItem>;
@@ -557,6 +578,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Menghapus film VoD dari katalog in-memory
   http.delete('*/api/v1/admin/movies/:id', ({ params }) => {
     const id = Number(params.id);
     adminMoviesState = adminMoviesState.filter((m) => m.id !== id);
@@ -568,7 +590,7 @@ export const adminHandlers = [
     });
   }),
 
-  // 4. Entitlement (list, grantMovieAccess & revokeMovieAccess)
+  // 4. Entitlement (list, grantMovieAccess & revokeMovieAccess): daftar hak tonton dengan filter, paginasi, dan ringkasan
   http.get('*/api/v1/admin/movie-access', ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') || '').toLowerCase().trim();
@@ -631,6 +653,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Memberikan hak akses sewa film secara manual kepada pengguna (menolak film gratis)
   http.post('*/api/v1/admin/movie-access/grant', async ({ request }) => {
     const body = (await request.json()) as {
       user_id: number;
@@ -694,6 +717,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Mencabut hak akses sewa film pengguna berdasarkan ID entitlement
   http.post('*/api/v1/admin/movie-access/:id/revoke', ({ params }) => {
     const id = Number(params.id);
     adminMovieAccessState = adminMovieAccessState.map((a) =>
@@ -707,7 +731,7 @@ export const adminHandlers = [
     });
   }),
 
-  // 5. Orders Audit (listAdminOrders, getOrderDetail, resendNotification)
+  // 5. Orders Audit (listAdminOrders, getOrderDetail, resendNotification): mengambil detail satu transaksi
   http.get('*/api/v1/admin/orders/:order_id', ({ params }) => {
     const orderId = String(params.order_id);
     const order = adminOrdersState.find((o) => o.order_id.toLowerCase() === orderId.toLowerCase());
@@ -731,6 +755,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Mengirim ulang notifikasi e-tiket atau bukti transaksi ke email/WhatsApp pembeli
   http.post('*/api/v1/admin/orders/:order_id/resend', async ({ params, request }) => {
     const orderId = String(params.order_id);
     let channel = 'all';
@@ -761,6 +786,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Mengambil daftar riwayat pesanan dengan filter tipe, status pembayaran, rentang tanggal, pencarian, dan paginasi
   http.get('*/api/v1/admin/orders', ({ request }) => {
     const url = new URL(request.url);
     const type = url.searchParams.get('type') || 'all';
@@ -827,7 +853,7 @@ export const adminHandlers = [
     });
   }),
 
-  // 6. Vouchers List & CRUD
+  // 6. Vouchers List & CRUD: daftar voucher promo dengan filter status (termasuk arsip), tipe promo, dan pencarian
   http.get('*/api/v1/admin/vouchers', ({ request }) => {
     const url = new URL(request.url);
     const status = url.searchParams.get('status');
@@ -893,6 +919,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Membuat voucher atau promo diskon baru
   http.post('*/api/v1/admin/vouchers', async ({ request }) => {
     const body = (await request.json()) as Omit<AdminVoucherItem, 'id' | 'used_quota'>;
     const newId = Math.max(...adminVouchersState.map((v) => v.id), 0) + 1;
@@ -928,6 +955,7 @@ export const adminHandlers = [
     );
   }),
 
+  // Memperbarui data voucher berdasarkan ID
   http.put('*/api/v1/admin/vouchers/:id', async ({ params, request }) => {
     const id = Number(params.id);
     const body = (await request.json()) as Partial<AdminVoucherItem>;
@@ -944,6 +972,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Mengaktifkan atau menonaktifkan status voucher secara cepat
   http.patch('*/api/v1/admin/vouchers/:id/toggle-status', ({ params }) => {
     const id = Number(params.id);
     adminVouchersState = adminVouchersState.map((v) =>
@@ -961,6 +990,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Memulihkan voucher yang telah diarsipkan kembali menjadi aktif
   http.post('*/api/v1/admin/vouchers/:id/restore', ({ params }) => {
     const id = Number(params.id);
     adminVouchersState = adminVouchersState.map((v) =>
@@ -983,6 +1013,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Menghapus voucher permanen jika belum terpakai, atau mengarsipkannya (soft delete) jika sudah pernah dipakai
   http.delete('*/api/v1/admin/vouchers/:id', ({ params }) => {
     const id = Number(params.id);
     const target = adminVouchersState.find((v) => v.id === id);
@@ -1030,7 +1061,7 @@ export const adminHandlers = [
     });
   }),
 
-  // 7. Banners List & CRUD & Reorder
+  // 7. Banners List & CRUD & Reorder: mengambil seluruh slide hero banner
   http.get('*/api/v1/admin/banners', () => {
     return HttpResponse.json({
       success: true,
@@ -1040,6 +1071,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Menambahkan slide hero banner baru ke daftar
   http.post('*/api/v1/admin/banners', async ({ request }) => {
     const body = (await request.json()) as Omit<AdminBannerItem, 'id'>;
     const newId = Math.max(...adminBannersState.map((b) => b.id), 0) + 1;
@@ -1075,6 +1107,7 @@ export const adminHandlers = [
     );
   }),
 
+  // Memperbarui konfigurasi slide hero banner berdasarkan ID
   http.put('*/api/v1/admin/banners/:id', async ({ params, request }) => {
     const id = Number(params.id);
     const body = (await request.json()) as Partial<AdminBannerItem>;
@@ -1091,6 +1124,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Menghapus slide hero banner berdasarkan ID
   http.delete('*/api/v1/admin/banners/:id', ({ params }) => {
     const id = Number(params.id);
     adminBannersState = adminBannersState.filter((b) => b.id !== id);
@@ -1102,6 +1136,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Menyimpan ulang urutan prioritas tampilnya slide hero banner
   http.post('*/api/v1/admin/banners/reorder', async ({ request }) => {
     const body = (await request.json()) as { banner_ids: number[] };
     const orderMap = new Map<number, number>();
@@ -1121,7 +1156,7 @@ export const adminHandlers = [
     });
   }),
 
-  // 8. Users List, Detail & Role Update
+  // 8. Users List, Detail & Role Update: daftar pengguna dengan filter pencarian, peran, dan status kunci nomor telepon
   http.get('*/api/v1/admin/users', ({ request }) => {
     const url = new URL(request.url);
     const search = url.searchParams.get('search')?.toLowerCase() || '';
@@ -1175,6 +1210,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Mengambil detail profil pengguna beserta riwayat pesanan dan akses film VoD aktifnya
   http.get('*/api/v1/admin/users/:id', ({ params }) => {
     const id = Number(params.id);
     const user = adminUsersState.find((u) => u.id === id);
@@ -1265,6 +1301,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Memperbarui peran pengguna (customer <-> super_admin)
   http.put('*/api/v1/admin/users/:id/role', async ({ params, request }) => {
     const id = Number(params.id);
     const body = (await request.json()) as { role: 'customer' | 'super_admin' };
@@ -1294,7 +1331,7 @@ export const adminHandlers = [
     });
   }),
 
-  // 8.5. Mobile Scanner Operational Sessions (listScannerSessions)
+  // 8.5. Mobile Scanner Operational Sessions (listScannerSessions): daftar sesi jadwal aktif untuk gate scanner
   http.get('*/api/v1/admin/scanner/sessions', ({ request }) => {
     const url = new URL(request.url);
     const search = url.searchParams.get('search')?.toLowerCase() || '';
@@ -1353,7 +1390,7 @@ export const adminHandlers = [
     });
   }),
 
-  // 9. Mobile Scanner Validation (validateTicketQR)
+  // 9. Mobile Scanner Validation (validateTicketQR): memvalidasi hash QR e-tiket dan mendeteksi duplikasi check-in
   http.post('*/api/v1/admin/tickets/validate', async ({ request }) => {
     const body = (await request.json()) as { qr_hash: string; device_info?: string };
     const hash = body.qr_hash?.trim();
@@ -1426,7 +1463,7 @@ export const adminHandlers = [
     );
   }),
 
-  // Cloudflare Stream UID Verification Gateway
+  // Cloudflare Stream UID Verification Gateway: memvalidasi format UID hex 32 karakter dan mengembalikan metadata video
   http.post('*/api/v1/admin/cloudflare/stream/verify', async ({ request }) => {
     const body = (await request.json()) as { uid?: string };
     const uid = body?.uid?.trim().toLowerCase() || '';
@@ -1467,7 +1504,7 @@ export const adminHandlers = [
     });
   }),
 
-  // Cloudflare Images Direct Upload Gateway
+  // Cloudflare Images Direct Upload Gateway: menerbitkan URL direct upload sementara
   http.post('*/api/v1/admin/cloudflare/images/direct-upload', () => {
     const mockImageId = `cf-img-${Date.now().toString(36)}`;
     return HttpResponse.json({
@@ -1482,7 +1519,7 @@ export const adminHandlers = [
     });
   }),
 
-  // Mock Cloudflare Images Direct Upload Binary Target
+  // Mock Cloudflare Images Direct Upload Binary Target: menerima unggahan biner gambar ke URL direct upload
   http.post('https://upload.imagedelivery.net/*', () => {
     return HttpResponse.json({
       success: true,
@@ -1494,7 +1531,7 @@ export const adminHandlers = [
     });
   }),
 
-  // Cloudflare Images Delete Gateway
+  // Cloudflare Images Delete Gateway: menghapus aset gambar berdasarkan ID dari Cloudflare Images
   http.delete('*/api/v1/admin/cloudflare/images/:id', ({ params }) => {
     return HttpResponse.json({
       success: true,
@@ -1506,7 +1543,7 @@ export const adminHandlers = [
     });
   }),
 
-  // 19. Admin Settings & System Controls
+  // 19. Admin Settings & System Controls: mengambil seluruh konfigurasi pengaturan sistem admin
   http.get('*/api/v1/admin/settings', () => {
     return HttpResponse.json({
       success: true,
@@ -1516,6 +1553,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Memperbarui konfigurasi kebijakan bisnis dan transaksi platform
   http.put('*/api/v1/admin/settings/business-policies', async ({ request }) => {
     const body = (await request.json()) as typeof mockSystemSettings.business_policies;
     systemSettingsState = {
@@ -1535,6 +1573,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Memperbarui konfigurasi kontak publik, WhatsApp admin, dan helpdesk
   http.put('*/api/v1/admin/settings/public-contact', async ({ request }) => {
     const body = (await request.json()) as typeof mockSystemSettings.public_contact;
     systemSettingsState = {
@@ -1554,6 +1593,7 @@ export const adminHandlers = [
     });
   }),
 
+  // Memperbarui konfigurasi kontrol darurat (maintenance mode, pembekuan penjualan, dan alert banner)
   http.put('*/api/v1/admin/settings/emergency-controls', async ({ request }) => {
     const body = (await request.json()) as typeof mockSystemSettings.emergency_controls;
     systemSettingsState = {
@@ -1573,7 +1613,7 @@ export const adminHandlers = [
     });
   }),
 
-  // Public Settings
+  // Public Settings: mengambil konfigurasi publik yang aman dikonsumsi oleh halaman penonton
   http.get('*/api/v1/public/settings', () => {
     return HttpResponse.json({
       success: true,

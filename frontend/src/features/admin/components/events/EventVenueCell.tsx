@@ -1,17 +1,33 @@
+/**
+ * Komponen sel tabel lokasi bioskop pada manajemen event admin yang menampilkan ringkasan venue
+ * serta rincian multi-venue melalui Bottom Sheet (mobile) atau Popover melayang (desktop).
+ */
+
+// Impor React beserta hook state, ref, dan effect untuk kontrol buka/tutup popover dan klik luar
 import React, { useState, useRef, useEffect } from 'react';
+// Impor ikon pin lokasi, gedung bioskop, tautan eksternal, chevron, dan tutup dari lucide-react
 import { MapPin, Building2, ExternalLink, ChevronDown, X } from 'lucide-react';
+// Impor utilitas penggabung class Tailwind dan sanitasi URL eksternal
 import { cn, getSafeExternalUrl } from '@/lib/utils';
+// Impor tipe data item event dan venue event admin
 import type { AdminEventItem, EventVenueItem } from '../../types';
 
+/**
+ * Properti komponen EventVenueCell untuk menerima objek event dan arah bukaan popover desktop.
+ */
 export interface EventVenueCellProps {
   event: AdminEventItem;
   openUpward?: boolean;
 }
 
+/**
+ * Sel tabel cerdas yang merender ringkasan bioskop tunggal atau tombol interaktif daftar multi-venue.
+ */
 export function EventVenueCell({
   event,
   openUpward = true,
 }: EventVenueCellProps): React.JSX.Element {
+  // State kontrol buka/tutup drawer atau popover detail multi-venue dan ref kontainer luar
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -56,6 +72,7 @@ export function EventVenueCell({
           },
         ];
 
+  // Lokasi bioskop utama, penanda multi-venue, dan jumlah bioskop tambahan
   const primaryVenue = venues[0];
   const hasMultipleVenues = venues.length > 1;
   const extraCount = venues.length - 1;
@@ -71,6 +88,7 @@ export function EventVenueCell({
           uniqueCities.length > 2 ? ` (+${uniqueCities.length - 2})` : ''
         } • ${venues.length} Bioskop`;
 
+  // Render tampilan ringkas langsung jika event hanya memiliki 1 lokasi bioskop
   if (!hasMultipleVenues) {
     return (
       <div className="flex flex-col">

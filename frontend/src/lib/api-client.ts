@@ -1,8 +1,20 @@
+/**
+ * Klien HTTP Utama Aplikasi (`api-client.ts`)
+ * Mengonfigurasi instance Axios terpusat untuk komunikasi dengan backend API Sinemus,
+ * penyuntikan token Sanctum Bearer otomatis, penanganan sesi kedaluwarsa (401),
+ * serta normalisasi error ke kelas `ApiError`.
+ */
+
+// Pustaka HTTP client Axios beserta tipe error dan konfigurasi request internal
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+// Tipe amplop respons error standar dari backend Laravel
 import type { ApiErrorResponse } from '@/types/api';
+// Utilitas terpusat untuk membaca dan membersihkan token autentikasi
 import { tokenStorage } from '@/lib/token-storage';
+// Helper untuk mengekstrak durasi rate limit dan menerjemahkan error menjadi pesan ramah pengguna
 import { extractRetryAfterSeconds, getFriendlyErrorMessage } from '@/lib/error-formatter';
 
+/** URL dasar API backend dari environment Vite dengan fallback proxy lokal `/api/v1` */
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 /**
@@ -45,11 +57,18 @@ apiClient.interceptors.request.use(
  * Membawa metadata status HTTP, durasi retry-after (jika rate limited), dan error code.
  */
 export class ApiError extends Error {
+  /** Kode status HTTP respons dari server */
   public readonly status: number;
+  /** Sisa waktu tunggu (detik) bila terkena pembatasan laju HTTP 429 */
   public readonly retryAfter?: number;
+  /** Kode error internal Axios/jaringan jika tersedia */
   public readonly code?: string;
+  /** Payload mentah respons error dari server untuk keperluan inspeksi lanjutan */
   public readonly rawData?: unknown;
 
+  /**
+   * Membuat instance `ApiError` terstandarisasi dari hasil normalisasi interceptor.
+   */
   constructor(
     message: string,
     status = 500,
@@ -81,6 +100,7 @@ apiClient.interceptors.response.use(
       // Bersihkan credential via tokenStorage — satu titik akses
       tokenStorage.clear();
       if (typeof window !== 'undefined') {
+        // Siarkan event global agar AuthContext segera mereset state pengguna
         window.dispatchEvent(new CustomEvent('sinemus:auth:session-expired'));
       }
     }
@@ -95,4 +115,5 @@ apiClient.interceptors.response.use(
   }
 );
 
+/** Ekspor default instance `apiClient` untuk kemudahan impor langsung */
 export default apiClient;

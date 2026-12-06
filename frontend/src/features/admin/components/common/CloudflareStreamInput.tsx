@@ -1,4 +1,10 @@
+/**
+ * Komponen input UID video Cloudflare Stream (32 karakter heksadesimal) beserta verifikasi metadata otomatis dan pratinjau video.
+ */
+
+// Impor React dan useState untuk status error manual dan deteksi perubahan pengguna
 import React, { useState } from 'react';
+// Impor ikon status verifikasi, pemutar, dan tombol aksi dari lucide-react
 import {
   CheckCircle2,
   AlertCircle,
@@ -9,10 +15,16 @@ import {
   ExternalLink,
   Film,
 } from 'lucide-react';
+// Impor hook query metadata video Cloudflare Stream
 import { useStreamVideoMetadataQuery } from '../../api';
+// Impor helper pemformatan durasi video stream
 import { formatStreamDuration } from '../../utils';
+// Impor tipe data metadata video Cloudflare Stream
 import type { StreamVideoMetadata } from '../../types';
 
+/**
+ * Properti komponen CloudflareStreamInput untuk menerima UID video, metadata awal, dan handler pratinjau.
+ */
 export interface CloudflareStreamInputProps {
   label: string;
   value: string | null;
@@ -27,6 +39,9 @@ export interface CloudflareStreamInputProps {
   savedDurationMinutes?: number | null;
 }
 
+/**
+ * Input terverifikasi untuk UID Cloudflare Stream dengan validasi 32-hex, kartu pratinjau thumbnail, dan tombol uji putar.
+ */
 export function CloudflareStreamInput({
   label,
   value,
@@ -40,9 +55,11 @@ export function CloudflareStreamInput({
   initialMetadata = null,
   savedDurationMinutes = null,
 }: CloudflareStreamInputProps): React.JSX.Element {
+  // State pesan error validasi manual dan penanda apakah input sudah disentuh oleh admin
   const [manualError, setManualError] = useState<string | null>(null);
   const [isUserEdited, setIsUserEdited] = useState(false);
 
+  // Nilai UID yang sudah di-trim dan hasil pengecekan format 32 karakter heksadesimal
   const rawValue = (value || '').trim();
   const is32Hex = /^[a-f0-9]{32}$/i.test(rawValue);
 
@@ -74,6 +91,7 @@ export function CloudflareStreamInput({
         'Video tidak ditemukan di akun Cloudflare Stream Sinemus. Pastikan UID sudah benar.'
       : null;
 
+  // Gabungan pesan error validasi manual atau error dari server
   const errorMessage = manualError || apiErrorMessage;
 
   // Handle perubahan input langsung di event handler
@@ -86,12 +104,14 @@ export function CloudflareStreamInput({
     onChange(trimmed || null);
   };
 
+  // Handler untuk mengosongkan nilai UID video yang sedang diisi
   const handleClear = () => {
     setIsUserEdited(true);
     setManualError(null);
     onChange(null);
   };
 
+  // Handler tombol Cek untuk memvalidasi format 32-hex dan memicu ulang query verifikasi ke Cloudflare
   const handleCheckClick = () => {
     if (!rawValue) {
       setManualError('Silakan masukkan 32-karakter UID video Cloudflare Stream.');
@@ -105,11 +125,13 @@ export function CloudflareStreamInput({
     void refetch();
   };
 
+  // Status loading dan status terverifikasi video untuk pewarnaan input dan badge
   const isPending = isFetching;
   const isVerified = Boolean(
     (effectiveMetadata && effectiveMetadata.is_ready) || (isInitialSavedValue && !errorMessage)
   );
 
+  // UID yang ditampilkan beserta URL thumbnail Cloudflare Stream
   const displayUid = effectiveMetadata?.uid || rawValue;
   const thumbnailUrl =
     effectiveMetadata?.thumbnail_url ||

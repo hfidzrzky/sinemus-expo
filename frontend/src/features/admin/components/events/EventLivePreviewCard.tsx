@@ -1,13 +1,28 @@
+/**
+ * Komponen pratinjau langsung (Live Preview) kartu event penayangan bioskop dalam mode Banner (16:9) dan Poster (2:3).
+ */
+
+// Impor React dan useState untuk manajemen tab pratinjau banner atau poster
 import React, { useState } from 'react';
+// Impor ikon lokasi, pratinjau, film, dan gambar dari lucide-react
 import { MapPin, Eye, Film, Sparkles, ImagePlus } from 'lucide-react';
+// Impor helper pemformatan durasi film dan ringkasan daftar pemeran
 import { formatMovieDuration, formatCastSummary } from '@/features/events';
+// Impor tipe payload pembuatan/penyuntingan event admin
 import type { CreateEventPayload } from '../../types';
 
+/**
+ * Properti komponen EventLivePreviewCard untuk menerima state form event yang sedang disunting.
+ */
 export interface EventLivePreviewCardProps {
   formData: CreateEventPayload;
 }
 
+/**
+ * Kartu pratinjau samping yang menampilkan simulasi kartu katalog penonton dan ringkasan metadata event.
+ */
 export function EventLivePreviewCard({ formData }: EventLivePreviewCardProps): React.JSX.Element {
+  // State mode tampilan pratinjau antara kartu banner landscape (16:9) dan kartu poster portrait (2:3)
   const [previewMode, setPreviewMode] = useState<'banner' | 'poster'>('banner');
 
   // Extract all schedules from venues or fallback to formData.schedules
@@ -24,9 +39,11 @@ export function EventLivePreviewCard({ formData }: EventLivePreviewCardProps): R
     return formData.schedules || [];
   }, [formData.venues, formData.schedules]);
 
+  // Harga tiket terendah dari seluruh jadwal untuk label "Mulai Dari"
   const lowestPrice =
     allSchedules.length > 0 ? Math.min(...allSchedules.map((s) => s.ticket_price)) : 50000;
 
+  // Jumlah total lokasi bioskop dan ringkasan teks lokasi multi-venue/multi-kota
   const totalVenuesCount = formData.venues?.length || (formData.venue_name ? 1 : 0);
   const venueLocationSummary = React.useMemo(() => {
     if (formData.venues && formData.venues.length > 0) {

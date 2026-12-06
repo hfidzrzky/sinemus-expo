@@ -1,4 +1,12 @@
+/**
+ * Komponen modal utama untuk alur checkout pembelian tiket event bioskop.
+ * Merender tampilan presentasional untuk setiap fase transaksi: loading reservasi, error/rate-limit,
+ * verifikasi pembayaran Server-to-Server, pembayaran tertunda, gagal, sukses lunas, serta ringkasan pesanan & kupon promo.
+ */
+
+// Impor React untuk definisi komponen modal fungsional
 import React from 'react';
+// Impor kumpulan ikon UI dari pustaka lucide-react
 import {
   Clock,
   ShieldCheck,
@@ -12,10 +20,14 @@ import {
   TicketPercent,
   RefreshCw,
 } from 'lucide-react';
+// Impor utilitas penggabung class Tailwind (cn)
 import { cn } from '@/lib/utils';
+// Impor tipe data acara, jadwal, dan kursi dari gateway publik domain events
 import type { EventDetail, ScheduleItem, SeatItem } from '@/features/events';
+// Impor custom hook sesi checkout untuk memisahkan seluruh logika bisnis dari view
 import { useEventCheckoutSession } from '../hooks/useEventCheckoutSession';
 
+// Antarmuka properti komponen EventCheckoutModal
 export interface EventCheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -26,8 +38,12 @@ export interface EventCheckoutModalProps {
   onPaymentSuccess?: (orderId: string) => void;
 }
 
+// Daftar kode voucher demo untuk tombol cepat saat mode Mock MSW diaktifkan
 const AVAILABLE_VOUCHERS_HINT = ['CORET25K', 'SINEMUSHEMAT', 'NOBARSERU', 'TIKETPERDANA'];
 
+/**
+ * Komponen presentasional dialog modal konfirmasi dan pembayaran tiket event screening.
+ */
 export const EventCheckoutModal: React.FC<EventCheckoutModalProps> = ({
   isOpen,
   onClose,
@@ -37,8 +53,10 @@ export const EventCheckoutModal: React.FC<EventCheckoutModalProps> = ({
   gaQuantity = 1,
   onPaymentSuccess,
 }) => {
+  // Penentu mode pengaturan tempat duduk acara (kursi bernomor atau general admission)
   const isAssignedSeating = event.seating_type === 'assigned_seating';
 
+  // Destrukturisasi state, nilai tagihan, timer, dan handler aksi dari hook useEventCheckoutSession
   const {
     reservation,
     reservationError,
@@ -85,6 +103,7 @@ export const EventCheckoutModal: React.FC<EventCheckoutModalProps> = ({
     onClose,
   });
 
+  // Jangan render modal apabila status isOpen bernilai false
   if (!isOpen) return null;
 
   // Format tanggal tayang
@@ -95,17 +114,20 @@ export const EventCheckoutModal: React.FC<EventCheckoutModalProps> = ({
     year: 'numeric',
   }).format(new Date(schedule.show_time));
 
+  // Format jam tayang lokal
   const formattedTime = new Intl.DateTimeFormat('id-ID', {
     hour: '2-digit',
     minute: '2-digit',
   }).format(new Date(schedule.show_time));
 
   return (
+    /* Backdrop dialog modal full-screen dengan efek blur */
     <div
       role="dialog"
       aria-modal="true"
       className="fixed inset-0 z-50 flex flex-col justify-end bg-black/80 backdrop-blur-md sm:items-center sm:justify-center sm:p-4"
     >
+      {/* Kontainer card/sheet utama modal checkout */}
       <div className="relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-neutral-950 shadow-2xl shadow-black/90 sm:max-h-[85vh] sm:rounded-3xl sm:border sm:border-neutral-800/60">
         {/* Mobile Pull Indicator */}
         <div className="mx-auto mt-2.5 h-1 w-12 rounded-full bg-neutral-800 sm:hidden" />
@@ -123,6 +145,7 @@ export const EventCheckoutModal: React.FC<EventCheckoutModalProps> = ({
               <p className="text-[11px] text-neutral-400">Pembayaran resmi Sinemus Screen</p>
             </div>
           </div>
+          {/* Tombol tutup modal (dinonaktifkan sementara saat proses verifikasi berlangsung) */}
           <button
             type="button"
             onClick={paymentStage === 'verifying' ? undefined : onClose}
@@ -181,6 +204,7 @@ export const EventCheckoutModal: React.FC<EventCheckoutModalProps> = ({
                   : reservationError}
               </p>
 
+              {/* Indikator hitung mundur jeda cooldown jika terkena rate limiting (429) */}
               {isRateLimited && isRateLimitCooldownActive && (
                 <div
                   role="status"
@@ -594,6 +618,7 @@ export const EventCheckoutModal: React.FC<EventCheckoutModalProps> = ({
                   </div>
 
                   {appliedVoucher ? (
+                    /* Tampilan badge kupon terpasang beserta tombol hapus kupon */
                     <div className="flex items-center justify-between rounded-xl bg-neutral-900 p-2.5">
                       <div className="flex items-center gap-2">
                         <TicketPercent className="h-4 w-4 text-neutral-300" />
@@ -616,6 +641,7 @@ export const EventCheckoutModal: React.FC<EventCheckoutModalProps> = ({
                       </button>
                     </div>
                   ) : (
+                    /* Form input kode voucher promo beserta chip voucher demo di mode mock */
                     <div className="space-y-2">
                       <form onSubmit={(e) => handleApplyVoucher(e)} className="flex gap-2">
                         <input

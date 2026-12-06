@@ -1,23 +1,39 @@
+/**
+ * Komponen Modal Autentikasi Google (GoogleAuthModal).
+ * Menampilkan dialog login berbasis Google Identity Services (GIS) dengan empat status visual:
+ * idle (tombol Google), verifying (loading + peringatan koneksi lambat), success, dan error.
+ */
+
+// Mengimpor React untuk deklarasi komponen dialog
 import React from 'react';
+// Mengimpor ikon UI dari lucide-react untuk tombol tutup, indikator loading, sukses, error, dan muat ulang
 import { X, Loader2, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+// Mengimpor hook headless GIS dan hook pendeteksi tombol Escape
 import { useGoogleIdentityServices, useEscapeKey } from '../hooks';
+// Mengimpor hook useAuth untuk membaca konteks pesan modal login dari AuthContext
 import { useAuth } from '../hooks/useAuth';
+// Mengimpor tipe informasi kontekstual modal autentikasi
 import type { AuthModalContextInfo } from '../types';
 
+// Mendefinisikan tipe props untuk komponen GoogleAuthModal
 interface GoogleAuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   contextInfo?: AuthModalContextInfo | null;
 }
 
+// Mengekspor komponen modal login Google yang terintegrasi dengan Google Identity Services
 export function GoogleAuthModal({
   isOpen,
   onClose,
   contextInfo,
 }: GoogleAuthModalProps): React.JSX.Element | null {
+  // Mengambil konteks pesan login global apabila props contextInfo tidak diberikan langsung
   const { authModalContext } = useAuth();
+  // Menentukan konteks judul/deskripsi aktif yang akan ditampilkan pada modal
   const activeContext = contextInfo || authModalContext;
 
+  // Mengakses state dan ref tombol Google Sign-In dari hook headless GIS
   const {
     googleBtnContainerRef,
     isGisLoaded,
@@ -31,6 +47,7 @@ export function GoogleAuthModal({
     onSuccess: onClose,
   });
 
+  // Handler penutupan modal dengan mereset state auth terlebih dahulu kecuali saat sedang verifikasi
   const handleClose = () => {
     if (authStatus !== 'verifying') {
       resetAuthState();
@@ -41,8 +58,10 @@ export function GoogleAuthModal({
   // Guard: Cegah tombol ESC menutup dialog saat proses verifikasi sedang aktif
   useEscapeKey(isOpen && authStatus !== 'verifying', handleClose);
 
+  // Tidak merender elemen apa pun jika modal dalam keadaan tertutup
   if (!isOpen) return null;
 
+  // Handler klik area backdrop untuk menutup modal hanya jika klik berasal dari luar kartu dialog
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
     // Hanya tutup jika klik murni pada backdrop dan bukan sedang proses verifikasi
     if (e.target === e.currentTarget && authStatus !== 'verifying') {
@@ -55,12 +74,14 @@ export function GoogleAuthModal({
       onClick={handleBackdropClick}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm transition-opacity"
     >
+      {/* Kartu dialog utama modal autentikasi Google */}
       <div
         className="relative flex w-full max-w-[360px] flex-col items-center rounded-2xl border border-neutral-800 bg-neutral-950 p-6 shadow-2xl transition-all sm:p-7"
         role="dialog"
         aria-modal="true"
         aria-label="Masuk ke Sinemus"
       >
+        {/* Tombol tutup modal di pojok kanan atas — dinonaktifkan selama verifikasi token */}
         {/* Close Button — Terkunci saat sedang verifikasi token untuk mencegah state desync */}
         <button
           type="button"
@@ -141,7 +162,9 @@ export function GoogleAuthModal({
                 'Terjadi kendala saat memproses akun Google Anda. Silakan coba kembali.'}
             </p>
 
+            {/* Tombol aksi untuk mencoba login ulang atau menutup modal error */}
             <div className="mt-6 flex w-full flex-col gap-2.5">
+              {/* Tombol muat ulang state auth kembali ke tampilan tombol Google */}
               <button
                 type="button"
                 onClick={resetAuthState}
@@ -150,6 +173,7 @@ export function GoogleAuthModal({
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>Coba Masuk Lagi</span>
               </button>
+              {/* Tombol menutup dialog autentikasi */}
               <button
                 type="button"
                 onClick={handleClose}
@@ -166,11 +190,13 @@ export function GoogleAuthModal({
         {/* ------------------------------------------------------------------ */}
         {authStatus === 'idle' && (
           <>
+            {/* Logo Sinemus */}
             {/* Logo */}
             <div className="mb-3 mt-1 flex h-10 w-10 items-center justify-center">
               <img src="/sinemus-logo.png" alt="Sinemus Logo" className="h-8 w-8 object-contain" />
             </div>
 
+            {/* Judul dan deskripsi kontekstual modal login */}
             {/* Heading & Subtitle — Simple, Direct, No Badges */}
             <div className="mb-6 space-y-1 text-center">
               <h2 className="text-lg font-bold tracking-tight text-white">
@@ -181,11 +207,13 @@ export function GoogleAuthModal({
               </p>
             </div>
 
+            {/* Area kontainer tombol Google Sign-In serta fallback status konfigurasi/loading SDK */}
             {/* Google Bar Area */}
             <div className="w-full">
               {/* Container rendered by GIS SDK if configured */}
               <div ref={googleBtnContainerRef} className="flex min-h-[44px] justify-center" />
 
+              {/* Peringatan fail-closed jika VITE_GOOGLE_CLIENT_ID belum dikonfigurasi */}
               {/* Safe Fail-Closed State if GIS SDK / Client ID is not ready */}
               {!isClientIdConfigured && (
                 <div className="w-full rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-center text-xs text-amber-300">
@@ -193,6 +221,7 @@ export function GoogleAuthModal({
                 </div>
               )}
 
+              {/* Indikator loading saat skrip GIS SDK masih dimuat */}
               {isClientIdConfigured && !isGisLoaded && (
                 <div className="flex w-full flex-col items-center gap-2 rounded-xl border border-neutral-800 bg-neutral-900 p-3 text-center text-xs text-neutral-400">
                   <Loader2 className="h-4 w-4 animate-spin text-neutral-500" />

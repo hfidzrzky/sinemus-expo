@@ -1,5 +1,12 @@
+/**
+ * Mock Fixtures — Domain Movies
+ * Menyediakan data contoh statis katalog dan detail film VoD untuk kebutuhan MSW mocking dan pengujian UI.
+ */
+
+// Tipe ringkasan dan detail film untuk menjamin konsistensi struktur data mock
 import type { MovieSummary, MovieDetail } from '../types';
 
+// Daftar mock ringkasan katalog film VoD yang ditampilkan di beranda dan halaman katalog
 export const MOCK_MOVIES: MovieSummary[] = [
   {
     id: 101,
@@ -131,6 +138,7 @@ export const MOCK_MOVIES: MovieSummary[] = [
   },
 ];
 
+// Daftar mock detail lengkap film VoD beserta data pemeran, look film, dan UID Cloudflare Stream
 export const MOCK_MOVIE_DETAILS: MovieDetail[] = [
   {
     id: 101,

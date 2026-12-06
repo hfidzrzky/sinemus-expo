@@ -1,4 +1,12 @@
+/**
+ * Halaman data pengguna dan tata kelola staf admin (AdminUsersPage).
+ * Menampilkan ringkasan metrik pengguna, pencarian debounced, filter peran dan status penguncian
+ * nomor WhatsApp, tabel direktori pengguna dengan pagination, serta modal detail & ubah peran.
+ */
+
+// React dan hook ref serta state lokal untuk filter, pagination, dan modal
 import React, { useRef, useState } from 'react';
+// Ikon peran, pencarian, filter, detail, ubah peran, loading, refresh, dan bersihkan input
 import {
   ShieldCheck,
   User as UserIcon,
@@ -10,8 +18,11 @@ import {
   RefreshCw,
   X,
 } from 'lucide-react';
+// Hook autentikasi untuk membaca email Super Admin yang sedang login
 import { useAuth } from '@/features/auth';
+// Hook pencarian dengan debounce dan animasi scroll reveal
 import { useDebouncedSearch, useScrollReveal } from '@/hooks';
+// Query daftar pengguna admin, badge status kunci WA, modal ubah peran, modal detail, dan tipe item user
 import {
   useAdminUsersQuery,
   UserPhoneLockBadge,
@@ -20,12 +31,17 @@ import {
   type AdminUserListItem,
 } from '@/features/admin';
 
+// Kontrak properti komponen AdminUsersPage
 export interface AdminUsersPageProps {
+  /** Callback navigasi opsional antar halaman admin */
   onNavigate?: (path: string) => void;
 }
 
+// Komponen halaman manajemen data pengguna dan peran staf
 export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
+  // Data pengguna yang sedang login (digunakan untuk proteksi ubah peran diri sendiri)
   const { currentUser } = useAuth();
+  // Referensi elemen root untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
 
   // Headless Debounced Search Hook (350ms delay, min 2 chars, instant UI responsiveness)
@@ -39,14 +55,21 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
   } = useDebouncedSearch({ delay: 350, minChars: 2 });
 
   // Filters state
+  // State filter peran akun ('all', 'customer', atau 'super_admin')
   const [roleFilter, setRoleFilter] = useState<'all' | 'customer' | 'super_admin'>('all');
+  // State filter status penguncian nomor WhatsApp permanen
   const [phoneFilter, setPhoneFilter] = useState<'all' | 'locked' | 'unlocked'>('all');
+  // State halaman aktif pada pagination tabel pengguna
   const [currentPage, setCurrentPage] = useState(1);
 
   // Modals state
+  // ID pengguna yang dipilih untuk ditampilkan pada modal detail
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  // Status buka/tutup modal detail pengguna
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  // Data pengguna yang dipilih untuk diubah perannya pada modal peran
   const [selectedUserForRole, setSelectedUserForRole] = useState<AdminUserListItem | null>(null);
+  // Status buka/tutup modal pengubahan peran pengguna
   const [isRoleOpen, setIsRoleOpen] = useState(false);
 
   // Query - Menggunakan debouncedQuery agar tidak membebani server pada setiap keystroke
@@ -58,25 +81,34 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
     per_page: 20,
   });
 
+  // Daftar pengguna hasil query halaman aktif
   const users: AdminUserListItem[] = data?.users || [];
+  // Metadata pagination dan ringkasan statistik dari server
   const meta = data?.meta;
 
+  // Memicu animasi scroll reveal setelah pemuatan data pengguna selesai
   useScrollReveal(pageRef, [isLoading]);
 
   // Stats calculation (SSOT via backend summary with safe fallback)
   const summary = meta?.summary;
+  // Total keseluruhan pengguna terdaftar
   const totalUsers = summary?.total_users ?? meta?.total ?? users.length;
+  // Jumlah akun berstatus super_admin
   const superAdminCount =
     summary?.super_admin_count ?? users.filter((u) => u.role === 'super_admin').length;
+  // Jumlah pengguna dengan nomor WhatsApp yang sudah terkunci permanen
   const lockedPhoneCount =
     summary?.locked_phone_count ?? users.filter((u) => u.is_phone_locked).length;
+  // Jumlah pengguna dengan peran customer reguler
   const customerCount = summary?.customer_count ?? Math.max(0, totalUsers - superAdminCount);
 
+  // Membuka modal detail pengguna berdasarkan ID
   const handleOpenDetail = (id: number) => {
     setSelectedUserId(id);
     setIsDetailOpen(true);
   };
 
+  // Membuka modal ubah peran untuk item pengguna yang dipilih
   const handleOpenRoleModal = (userItem: AdminUserListItem) => {
     setSelectedUserForRole(userItem);
     setIsRoleOpen(true);
@@ -227,6 +259,7 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
             </thead>
             <tbody className="divide-y divide-neutral-800/80 text-neutral-300">
               {isLoading ? (
+                /* Status loading direktori pengguna */
                 <tr>
                   <td colSpan={6} className="py-12 text-center">
                     <Loader2 className="mx-auto h-6 w-6 animate-spin text-amber-500" />
@@ -236,12 +269,14 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
                   </td>
                 </tr>
               ) : users.length === 0 ? (
+                /* Status kosong ketika pencarian/filter tidak menemukan pengguna */
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-neutral-500">
                     Tidak ada pengguna yang cocok dengan kriteria filter.
                   </td>
                 </tr>
               ) : (
+                /* Baris data pengguna terdaftar */
                 users.map((item) => (
                   <tr key={item.id} className="transition hover:bg-neutral-900/40">
                     <td className="px-6 py-4">
@@ -348,6 +383,7 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
       </div>
 
       {/* Modals */}
+      {/* Modal profil detail pengguna beserta riwayat transaksi */}
       <UserDetailModal
         userId={selectedUserId}
         isOpen={isDetailOpen}
@@ -357,6 +393,7 @@ export function AdminUsersPage(_props: AdminUsersPageProps): React.JSX.Element {
         }}
       />
 
+      {/* Modal pengubahan peran pengguna (customer <-> super_admin) */}
       <UserRoleModal
         user={selectedUserForRole}
         isOpen={isRoleOpen}

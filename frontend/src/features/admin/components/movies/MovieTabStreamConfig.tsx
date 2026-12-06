@@ -1,20 +1,38 @@
+/**
+ * Komponen tab formulir konfigurasi UID video Cloudflare Stream untuk film utama (full movie) dan trailer.
+ */
+
+// Pustaka inti React
 import React from 'react';
+// Komponen input khusus Cloudflare Stream UID dengan fitur unggah/pratinjau video
 import { CloudflareStreamInput } from '../common';
+// Tipe payload formulir data film admin
 import type { CreateMoviePayload } from '../../types';
 
+/**
+ * Properti komponen MovieTabStreamConfig.
+ */
 export interface MovieTabStreamConfigProps {
+  /** Data formulir film saat ini. */
   formData: CreateMoviePayload;
+  /** Callback untuk memperbarui sebagian properti pada formData. */
   onChange: (updates: Partial<CreateMoviePayload>) => void;
+  /** Callback untuk membuka modal uji putar video Cloudflare Stream berdasarkan UID dan judul. */
   onOpenTestModal: (uid: string, title?: string) => void;
 }
 
+/**
+ * Tab konfigurasi video streaming HLS Cloudflare untuk full movie dan trailer.
+ */
 export function MovieTabStreamConfig({
   formData,
   onChange,
   onOpenTestModal,
 }: MovieTabStreamConfigProps): React.JSX.Element {
+  // Merender header penjelasan dan dua input Cloudflare Stream UID
   return (
     <div className="space-y-6">
+      {/* Bagian judul dan keterangan proteksi token JWT streaming */}
       <div>
         <h3 className="font-display text-sm font-bold text-white">
           Konfigurasi Video & Streaming HLS
@@ -25,8 +43,9 @@ export function MovieTabStreamConfig({
         </p>
       </div>
 
+      {/* Daftar input UID Cloudflare Stream untuk video utama dan trailer */}
       <div className="space-y-5">
-        {/* Full Movie Stream UID (Required) */}
+        {/* Input UID video Full Movie (wajib diisi) */}
         <CloudflareStreamInput
           label="Cloudflare Stream Video UID (Full Movie)"
           required
@@ -38,7 +57,7 @@ export function MovieTabStreamConfig({
           onOpenPreview={(uid) => onOpenTestModal(uid, `${formData.title || 'Film'} (Full Movie)`)}
         />
 
-        {/* Trailer UID (Optional) */}
+        {/* Input UID video Trailer publik (opsional) */}
         <CloudflareStreamInput
           label="Cloudflare Stream Trailer UID"
           optional

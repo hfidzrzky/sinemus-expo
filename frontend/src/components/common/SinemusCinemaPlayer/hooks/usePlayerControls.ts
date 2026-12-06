@@ -1,33 +1,64 @@
+/**
+ * @file usePlayerControls.ts
+ * Berkas ini mendefinisikan custom hook headless `usePlayerControls` untuk mengelola seluruh interaksi pemutar video.
+ * Mencakup kontrol play/pause, lompat waktu (seek relatif & absolut), volume/mute, mode layar penuh lintas browser,
+ * auto-hide kontrol, deteksi orientasi mobile, serta pintasan keyboard desktop.
+ */
+
+// Mengimpor hook React untuk state, lifecycle event listener, memoize handler, dan referensi mutable
 import { useState, useEffect, useCallback, useRef } from 'react';
+// Mengimpor tipe state umpan balik visual saat pengguna melakukan seek maju/mundur
 import type { SeekFeedbackState } from '../types';
 
+/**
+ * Opsi konfigurasi untuk custom hook `usePlayerControls`.
+ */
 export interface UsePlayerControlsOptions {
+  /** Referensi ke elemen HTML5 <video> yang dikendalikan */
   videoRef: React.RefObject<HTMLVideoElement | null>;
+  /** Referensi ke elemen kontainer pembungkus untuk mode fullscreen */
   containerRef: React.RefObject<HTMLDivElement | null>;
 }
 
+/**
+ * Custom hook untuk mengelola state kontrol antarmuka pemutar video, event media, dan pintasan keyboard.
+ */
 export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsOptions) {
+  // State status apakah video sedang diputar
   const [isPlaying, setIsPlaying] = useState(false);
+  // State posisi waktu pemutaran saat ini dalam satuan detik
   const [currentTime, setCurrentTime] = useState(0);
+  // State total durasi video dalam satuan detik
   const [duration, setDuration] = useState(0);
+  // State tingkat volume suara (rentang 0.0 hingga 1.0)
   const [volume, setVolume] = useState(1);
+  // State status apakah audio video sedang dibisukan
   const [isMuted, setIsMuted] = useState(false);
+  // State status apakah pemutar sedang berada dalam mode layar penuh (fullscreen)
   const [isFullscreen, setIsFullscreen] = useState(false);
+  // State visibilitas overlay kontrol antarmuka pemutar
   const [showControls, setShowControls] = useState(true);
+  // State apakah pengguna sedang menggeser (scrubbing) bilah progres waktu
   const [isScrubbing, setIsScrubbing] = useState(false);
+  // State indikator visual sementara ketika pengguna menekan tombol maju/mundur detik
   const [seekFeedback, setSeekFeedback] = useState<SeekFeedbackState | null>(null);
 
+  // Referensi timer penyembunyian otomatis kontrol (auto-hide)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Referensi timer untuk menghilangkan indikator feedback seek setelah jeda singkat
   const seekFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Referensi penyimpan akumulasi detik seek saat pengguna mengetuk tombol seek berulang kali
   const accumulatedSecondsRef = useRef<number>(0);
 
-  // Reset auto-hide timer (Desktop / Inactivity)
+  /**
+   * Menampilkan kontrol dan mengatur ulang timer penyembunyian otomatis setelah 3.5 detik tidak aktif.
+   */
   const resetHideTimer = useCallback(() => {
     setShowControls(true);
     if (hideTimerRef.current) {
       clearTimeout(hideTimerRef.current);
     }
-    // Jika sedang diputar dan tidak sedang drag timeline, sembunyikan setelah 3.5 detik
+    // Jika sedang diputar dan tidak sedang menggeser timeline, sembunyikan kontrol setelah 3.5 detik
     if (isPlaying && !isScrubbing) {
       hideTimerRef.current = setTimeout(() => {
         setShowControls(false);
@@ -35,7 +66,9 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
     }
   }, [isPlaying, isScrubbing]);
 
-  // Mobile UX (seperti YouTube): Klik layar toggles UI langsung
+  /**
+   * Menangani ketukan layar (Mobile UX gaya YouTube): membalik visibilitas kontrol secara instan.
+   */
   const handleScreenTap = useCallback(() => {
     setShowControls((prev) => {
       const next = !prev;
@@ -52,7 +85,9 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
     });
   }, [isPlaying]);
 
-  // Play / Pause Toggle
+  /**
+   * Membalik status Putar/Jeda pada elemen video dan menyegarkan timer auto-hide kontrol.
+   */
   const togglePlay = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -65,7 +100,9 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
     resetHideTimer();
   }, [videoRef, resetHideTimer]);
 
-  // Seek waktu (lompat detik)
+  /**
+   * Melompatkan waktu pemutaran secara relatif (maju/mundur N detik) dan memicu indikator ripple feedback.
+   */
   const seekRelative = useCallback(
     (seconds: number) => {
       const video = videoRef.current;
@@ -106,7 +143,9 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
     [videoRef, resetHideTimer]
   );
 
-  // Seek ke waktu absolut
+  /**
+   * Mengatur posisi waktu pemutaran video ke detik absolut tertentu (digunakan saat klik/geser scrubber).
+   */
   const seekTo = useCallback(
     (timeInSeconds: number) => {
       const video = videoRef.current;
@@ -118,7 +157,9 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
     [videoRef]
   );
 
-  // Mute Toggle
+  /**
+   * Membalik status bisu (mute/unmute) audio video dan memulihkan volume minimal jika sebelumnya 0.
+   */
   const toggleMute = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -132,7 +173,9 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
     resetHideTimer();
   }, [videoRef, resetHideTimer]);
 
-  // Set Volume
+  /**
+   * Mengubah tingkat volume suara video dalam rentang 0 hingga 1 serta menyinkronkan status mute.
+   */
   const changeVolume = useCallback(
     (newVolume: number) => {
       const video = videoRef.current;
@@ -148,7 +191,9 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
     [videoRef, resetHideTimer]
   );
 
-  // Fullscreen Toggle pada Container Wrapper
+  /**
+   * Mengaktifkan atau menonaktifkan mode layar penuh pada kontainer pemutar (termasuk fallback WebKit/iOS & kunci orientasi landscape).
+   */
   const toggleFullscreen = useCallback(async () => {
     const container = containerRef.current;
     const video = videoRef.current;
@@ -210,12 +255,12 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
         }
       }
     } catch {
-      // Ignore fullscreen refusal
+      // Abaikan penolakan izin fullscreen dari peramban
     }
     resetHideTimer();
   }, [containerRef, videoRef, resetHideTimer]);
 
-  // Event Listeners pada video element
+  // Mendaftarkan Event Listener bawaan elemen <video> (play, pause, timeupdate, loadedmetadata, ended)
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -255,7 +300,7 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
     };
   }, [videoRef, isScrubbing]);
 
-  // Fullscreen change listener (W3C standard & iOS Safari)
+  // Memantau perubahan status layar penuh (standar W3C & iOS Safari WebKit)
   useEffect(() => {
     const onFsChange = () => {
       setIsFullscreen(
@@ -287,7 +332,7 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
     };
   }, [videoRef]);
 
-  // Listener orientasi fisik perangkat (UX Cinema saat HP diputar ke landscape)
+  // Memantau perubahan orientasi fisik perangkat (UX Cinema saat ponsel diputar ke landscape)
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -305,10 +350,10 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
     };
   }, [resetHideTimer]);
 
-  // Keyboard Shortcuts (Desktop)
+  // Mendaftarkan Pintasan Keyboard Desktop (Spasi/K = Play/Pause, Panah/J/L = Seek 10s, F = Fullscreen, M = Mute)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      // Jangan cegat input jika user sedang mengetik di input text
+      // Jangan cegat input jika user sedang mengetik di elemen input atau textarea
       const target = e.target as HTMLElement;
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
 
@@ -336,6 +381,7 @@ export function usePlayerControls({ videoRef, containerRef }: UsePlayerControlsO
     };
   }, [togglePlay, seekRelative, toggleFullscreen, toggleMute]);
 
+  // Mengembalikan seluruh state dan handler kontrol untuk dikonsumsi oleh komponen UI pemutar
   return {
     isPlaying,
     currentTime,

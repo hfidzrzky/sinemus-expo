@@ -1,4 +1,13 @@
+/**
+ * Halaman manajemen voucher & kupon promo admin (AdminVouchersPage).
+ * Menampilkan kartu ringkasan KPI promo, filter server-side & client-side (tipe promo,
+ * target item, status, pencarian), tabel kuota & periode aktif dengan toggle switch instan,
+ * pemulihan arsip voucher, serta modal konfirmasi hapus/arsip.
+ */
+
+// React hooks untuk memoization, ref kontainer, dan state filter/mutasi/modal
 import React, { useMemo, useRef, useState } from 'react';
+// Ikon antarmuka untuk tag promo, aksi CRUD, status kuota, arsip, pemulihan, dan kalender
 import {
   Tag,
   Plus,
@@ -15,7 +24,9 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+// Notifikasi toast untuk status aktivasi, arsip, hapus, dan pemulihan promo
 import { toast } from 'sonner';
+// Query daftar voucher, mutasi hapus/toggle/pulihkan, komponen progress bar kuota, modal konfirmasi, dan tipe voucher
 import {
   useAdminVouchersQuery,
   useDeleteVoucherMutation,
@@ -26,23 +37,33 @@ import {
   type AdminVoucherItem,
   type VoucherStatus,
 } from '@/features/admin';
+// Hook animasi scroll reveal
 import { useScrollReveal } from '@/hooks';
 
+// Kontrak properti komponen AdminVouchersPage
 export interface AdminVouchersPageProps {
+  /** Callback navigasi internal SPA ke form buat atau edit voucher */
   onNavigate?: (path: string) => void;
 }
 
+// Komponen halaman manajemen voucher dan diskon langsung
 export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React.JSX.Element {
+  // State kata kunci pencarian kode atau nama promosi
   const [searchTerm, setSearchTerm] = useState('');
+  // State filter jenis promosi ('all', 'voucher_code', 'direct_discount')
   const [selectedPromoType, setSelectedPromoType] = useState<
     'all' | 'voucher_code' | 'direct_discount'
   >('all');
+  // State filter status voucher (aktif, terjadwal, kedaluwarsa, habis, nonaktif, arsip)
   const [selectedStatus, setSelectedStatus] = useState<VoucherStatus>('all');
+  // State filter target produk yang berhak menerima promo ('all', 'tickets_only', 'vod_only')
   const [selectedTarget, setSelectedTarget] = useState<'all' | 'tickets_only' | 'vod_only'>('all');
 
+  // State ID voucher yang sedang dalam proses hapus, toggle switch, atau pemulihan arsip
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [togglingId, setTogglingId] = useState<number | null>(null);
   const [restoringId, setRestoringId] = useState<number | null>(null);
+  // Entri voucher yang sedang dibuka pada modal konfirmasi penghapusan/pengarsipan
   const [voucherToDelete, setVoucherToDelete] = useState<AdminVoucherItem | null>(null);
 
   // Global queries untuk menghitung KPI summary cards secara akurat
@@ -61,6 +82,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
     search: searchTerm.trim() || undefined,
   });
 
+  // Mutasi untuk menghapus/mengarsipkan, mengubah status aktif, dan memulihkan voucher
   const deleteMutation = useDeleteVoucherMutation();
   const toggleStatusMutation = useToggleVoucherStatusMutation();
   const restoreMutation = useRestoreVoucherMutation();
@@ -83,25 +105,31 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
     return { total, active, exhausted, archived };
   }, [allVouchers, archivedVouchers]);
 
+  // Referensi elemen root untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
+  // Memicu animasi scroll reveal setelah pemuatan daftar voucher selesai
   useScrollReveal(pageRef, [isLoading]);
 
+  // Navigasi ke halaman form pembuatan voucher promo baru
   const handleOpenCreate = () => {
     if (onNavigate) {
       onNavigate('/admin/vouchers/new');
     }
   };
 
+  // Navigasi ke halaman editor voucher promo terpilih
   const handleOpenEdit = (voucher: AdminVoucherItem) => {
     if (onNavigate) {
       onNavigate(`/admin/vouchers/${voucher.id}/edit`);
     }
   };
 
+  // Membuka modal konfirmasi penghapusan/pengarsipan untuk voucher terpilih
   const handleDelete = (voucher: AdminVoucherItem) => {
     setVoucherToDelete(voucher);
   };
 
+  // Menjalankan mutasi hapus permanen atau arsip otomatis bila voucher sudah pernah digunakan
   const handleConfirmDelete = async () => {
     if (!voucherToDelete) return;
 
@@ -124,6 +152,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
     }
   };
 
+  // Mengubah status aktif/nonaktif voucher langsung dari switch pada baris tabel
   const handleToggleStatus = async (voucher: AdminVoucherItem) => {
     try {
       setTogglingId(voucher.id);
@@ -137,6 +166,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
     }
   };
 
+  // Memulihkan voucher yang sebelumnya diarsipkan agar aktif/terdaftar kembali
   const handleRestore = async (voucher: AdminVoucherItem) => {
     try {
       setRestoringId(voucher.id);
@@ -361,6 +391,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
             </thead>
             <tbody className="divide-y divide-neutral-800/60 text-neutral-300">
               {isLoading && (
+                /* Status loading inventaris voucher */
                 <tr>
                   <td colSpan={9} className="px-6 py-12 text-center text-neutral-500">
                     <div className="flex flex-col items-center justify-center gap-2">
@@ -372,6 +403,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
               )}
 
               {isError && (
+                /* Status error ketika pemuatan data voucher gagal */
                 <tr>
                   <td colSpan={9} className="px-6 py-12 text-center text-rose-400">
                     <div className="flex flex-col items-center justify-center gap-2">
@@ -390,6 +422,7 @@ export function AdminVouchersPage({ onNavigate }: AdminVouchersPageProps): React
               )}
 
               {!isLoading && !isError && filteredVouchers.length === 0 && (
+                /* Status kosong ketika filter tidak menghasilkan voucher */
                 <tr>
                   <td colSpan={9} className="px-6 py-16 text-center text-neutral-500">
                     <Tag className="mx-auto mb-2 h-10 w-10 text-neutral-600" />

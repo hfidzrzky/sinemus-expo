@@ -1,4 +1,12 @@
+/**
+ * Halaman manajemen katalog event & jadwal screening admin (AdminEventsPage).
+ * Menampilkan filter pencarian, tipe tempat duduk, status publikasi, tabel okupansi kursi per
+ * event dan per sesi (tooltip hover), jendela penjualan, serta modal konfirmasi hapus dan proteksi event bertransaksi.
+ */
+
+// React hooks untuk efek modal, ref kontainer, dan state filter/modal
 import React, { useEffect, useRef, useState } from 'react';
+// Ikon antarmuka untuk aksi tambah, cari, edit, hapus, status publikasi, tipe kursi, dan peringatan
 import {
   Plus,
   Search,
@@ -14,43 +22,63 @@ import {
   Armchair,
   Users,
 } from 'lucide-react';
+// Notifikasi toast untuk hasil penghapusan event
 import { toast } from 'sonner';
+// Query daftar event admin, mutasi hapus event, sel lokasi multi-venue, dan tipe AdminEventItem
 import {
   useAdminEventsQuery,
   useDeleteEventMutation,
   EventVenueCell,
   type AdminEventItem,
 } from '@/features/admin';
+// Helper format durasi film (misal "2j 15m")
 import { formatMovieDuration } from '@/features/events';
+// Hook animasi scroll reveal
 import { useScrollReveal } from '@/hooks';
+// Utilitas pengunci scroll body saat modal konfirmasi terbuka
 import { acquireBodyScrollLock } from '@/lib/utils';
 
+// Kontrak properti komponen AdminEventsPage
 export interface AdminEventsPageProps {
+  /** Callback navigasi internal SPA ke form buat/edit event */
   onNavigate: (path: string) => void;
 }
 
+// Komponen halaman manajemen event screening bioskop
 export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX.Element {
+  // State kata kunci pencarian judul, bioskop, atau kota
   const [searchTerm, setSearchTerm] = useState('');
+  // State filter tipe kursi event ('all', 'assigned_seating', 'general_admission')
   const [selectedSeatingType, setSelectedSeatingType] = useState<
     'all' | 'assigned_seating' | 'general_admission'
   >('all');
+  // State filter status publikasi event ('all', 'published', 'draft')
   const [selectedStatus, setSelectedStatus] = useState<'all' | 'published' | 'draft'>('all');
+  // Event yang sedang dipilih untuk konfirmasi penghapusan permanen (0 tiket terjual)
   const [deletingEvent, setDeletingEvent] = useState<AdminEventItem | null>(null);
+  // Event yang dilindungi dari penghapusan karena sudah memiliki transaksi tiket terjual
   const [protectedEvent, setProtectedEvent] = useState<AdminEventItem | null>(null);
 
+  // Mengambil daftar event admin sesuai parameter pencarian dan filter aktif
   const { data: events = [], isLoading } = useAdminEventsQuery({
     search: searchTerm,
     seating_type: selectedSeatingType,
     status: selectedStatus,
   });
 
+  // Mutasi untuk menghapus event yang belum memiliki tiket terjual
   const deleteMutation = useDeleteEventMutation();
+  // Snapshot waktu saat render untuk mengevaluasi jendela penjualan secara konsisten
   const [nowTimestamp] = useState(() => Date.now());
+  // Referensi kontainer halaman untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
 
+  // Memicu animasi scroll reveal setelah daftar event selesai dimuat
   useScrollReveal(pageRef, [isLoading]);
 
+  // Penanda apakah ada modal hapus atau modal proteksi yang sedang aktif
   const hasActiveModal = Boolean(deletingEvent || protectedEvent);
+  // Mengunci scroll body dan menangani tombol Escape untuk menutup modal yang terbuka
   useEffect(() => {
     if (!hasActiveModal) return;
     const releaseLock = acquireBodyScrollLock();
@@ -70,6 +98,7 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
     };
   }, [hasActiveModal, deletingEvent, protectedEvent, deleteMutation.isPending]);
 
+  // Menjalankan penghapusan event permanen setelah admin menekan tombol konfirmasi
   const handleDeleteConfirm = async () => {
     if (!deletingEvent) return;
 
@@ -197,18 +226,21 @@ export function AdminEventsPage({ onNavigate }: AdminEventsPageProps): React.JSX
             </thead>
             <tbody className="divide-y divide-neutral-800/80 text-neutral-300">
               {isLoading ? (
+                /* Status loading katalog event admin */
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-xs text-neutral-500">
                     Memuat katalog event admin...
                   </td>
                 </tr>
               ) : events.length === 0 ? (
+                /* Status kosong ketika pencarian/filter tidak menemukan event */
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-xs text-neutral-500">
                     Tidak ada event yang sesuai dengan filter pencarian.
                   </td>
                 </tr>
               ) : (
+                /* Baris data setiap event screening beserta kalkulasi okupansi dan status lifecycle */
                 events.map((event, index) => {
                   const booked = event.total_booked ?? event.metrics?.total_tickets_sold ?? 0;
                   const capacity = event.total_capacity ?? event.metrics?.total_seats_capacity ?? 1;

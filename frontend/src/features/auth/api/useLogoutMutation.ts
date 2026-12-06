@@ -1,6 +1,15 @@
+/**
+ * Layer API untuk proses keluar sesi (logout).
+ * Menyediakan fungsi dan mutation hook untuk mencabut (revoke) token Sanctum pengguna di backend.
+ */
+
+// Mengimpor hook useMutation dan tipe hasilnya dari TanStack Query
 import { useMutation, type UseMutationResult } from '@tanstack/react-query';
+// Mengimpor instance klien HTTP terkonfigurasi untuk komunikasi ke backend API
 import apiClient from '@/lib/api-client';
+// Mengimpor utilitas penyimpanan token lokal untuk mengambil token aktif bila tidak diteruskan secara eksplisit
 import { tokenStorage } from '@/lib/token-storage';
+// Mengimpor tipe pembungkus respons standar API
 import type { ApiResponse } from '@/types/api';
 
 /**
@@ -13,7 +22,9 @@ import type { ApiResponse } from '@/types/api';
  *
  * @param token - Optional Sanctum Bearer token yang akan di-revoke
  */
+// Mengekspor fungsi async untuk mengirim request logout ke endpoint POST /auth/logout
 export async function logoutUser(token?: string): Promise<void> {
+  // Mengambil token dari parameter atau fallback ke penyimpanan lokal
   const authToken = token || tokenStorage.getToken();
   if (!authToken) return;
 
@@ -32,6 +43,7 @@ export async function logoutUser(token?: string): Promise<void> {
   }
 }
 
+// Mengekspor custom mutation hook untuk menjalankan proses revokasi token saat pengguna logout
 export function useLogoutMutation(): UseMutationResult<void, Error, string | undefined> {
   return useMutation({
     mutationFn: (token?: string) => logoutUser(token),

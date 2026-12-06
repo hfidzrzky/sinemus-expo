@@ -1,10 +1,24 @@
+/**
+ * Halaman daftar tiket bioskop dan film sewa VoD milik pengguna (MyTicketsPage).
+ * Menampilkan banner pembayaran tertunda (pending), tab Tiket Bioskop dengan sub-filter
+ * (Semua, Mendatang, Riwayat), serta tab Film Saya untuk akses streaming VoD aktif.
+ */
+
+// React dan hook state serta ref kontainer
 import React, { useState, useRef } from 'react';
+// Ikon antarmuka untuk tiket, film, peringatan error, panah navigasi, dan login
 import { Ticket, Film, AlertCircle, ArrowRight, LogIn } from 'lucide-react';
+// Utilitas penggabung class CSS secara kondisional
 import { cn } from '@/lib/utils';
+// Hook animasi scroll reveal dan kontrol smooth scroll Lenis
 import { useScrollReveal, useLenis } from '@/hooks';
+// Konstanta salinan teks antarmuka terpusat
 import { UI_COPY } from '@/constants/ui-copy';
+// Hook autentikasi pengguna
 import { useAuth } from '@/features/auth';
+// Helper penyimpanan token untuk mendeteksi fase re-hydrating sesi
 import { tokenStorage } from '@/lib/token-storage';
+// Query dan komponen domain tiket: daftar tiket, film sewa, hitungan aktif, kartu tiket, kartu sewa, banner pending
 import {
   useMyTicketsQuery,
   useMyFilmsQuery,
@@ -14,23 +28,36 @@ import {
   PendingPaymentBanner,
   type TicketFilterStatus,
 } from '@/features/tickets';
+// Hook query pengaturan publik untuk durasi sewa VoD aktif
 import { usePublicSettingsQuery } from '@/features/admin';
 
+// Kontrak properti halaman MyTicketsPage
 export interface MyTicketsPageProps {
+  /** Callback navigasi internal SPA */
   onNavigate?: (path: string) => void;
 }
 
+// Tipe tab utama halaman: daftar tiket bioskop atau daftar film sewa VoD
 type MainTab = 'tickets' | 'films';
 
+// Komponen halaman Tiket & Film milik pengguna
 export const MyTicketsPage: React.FC<MyTicketsPageProps> = ({ onNavigate }) => {
+  // Referensi elemen root untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
+  // Fungsi scroll ke bagian atas halaman (dipakai saat mengarahkan ke banner pending)
   const { scrollToTop } = useLenis();
+  // Data pengguna terautentikasi dan trigger modal login
   const { currentUser, isAuthenticated, isLoading, openAuthModal } = useAuth();
+  // Mengambil kebijakan durasi sewa VoD dari pengaturan publik
   const { data: publicSettings } = usePublicSettingsQuery();
+  // Durasi akses sewa VoD dalam jam (fallback 48 jam)
   const vodRentalHours = publicSettings?.business_policies.vod_rental_duration_hours ?? 48;
+  // State tab aktif utama ('tickets' atau 'films')
   const [activeTab, setActiveTab] = useState<MainTab>('tickets');
+  // State sub-filter status tiket bioskop ('all', 'upcoming', 'past')
   const [ticketFilter, setTicketFilter] = useState<TicketFilterStatus>('all');
 
+  // Mengambil daftar tiket pengguna sesuai sub-filter status yang dipilih
   const {
     data: tickets = [],
     isLoading: isLoadingTickets,
@@ -43,15 +70,21 @@ export const MyTicketsPage: React.FC<MyTicketsPageProps> = ({ onNavigate }) => {
     'pending',
     Boolean(isAuthenticated && currentUser)
   );
+  // Penanda apakah pengguna memiliki transaksi pembayaran tiket yang masih tertunda
   const hasPendingTickets = pendingTickets.length > 0;
 
   // Mengambil jumlah tiket aktif mendatang dan film sewa aktif secara terpusat & konsisten
   const isUserAuthenticated = Boolean(isAuthenticated && currentUser);
+  // Counter terpusat jumlah tiket aktif dan film aktif pada badge tab
   const { activeTicketsCount, activeFilmsCount } = useTicketsAndFilmsCount(isUserAuthenticated);
+  // Alias jumlah tiket aktif mendatang untuk empty state tab Riwayat
   const activeUpcomingCount = activeTicketsCount;
+  // Alias jumlah tiket aktif untuk badge tab Tiket Bioskop
   const activeTicketCount = activeTicketsCount;
+  // Alias jumlah film aktif untuk badge tab Film Saya
   const activeFilmCount = activeFilmsCount;
 
+  // Mengambil daftar film VoD yang pernah/sedang disewa pengguna
   const {
     data: films = [],
     isLoading: isLoadingFilms,
@@ -59,6 +92,7 @@ export const MyTicketsPage: React.FC<MyTicketsPageProps> = ({ onNavigate }) => {
     refetch: refetchFilms,
   } = useMyFilmsQuery(isUserAuthenticated);
 
+  // Memicu ulang animasi scroll reveal saat tab, filter, atau data berubah
   useScrollReveal(pageRef, [
     isAuthenticated,
     isLoading,
@@ -90,6 +124,7 @@ export const MyTicketsPage: React.FC<MyTicketsPageProps> = ({ onNavigate }) => {
     );
   }
 
+  // Tampilan ajakan login ketika pengguna belum terautentikasi
   if (!isAuthenticated || !currentUser) {
     return (
       <div ref={pageRef} data-reveal="heading" className="mx-auto max-w-md px-4 py-24 text-center">

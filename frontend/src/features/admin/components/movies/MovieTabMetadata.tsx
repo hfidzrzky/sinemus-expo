@@ -1,13 +1,29 @@
+/**
+ * Komponen tab formulir metadata film VoD: judul, slug URL, sutradara, spesifikasi sensor/durasi, genre, cast, dan sinopsis.
+ */
+
+// Hook React untuk memoization format durasi film
 import React, { useMemo } from 'react';
+// Ikon Lucide untuk kartu spesifikasi karya film
 import { Film } from 'lucide-react';
+// Komponen input dinamis daftar pemeran dan karakter film
 import { CastInput } from '../common';
+// Tipe payload data formulir film admin
 import type { CreateMoviePayload } from '../../types';
 
+/**
+ * Properti komponen MovieTabMetadata.
+ */
 export interface MovieTabMetadataProps {
+  /** Data formulir film yang sedang disunting. */
   formData: CreateMoviePayload;
+  /** Callback untuk memperbarui sebagian properti pada formData. */
   onChange: (updates: Partial<CreateMoviePayload>) => void;
 }
 
+/**
+ * Daftar pilihan genre film standar katalog Sinemus yang dapat dipilih multi-pilihan.
+ */
 const ALL_GENRES = [
   'Drama',
   'Horor',
@@ -24,7 +40,11 @@ const ALL_GENRES = [
   'Eksperimental',
 ];
 
+/**
+ * Tab formulir pengisian metadata utama dan sinopsis film VoD.
+ */
 export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps): React.JSX.Element {
+  // Menambah atau menghapus genre tertentu dari array genre yang dipilih
   const toggleGenre = (genre: string) => {
     const current = formData.genre || [];
     if (current.includes(genre)) {
@@ -34,6 +54,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
     }
   };
 
+  // Memformat durasi menit menjadi teks terbaca (jam dan menit) secara memoized
   const humanizedDuration = useMemo(() => {
     const minutes = Number(formData.duration_minutes) || 0;
     if (minutes <= 0) return 'Belum diisi';
@@ -44,8 +65,10 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
     return `${m}m (${m} Menit)`;
   }, [formData.duration_minutes]);
 
+  // Merender seluruh field input metadata film
   return (
     <div className="space-y-6">
+      {/* Bagian judul tab metadata */}
       <div>
         <h3 className="font-display text-sm font-bold text-white">Metadata & Sinopsis Film VoD</h3>
         <p className="mt-1 text-xs text-neutral-400">
@@ -54,7 +77,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* Title */}
+        {/* Input judul film beserta pembuatan slug URL otomatis */}
         <div className="sm:col-span-2">
           <label className="block text-xs font-semibold text-neutral-300">
             Judul Film <span className="text-red-400">*</span>
@@ -76,7 +99,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
           />
         </div>
 
-        {/* Slug */}
+        {/* Input URL slug identitas yang dapat disesuaikan manual */}
         <div className="sm:col-span-2">
           <label className="block text-xs font-semibold text-neutral-300">
             URL Slug Identitas <span className="font-normal text-neutral-500">(Otomatis)</span>
@@ -92,7 +115,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
           </div>
         </div>
 
-        {/* Director */}
+        {/* Input nama sutradara film */}
         <div className="sm:col-span-2">
           <label className="block text-xs font-semibold text-neutral-300">
             Sutradara <span className="text-red-400">*</span>
@@ -107,7 +130,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
           />
         </div>
 
-        {/* Film Specifications Card (Year, Duration, Age Rating, Genre Chips) - Aligned with Event Submit */}
+        {/* Kartu spesifikasi film: tahun rilis, durasi menit, klasifikasi sensor LSF, dan chip pilihan genre */}
         <div className="my-2 space-y-4 rounded-2xl border border-neutral-800/90 bg-vercel-card p-5 shadow-sm sm:col-span-2 sm:p-6">
           <div className="flex items-center gap-2.5 border-b border-neutral-800/80 pb-3">
             <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-400">
@@ -124,7 +147,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {/* Release Year */}
+            {/* Input tahun rilis film */}
             <div>
               <label className="block text-xs font-semibold text-neutral-300">
                 Tahun Rilis <span className="text-red-400">*</span>
@@ -148,7 +171,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
               </span>
             </div>
 
-            {/* Duration Minutes */}
+            {/* Input durasi pemutaran film dalam menit */}
             <div>
               <label className="block text-xs font-semibold text-neutral-300">
                 Durasi Film (Menit) <span className="text-red-400">*</span>
@@ -168,7 +191,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
               </span>
             </div>
 
-            {/* Age Rating (Sensor LSF) */}
+            {/* Pilihan klasifikasi usia sensor bioskop LSF */}
             <div>
               <label className="block text-xs font-semibold text-neutral-300">
                 Klasifikasi Usia (Sensor LSF) <span className="text-red-400">*</span>
@@ -193,7 +216,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
             </div>
           </div>
 
-          {/* Genre Selection Chips */}
+          {/* Blok pemilihan multi-genre film berbentuk chip interaktif */}
           <div className="pt-2">
             <div className="mb-2 flex items-center justify-between">
               <label className="text-xs font-semibold text-neutral-300">
@@ -225,7 +248,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
           </div>
         </div>
 
-        {/* Cast & Pemeran Karakter (Menggunakan CastInput persis seperti Submit Event) */}
+        {/* Blok input daftar pemeran dan karakter menggunakan komponen CastInput */}
         <div className="sm:col-span-2">
           <label className="block text-xs font-semibold text-neutral-300">
             Daftar Cast & Pemeran Karakter <span className="text-red-400">*</span>
@@ -235,7 +258,7 @@ export function MovieTabMetadata({ formData, onChange }: MovieTabMetadataProps):
           </div>
         </div>
 
-        {/* Single Synopsis Input (Hapus sinopsis singkat, hanya gunakan 1 input sinopsis lengkap) */}
+        {/* Input sinopsis lengkap (sekaligus menurunkan potongan 120 karakter untuk sinopsis singkat) */}
         <div className="sm:col-span-2">
           <label className="block text-xs font-semibold text-neutral-300">
             Sinopsis Lengkap <span className="text-red-400">*</span>

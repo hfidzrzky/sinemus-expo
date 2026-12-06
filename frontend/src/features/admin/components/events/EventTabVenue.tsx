@@ -1,14 +1,26 @@
+/**
+ * Komponen Tab 2 formulir event (Multi-Venue Hub) untuk mengelola daftar lokasi bioskop, studio auditorium, dan jadwal tayang.
+ */
+
+// Impor React dan useState untuk manajemen state akordion venue dan pelacakan studio per venue
 import React, { useState } from 'react';
+// Impor ikon lokasi, tambah, hapus, akordion, dan gedung bioskop dari lucide-react
 import { MapPin, Plus, Trash2, ChevronDown, ChevronUp, Building2 } from 'lucide-react';
+// Impor toast dari sonner untuk umpan balik aksi penambahan atau penghapusan studio
 import { toast } from 'sonner';
+// Impor tipe payload event, input venue, slot jam tayang, dan konfigurasi denah kursi
 import type {
   CreateEventPayload,
   EventVenueFormInput,
   ShowtimeSlotInput,
   StudioSeatMapConfig,
 } from '../../types';
+// Impor komponen kartu studio dan jadwal jam tayang
 import { StudioScheduleCard } from './StudioScheduleCard';
 
+/**
+ * Properti komponen EventTabVenue untuk menyinkronkan multi-venue dan navigasi langsung ke editor denah kursi.
+ */
 export interface EventTabVenueProps {
   formData: CreateEventPayload;
   onChange: (updates: Partial<CreateEventPayload>) => void;
@@ -16,6 +28,9 @@ export interface EventTabVenueProps {
   onNavigateToStudioSeatMap?: (studioKey: string) => void;
 }
 
+/**
+ * Daftar kota populer di Indonesia sebagai saran autocomplete (datalist) input kota venue.
+ */
 const POPULAR_CITIES = [
   'Jakarta Pusat',
   'Jakarta Selatan',
@@ -31,12 +46,16 @@ const POPULAR_CITIES = [
   'Makassar',
 ];
 
+/**
+ * Komponen pengelola Multi-Venue Bioskop dengan kartu akordion per venue dan daftar StudioScheduleCard di dalamnya.
+ */
 export function EventTabVenue({
   formData,
   onChange,
   studioSeatMaps,
   onNavigateToStudioSeatMap,
 }: EventTabVenueProps): React.JSX.Element {
+  // Daftar venue aktif dengan fallback ke field flat legacy jika array venues masih kosong
   const venues: EventVenueFormInput[] =
     formData.venues && formData.venues.length > 0
       ? formData.venues
@@ -90,12 +109,14 @@ export function EventTabVenue({
     });
   };
 
+  // Memperbarui field tertentu pada satu item venue berdasarkan indeksnya
   const handleUpdateSingleVenue = (index: number, fieldUpdates: Partial<EventVenueFormInput>) => {
     const nextVenues = [...venues];
     nextVenues[index] = { ...nextVenues[index], ...fieldUpdates };
     handleUpdateVenues(nextVenues);
   };
 
+  // Menambahkan lokasi bioskop baru lengkap dengan satu jadwal default dan langsung membuka akordionnya
   const handleAddVenue = () => {
     const newIndex = venues.length;
     const defaultDate = new Date();
@@ -131,6 +152,7 @@ export function EventTabVenue({
     setOpenVenueIndex(newIndex);
   };
 
+  // Menghapus lokasi bioskop dari daftar (minimal menyisakan 1 venue)
   const handleRemoveVenue = (indexToRemove: number) => {
     if (venues.length <= 1) return;
     const nextVenues = venues.filter((_, idx) => idx !== indexToRemove);

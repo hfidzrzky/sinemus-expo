@@ -1,7 +1,17 @@
+/**
+ * Komponen bilah atas (TopBar) panel admin yang menampilkan tombol menu mobile, judul halaman (breadcrumb), dan tombol keluar.
+ */
+
+// Impor React untuk komponen fungsional
 import React from 'react';
+// Impor ikon menu hamburger dan ikon keluar dari lucide-react
 import { Menu, LogOut } from 'lucide-react';
+// Impor tipe User dari fitur auth
 import type { User } from '@/features/auth';
 
+/**
+ * Properti komponen AdminTopBar untuk menerima rute aktif, data pengguna, dan callback menu/logout.
+ */
 export interface AdminTopBarProps {
   currentPath: string;
   currentUser: User | null;
@@ -9,6 +19,9 @@ export interface AdminTopBarProps {
   onLogout?: () => void;
 }
 
+/**
+ * Bilah header lengket (sticky) di bagian atas area kerja admin.
+ */
 export function AdminTopBar({
   currentPath,
   currentUser: _currentUser,
@@ -44,6 +57,7 @@ export function AdminTopBar({
           <Menu className="h-5 w-5" />
         </button>
 
+        {/* Indikator breadcrumb nama halaman aktif */}
         <div className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-neutral-400">
           <span className="hidden text-neutral-500 sm:inline">Admin Studio</span>
           <span className="hidden sm:inline">/</span>

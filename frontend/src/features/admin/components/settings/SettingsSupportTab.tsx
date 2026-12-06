@@ -1,4 +1,10 @@
+/**
+ * Komponen tab pengaturan layanan pengguna dan kontak publik (WhatsApp hotline, email support, pengirim tiket, dan media sosial).
+ */
+
+// Hook React untuk state formulir dan pesan status validasi/simpan
 import React, { useState } from 'react';
+// Ikon Lucide untuk simpan, status sukses/error, WhatsApp, email, tautan luar, dan media sosial
 import {
   Save,
   CheckCircle2,
@@ -8,36 +14,51 @@ import {
   ExternalLink,
   Globe,
 } from 'lucide-react';
+// Tipe konfigurasi kontak publik dari modul tipe fitur admin
 import type { PublicContactConfig } from '../../types';
+// Utilitas sanitasi URL eksternal untuk mencegah skema tautan berbahaya (XSS/javascript:)
 import { getSafeExternalUrl } from '@/lib/utils';
 
+/**
+ * Properti komponen SettingsSupportTab.
+ */
 export interface SettingsSupportTabProps {
+  /** Data awal konfigurasi kontak publik dan layanan dukungan. */
   initialData: PublicContactConfig;
+  /** Callback async untuk menyimpan pembaruan konfigurasi kontak. */
   onSave: (data: PublicContactConfig) => Promise<void>;
+  /** Menandakan apakah proses penyimpanan ke server sedang berlangsung. */
   isSaving: boolean;
 }
 
+/**
+ * Formulir pengaturan kontak layanan pelanggan, pengirim email tiket, dan tautan media sosial.
+ */
 export function SettingsSupportTab({
   initialData,
   onSave,
   isSaving,
 }: SettingsSupportTabProps): React.JSX.Element {
+  // State lokal isi formulir kontak publik
   const [formData, setFormData] = useState<PublicContactConfig>(initialData);
+  // State pesan notifikasi keberhasilan atau kesalahan validasi
   const [statusMessage, setStatusMessage] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
 
+  // Membersihkan karakter non-digit dari nomor WhatsApp dan menyusun tautan uji coba wa.me
   const cleanPhone = formData.whatsapp_admin_number.replace(/\D/g, '');
   const testWaUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
     formData.whatsapp_prefill_template || 'Halo Sinemus...'
   )}`;
 
+  // Handler validasi format nomor WhatsApp Indonesia, email, dan keamanan URL media sosial sebelum menyimpan
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
 
-    // Validate phone number
+    // Validasi format nomor telepon Indonesia (08 / +628 / 628)
     if (!/^(08|\+628|628)[0-9]{8,13}$/.test(formData.whatsapp_admin_number.trim())) {
       setStatusMessage({
         type: 'error',
@@ -99,8 +120,10 @@ export function SettingsSupportTab({
     }
   };
 
+  // Merender formulir pengaturan kontak layanan dalam 3 bagian kartu
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Alert pesan hasil validasi atau penyimpanan */}
       {statusMessage && (
         <div
           role="alert"
@@ -319,7 +342,7 @@ export function SettingsSupportTab({
         </div>
       </div>
 
-      {/* Submit Button Bar */}
+      {/* Baris tombol simpan pembaruan informasi kontak */}
       <div className="flex justify-end pt-2">
         <button
           type="submit"

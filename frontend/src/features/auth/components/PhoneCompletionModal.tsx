@@ -1,17 +1,30 @@
+/**
+ * Komponen Modal Pelengkapan Nomor WhatsApp & Tanggal Lahir (PhoneCompletionModal).
+ * Meminta pengguna mengisi nomor WhatsApp aktif (yang akan terkunci permanen setelah disimpan)
+ * dan tanggal lahir untuk validasi batasan usia penayangan film.
+ */
+
+// Mengimpor React untuk deklarasi komponen dialog
 import React from 'react';
+// Mengimpor ikon-ikon UI dari lucide-react untuk peringatan, gembok, input field, loading, dan tutup
 import { AlertTriangle, Lock, Phone, Calendar, Loader2, X } from 'lucide-react';
+// Mengimpor kamus teks copywriting UI terpusat
 import { UI_COPY } from '@/constants/ui-copy';
+// Mengimpor hook headless formulir pengisian nomor HP dan hook pendeteksi tombol Escape
 import { usePhoneCompletionForm, useEscapeKey } from '../hooks';
 
+// Mendefinisikan tipe props untuk komponen PhoneCompletionModal
 interface PhoneCompletionModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+// Mengekspor komponen modal pelengkapan profil wajib pengguna
 export function PhoneCompletionModal({
   isOpen,
   onClose,
 }: PhoneCompletionModalProps): React.JSX.Element | null {
+  // Mengambil state form, error validasi, status kunci nomor, dan handler submit dari hook headless
   const {
     phoneNumber,
     handlePhoneChange,
@@ -25,18 +38,22 @@ export function PhoneCompletionModal({
     handleSubmit,
   } = usePhoneCompletionForm({ onSuccess: onClose });
 
+  // Mengizinkan penutupan modal lewat tombol Escape ketika modal terbuka
   useEscapeKey(isOpen, onClose);
 
+  // Tidak merender elemen jika modal sedang tertutup
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+      {/* Kontainer dialog utama modal pelengkapan profil */}
       <div
         className="relative w-full max-w-md rounded-2xl border border-neutral-800 bg-vercel-card p-6 shadow-2xl sm:p-7"
         role="dialog"
         aria-modal="true"
         aria-labelledby="phone-completion-title"
       >
+        {/* Tombol tutup opsional — hanya muncul jika nomor HP sudah pernah diisi */}
         {/* Optional Close Button if dismissible */}
         {canDismiss && (
           <button
@@ -49,6 +66,7 @@ export function PhoneCompletionModal({
           </button>
         )}
 
+        {/* Header modal dengan ikon gembok, judul, dan penjelasan singkat */}
         {/* Modal Header */}
         <div className="space-y-1.5 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900 text-amber-400">
@@ -65,6 +83,7 @@ export function PhoneCompletionModal({
           </p>
         </div>
 
+        {/* Banner informasi bahwa nomor WhatsApp akan dikunci permanen setelah disimpan */}
         {/* Banner Peringatan Kunci Permanen */}
         <div className="mt-5 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3.5 text-left">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-400">
@@ -76,8 +95,10 @@ export function PhoneCompletionModal({
           </p>
         </div>
 
+        {/* Formulir pengisian nomor WhatsApp aktif dan tanggal lahir */}
         {/* Form Pengisian Data */}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4 text-left">
+          {/* Blok input Nomor WhatsApp */}
           {/* Input No WhatsApp */}
           <div className="space-y-1.5">
             <label
@@ -106,6 +127,7 @@ export function PhoneCompletionModal({
             </p>
           </div>
 
+          {/* Blok input Tanggal Lahir */}
           {/* Input Tanggal Lahir */}
           <div className="space-y-1.5">
             <label
@@ -135,8 +157,10 @@ export function PhoneCompletionModal({
             </p>
           </div>
 
+          {/* Blok tombol aksi simpan permanen dan tombol tunda opsional */}
           {/* Tombol Aksi Submit */}
           <div className="space-y-2 pt-2">
+            {/* Tombol submit untuk mengunci nomor WhatsApp dan menyimpan profil */}
             <button
               type="submit"
               disabled={isSubmitting}
@@ -155,6 +179,7 @@ export function PhoneCompletionModal({
               )}
             </button>
 
+            {/* Tombol lewati sementara apabila modal bersifat dismissible */}
             {canDismiss && (
               <button
                 type="button"

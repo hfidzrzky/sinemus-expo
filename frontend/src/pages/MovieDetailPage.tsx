@@ -1,7 +1,18 @@
+/**
+ * Halaman detail film streaming VoD (MovieDetailPage).
+ * Menampilkan hero banner sinematik film, galeri foto adegan (Looks Film), daftar pemeran & kru,
+ * modal penyewaan film (Midtrans Snap), serta lightbox pratinjau gambar adegan.
+ */
+
+// Hook React untuk state modal/lightbox, efek samping query URL, dan ref kontainer
 import React, { useState, useEffect, useRef } from 'react';
+// Ikon navigasi kembali, peringatan error, coba ulang, dan tutup lightbox
 import { ArrowLeft, AlertCircle, RefreshCw, X } from 'lucide-react';
+// Hook animasi scroll reveal elemen halaman
 import { useScrollReveal } from '@/hooks';
+// Hook autentikasi untuk mengecek status login dan membuka modal Google OAuth
 import { useAuth } from '@/features/auth';
+// Query detail film, komponen hero banner, galeri looks, daftar kru, dan modal sewa VoD
 import {
   useMovieDetailQuery,
   MovieHeroBanner,
@@ -10,19 +21,29 @@ import {
   MovieRentalModal,
 } from '@/features/movies';
 
+// Kontrak properti komponen MovieDetailPage
 export interface MovieDetailPageProps {
+  /** Slug unik film dari parameter URL */
   slug: string;
+  /** Callback navigasi internal SPA ke halaman tonton, trailer, atau katalog */
   onNavigate?: (path: string) => void;
 }
 
+// Komponen halaman detail film VoD
 export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({ slug, onNavigate }) => {
+  // Referensi elemen root halaman untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
+  // Status autentikasi pengguna dan fungsi membuka modal login
   const { isAuthenticated, openAuthModal } = useAuth();
+  // Mengambil detail lengkap film berdasarkan slug
   const { data: movie, isLoading, isError, error, refetch } = useMovieDetailQuery(slug);
 
+  // Memicu animasi scroll reveal saat data film siap dirender
   useScrollReveal(pageRef, [slug, isLoading, isError, Boolean(movie)]);
 
+  // State buka/tutup modal penyewaan film berbayar
   const [isRentalModalOpen, setIsRentalModalOpen] = useState<boolean>(false);
+  // State URL gambar adegan yang sedang dibuka dalam lightbox preview
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   // Auto-forward ke rute sinema pemutar (/watch/:slug) jika URL membawa query `?watch=true`
@@ -34,6 +55,7 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({ slug, onNaviga
     }
   }, [movie?.slug, onNavigate]);
 
+  // Handler tombol tonton film penuh dengan validasi login untuk film non-gratis
   const handleWatchClick = () => {
     if (!isAuthenticated && movie?.access_model !== 'free') {
       openAuthModal({
@@ -48,6 +70,7 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({ slug, onNaviga
     }
   };
 
+  // Handler tombol putar trailer yang mengarahkan ke mode trailer di WatchPage
   const handleTrailerClick = () => {
     if (movie?.slug) {
       onNavigate?.(`/watch/${movie.slug}?mode=trailer`);
@@ -233,4 +256,5 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({ slug, onNaviga
   );
 };
 
+// Ekspor default MovieDetailPage untuk kompatibilitas default import
 export default MovieDetailPage;

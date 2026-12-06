@@ -1,7 +1,15 @@
+/**
+ * Berkas utilitas dan custom hook headless untuk menentukan fase siklus penjualan tiket acara
+ * berdasarkan waktu server (SSOT) atau waktu berjalan dengan pembaruan berkala.
+ */
+
+// Impor React hooks untuk manajemen state, efek timer, memoization, dan referensi offset waktu server
 import { useState, useEffect, useMemo, useRef } from 'react';
 
+// Tipe fase status siklus penjualan tiket acara
 export type EventSalesPhase = 'unconfigured' | 'upcoming' | 'live' | 'ended' | 'concluded';
 
+// Antarmuka lengkap informasi status penjualan tiket beserta token tampilan badge dan tombol aksi (CTA)
 export interface EventSalesStatusInfo {
   phase: EventSalesPhase;
   isUpcoming: boolean;
@@ -19,6 +27,7 @@ export interface EventSalesStatusInfo {
 
 /**
  * Pure calculation function for Event Sales Lifecycle Status (SSOT)
+ * Menghitung fase penjualan tiket secara murni berdasarkan timestamp mulai, selesai, penutupan acara, dan waktu saat ini.
  */
 export function calculateEventSalesStatus(
   salesStartAt?: string | null,
@@ -26,6 +35,7 @@ export function calculateEventSalesStatus(
   currentTimeMs?: number,
   eventConcludesAt?: string | null
 ): EventSalesStatusInfo {
+  // Gunakan waktu parameter atau fallback ke waktu lokal saat ini dalam milidetik
   const now = currentTimeMs ?? Date.now();
 
   // 1. Cek apakah acara sudah selesai sepenuhnya (Concluded / Auto-Draft)
@@ -67,12 +77,14 @@ export function calculateEventSalesStatus(
     };
   }
 
+  // Konversi batas waktu mulai dan berakhir penjualan menjadi timestamp milidetik
   const startMs = salesStartAt ? new Date(salesStartAt).getTime() : null;
   const endMs = salesEndAt ? new Date(salesEndAt).getTime() : null;
 
   // 3. Fase Upcoming: Waktu sekarang belum mencapai sales_start_at
   if (startMs && !isNaN(startMs) && now < startMs) {
     const startDate = new Date(salesStartAt!);
+    // Format tanggal pembukaan ke zona waktu WIB (Asia/Jakarta)
     const dateFormatted = startDate.toLocaleDateString('id-ID', {
       timeZone: 'Asia/Jakarta',
       day: 'numeric',
@@ -116,6 +128,7 @@ export function calculateEventSalesStatus(
   }
 
   // 5. Fase Live: Penjualan tiket sedang berlangsung aktif
+  // Format tanggal penutupan penjualan ke zona waktu WIB jika tersedia
   const endFormatted = salesEndAt
     ? new Date(salesEndAt).toLocaleDateString('id-ID', {
         timeZone: 'Asia/Jakarta',
@@ -152,9 +165,12 @@ export function useEventSalesStatus(
   eventConcludesAt?: string | null,
   serverTimeIso?: string | null
 ): EventSalesStatusInfo {
+  // Ref untuk menyimpan selisih (offset) waktu server terhadap jam perangkat klien
   const serverOffsetRef = useRef<number>(0);
+  // State waktu saat ini dalam milidetik untuk memicu kalkulasi ulang status secara berkala
   const [currentTimeMs, setCurrentTimeMs] = useState<number>(() => Date.now());
 
+  // Efek untuk menyinkronkan offset waktu server dan menjadwalkan interval pembaruan 30 detik
   useEffect(() => {
     if (serverTimeIso) {
       const serverMs = new Date(serverTimeIso).getTime();
@@ -163,20 +179,24 @@ export function useEventSalesStatus(
       serverOffsetRef.current = 0;
     }
 
+    // Sinkronkan waktu segera setelah efek dijalankan di event loop berikutnya
     const syncId = window.setTimeout(() => {
       setCurrentTimeMs(Date.now() + serverOffsetRef.current);
     }, 0);
 
+    // Perbarui waktu acuan setiap 30 detik agar transisi fase penjualan tetap akurat
     const timer = window.setInterval(() => {
       setCurrentTimeMs(Date.now() + serverOffsetRef.current);
     }, 30000);
 
+    // Bersihkan timeout dan interval saat komponen unmount atau serverTimeIso berubah
     return () => {
       window.clearTimeout(syncId);
       window.clearInterval(timer);
     };
   }, [serverTimeIso]);
 
+  // Hitung dan memoize objek status penjualan agar tidak melakukan komputasi ulang yang tidak perlu
   return useMemo(() => {
     return calculateEventSalesStatus(salesStartAt, salesEndAt, currentTimeMs, eventConcludesAt);
   }, [salesStartAt, salesEndAt, currentTimeMs, eventConcludesAt]);

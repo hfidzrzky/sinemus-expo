@@ -1,6 +1,15 @@
+/**
+ * Komponen modal konfirmasi umum panel admin untuk aksi penghapusan atau peringatan kritis.
+ */
+
+// Impor React dan useEffect untuk listener tombol keyboard Escape
 import React, { useEffect } from 'react';
+// Impor ikon peringatan, hapus, loading, dan tutup dari lucide-react
 import { AlertTriangle, Trash2, Loader2, X } from 'lucide-react';
 
+/**
+ * Properti komponen AdminConfirmModal untuk mengonfigurasi isi, varian warna, dan callback aksi.
+ */
 export interface AdminConfirmModalProps {
   isOpen: boolean;
   title: string;
@@ -13,6 +22,9 @@ export interface AdminConfirmModalProps {
   onClose: () => void;
 }
 
+/**
+ * Modal dialog konfirmasi yang dapat ditutup dengan tombol Escape atau klik backdrop selama tidak sedang memproses.
+ */
 export function AdminConfirmModal({
   isOpen,
   title,
@@ -24,6 +36,7 @@ export function AdminConfirmModal({
   onConfirm,
   onClose,
 }: AdminConfirmModalProps): React.JSX.Element | null {
+  // Efek untuk menutup modal saat pengguna menekan tombol Escape (jika tidak sedang loading)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen && !isLoading) {
@@ -34,8 +47,10 @@ export function AdminConfirmModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isLoading, onClose]);
 
+  // Jangan render elemen modal apa pun saat kondisi tertutup
   if (!isOpen) return null;
 
+  // Penanda gaya visual varian berbahaya (merah) vs peringatan (amber)
   const isDanger = variant === 'danger';
 
   return (
@@ -48,10 +63,12 @@ export function AdminConfirmModal({
         if (!isLoading) onClose();
       }}
     >
+      {/* Kontainer utama dialog konfirmasi */}
       <div
         className="w-full max-w-md overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card p-6 shadow-2xl transition-all"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Header modal: ikon indikator, judul, deskripsi, dan tombol tutup */}
         <div className="flex items-start gap-3.5">
           <div
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${

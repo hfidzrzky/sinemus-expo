@@ -1,7 +1,17 @@
+/**
+ * Komponen kartu unggah aset visual terpadu dengan tab pemisah antara Banner Landscape (16:9) dan Poster Portrait (2:3).
+ */
+
+// Impor React dan useState untuk mengatur tab aset yang aktif
 import React, { useState } from 'react';
+// Impor ikon gambar, film, dan tambah gambar dari lucide-react
 import { Image as ImageIcon, Film, ImagePlus } from 'lucide-react';
+// Impor komponen unggah CloudflareImages dari direktori common
 import { CloudflareImageUpload } from '../common';
 
+/**
+ * Properti komponen AdminMediaUploadCard untuk mengelola URL poster dan backdrop beserta callback perubahannya.
+ */
 export interface AdminMediaUploadCardProps {
   posterUrl: string | null;
   backdropUrl: string | null;
@@ -11,6 +21,9 @@ export interface AdminMediaUploadCardProps {
   className?: string;
 }
 
+/**
+ * Kartu pengelola upload dua rasio gambar yang menjaga instance uploader tetap terisolasi per tab.
+ */
 export function AdminMediaUploadCard({
   posterUrl,
   backdropUrl,
@@ -19,6 +32,7 @@ export function AdminMediaUploadCard({
   assetTypePrefix = 'event',
   className = '',
 }: AdminMediaUploadCardProps): React.JSX.Element {
+  // State tab aktif antara unggahan banner backdrop (16:9) atau poster (2:3)
   const [activeTab, setActiveTab] = useState<'backdrop' | 'poster'>('backdrop');
 
   return (

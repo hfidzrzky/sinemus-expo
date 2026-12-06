@@ -1,9 +1,19 @@
+/**
+ * Custom headless hook untuk mengelola umpan balik audio dan haptik pada Mobile QR Gate Scanner.
+ * Mendukung mode suara AI + efek suara (SFX), SFX saja, atau hening (muted),
+ * lengkap dengan preload aset MP3, Web Audio synthesizer instan, dan fallback Web Speech API.
+ */
+
+// Impor hooks React untuk state mode audio, efek lifecycle, ref AudioContext/buffer, dan memoized callbacks
 import { useState, useEffect, useRef, useCallback } from 'react';
 
+/** Mode umpan balik audio scanner yang dapat dipilih operator. */
 export type ScannerAudioMode = 'voice_and_sfx' | 'sfx_only' | 'muted';
 
+/** Jenis kejadian hasil pemindaian tiket yang memicu umpan balik audio/getar. */
 export type ScannerAudioEvent = 'success' | 'duplicate' | 'wrong_session' | 'not_open' | 'invalid';
 
+/** Nilai kembalian state dan fungsi kontrol audio dari hook useScannerAudio. */
 export interface UseScannerAudioReturn {
   audioMode: ScannerAudioMode;
   setAudioMode: (mode: ScannerAudioMode) => void;
@@ -12,8 +22,10 @@ export interface UseScannerAudioReturn {
   playFeedback: (event: ScannerAudioEvent) => void;
 }
 
+/** Kunci penyimpanan lokal untuk mempertahankan preferensi mode audio scanner. */
 const STORAGE_KEY = 'sinemus_scanner_audio_mode';
 
+/** Pemetaan jenis event pemindaian ke path file audio suara AI (.mp3). */
 const AUDIO_ASSET_MAP: Record<ScannerAudioEvent, string> = {
   success: '/audio/scanner/success.mp3',
   duplicate: '/audio/scanner/duplicate.mp3',
@@ -22,6 +34,7 @@ const AUDIO_ASSET_MAP: Record<ScannerAudioEvent, string> = {
   invalid: '/audio/scanner/invalid.mp3',
 };
 
+/** Pemetaan kalimat teks Bahasa Indonesia untuk fallback Web Speech API jika buffer MP3 belum tersedia. */
 const FALLBACK_SPEECH_MAP: Record<ScannerAudioEvent, string> = {
   success: 'Terima kasih, silakan masuk.',
   duplicate: 'Peringatan, tiket sudah digunakan.',
@@ -30,6 +43,7 @@ const FALLBACK_SPEECH_MAP: Record<ScannerAudioEvent, string> = {
   invalid: 'Maaf, tiket tidak valid.',
 };
 
+/** Pemetaan pola getar perangkat (dalam milidetik) untuk umpan balik haptik setiap event scan. */
 const VIBRATION_MAP: Record<ScannerAudioEvent, number | number[]> = {
   success: 80,
   duplicate: [150, 80, 250],
@@ -38,6 +52,7 @@ const VIBRATION_MAP: Record<ScannerAudioEvent, number | number[]> = {
   invalid: [200, 100, 200],
 };
 
+/** Membaca preferensi mode audio awal dari localStorage browser dengan fallback aman. */
 function getInitialAudioMode(): ScannerAudioMode {
   if (typeof window === 'undefined') return 'voice_and_sfx';
   try {
@@ -51,6 +66,7 @@ function getInitialAudioMode(): ScannerAudioMode {
   return 'voice_and_sfx';
 }
 
+/** Mengambil konstruktor Web AudioContext standar atau versi prefix webkit pada browser lama. */
 function getAudioContextConstructor(): typeof AudioContext | null {
   if (typeof window === 'undefined') return null;
   return (
@@ -67,14 +83,17 @@ function getAudioContextConstructor(): typeof AudioContext | null {
  * - Fallback: Web Speech API (id-ID) + Haptic vibration
  */
 export function useScannerAudio(): UseScannerAudioReturn {
+  // State mode audio aktif yang tersinkron dengan localStorage
   const [audioMode, setAudioModeState] = useState<ScannerAudioMode>(getInitialAudioMode);
 
+  // Referensi AudioContext tunggal, cache AudioBuffer MP3, sumber suara aktif, timer jeda, dan status preload
   const audioCtxRef = useRef<AudioContext | null>(null);
   const buffersRef = useRef<Map<ScannerAudioEvent, AudioBuffer>>(new Map());
   const activeVoiceSourceRef = useRef<AudioBufferSourceNode | null>(null);
   const voiceDelayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isPreloadingRef = useRef(false);
 
+  // Mengambil AudioContext yang aktif atau membuat instance baru jika belum ada
   const getOrCreateContext = useCallback((): AudioContext | null => {
     if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
       return audioCtxRef.current;
@@ -89,6 +108,7 @@ export function useScannerAudio(): UseScannerAudioReturn {
     }
   }, []);
 
+  // Mengunduh dan mendekode seluruh file audio suara AI ke memori lebih awal agar pemutaran bebas latensi
   const preloadVoiceAssets = useCallback(async () => {
     if (isPreloadingRef.current) return;
     const ctx = getOrCreateContext();
@@ -109,6 +129,7 @@ export function useScannerAudio(): UseScannerAudioReturn {
     );
   }, [getOrCreateContext]);
 
+  // Efek inisialisasi preload aset audio saat mount dan pembersihan AudioContext/speech saat unmount
   useEffect(() => {
     void preloadVoiceAssets();
 
@@ -132,6 +153,7 @@ export function useScannerAudio(): UseScannerAudioReturn {
     };
   }, [preloadVoiceAssets]);
 
+  // Mengatur mode audio secara eksplisit dan menyimpannya ke localStorage
   const setAudioMode = useCallback((mode: ScannerAudioMode) => {
     setAudioModeState(mode);
     try {
@@ -141,6 +163,7 @@ export function useScannerAudio(): UseScannerAudioReturn {
     }
   }, []);
 
+  // Memutar pilihan mode audio secara berurutan: voice_and_sfx -> sfx_only -> muted
   const cycleAudioMode = useCallback(() => {
     setAudioModeState((prev) => {
       const next: ScannerAudioMode =
@@ -154,6 +177,7 @@ export function useScannerAudio(): UseScannerAudioReturn {
     });
   }, []);
 
+  // Membuka kunci AudioContext browser yang berstatus suspended akibat kebijakan autoplay setelah interaksi user
   const unlockAudio = useCallback(() => {
     const ctx = getOrCreateContext();
     if (ctx && ctx.state === 'suspended') {
@@ -162,6 +186,7 @@ export function useScannerAudio(): UseScannerAudioReturn {
     void preloadVoiceAssets();
   }, [getOrCreateContext, preloadVoiceAssets]);
 
+  // Menghentikan suara AI atau speech synthesis yang masih diputar agar tidak bertumpuk dengan scan baru
   const cancelActiveVoice = useCallback(() => {
     if (voiceDelayTimerRef.current) {
       clearTimeout(voiceDelayTimerRef.current);
@@ -180,6 +205,7 @@ export function useScannerAudio(): UseScannerAudioReturn {
     }
   }, []);
 
+  // Mensintesis nada SFX instan menggunakan oscillator Web Audio sesuai jenis status hasil scan
   const playSfx = useCallback((ctx: AudioContext, event: ScannerAudioEvent) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -236,6 +262,7 @@ export function useScannerAudio(): UseScannerAudioReturn {
     }
   }, []);
 
+  // Memutar pengumuman suara menggunakan Web Speech API browser sebagai cadangan
   const speakFallback = useCallback((event: ScannerAudioEvent) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
@@ -248,6 +275,7 @@ export function useScannerAudio(): UseScannerAudioReturn {
     }
   }, []);
 
+  // Memutar AudioBuffer suara AI yang sudah di-preload, atau fallback ke speech synthesis jika gagal
   const playVoice = useCallback(
     (ctx: AudioContext, event: ScannerAudioEvent) => {
       const buffer = buffersRef.current.get(event);
@@ -274,6 +302,7 @@ export function useScannerAudio(): UseScannerAudioReturn {
     [speakFallback]
   );
 
+  // Memicu umpan balik haptik getar, nada SFX, dan suara AI sesuai event scan serta mode audio aktif
   const playFeedback = useCallback(
     (event: ScannerAudioEvent) => {
       // Haptic feedback selalu aktif sebagai tactile cue
@@ -318,6 +347,7 @@ export function useScannerAudio(): UseScannerAudioReturn {
     [audioMode, cancelActiveVoice, getOrCreateContext, playSfx, playVoice, speakFallback]
   );
 
+  // Kembalikan state mode audio beserta fungsi kontrol dan pemutar feedback
   return {
     audioMode,
     setAudioMode,

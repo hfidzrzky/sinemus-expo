@@ -1,29 +1,47 @@
+/**
+ * Komponen PendingPaymentBanner
+ * Menampilkan banner tagihan pembayaran tiket yang masih tertunda beserta timer penguncian kursi 15 menit,
+ * aksi lanjut bayar Midtrans Snap, cek status sinkronisasi, dan pembatalan pesanan.
+ */
+
+// Pustaka React dan useState untuk mengelola konfirmasi pembatalan pesanan
 import React, { useState } from 'react';
+// Ikon waktu, keamanan pembayaran, sinkronisasi status, dan batal dari Lucide React
 import { Clock, ShieldCheck, RefreshCw, XCircle } from 'lucide-react';
+// Utilitas notifikasi toast untuk umpan balik transaksi
 import { toast } from 'sonner';
+// Hook TanStack Query untuk menginvalidasi cache tiket dan jadwal event
 import { useQueryClient } from '@tanstack/react-query';
+// Utilitas penggabungan kelas CSS dan pemformat tanggal Indonesia
 import { cn, formatDateIndonesia } from '@/lib/utils';
+// Hook dari domain checkout untuk timer penguncian kursi, Snap payment, sinkronisasi, dan pembatalan pesanan
 import {
   useCountdownTimer,
   useSnapPayment,
   useSyncOrderMutation,
   useCancelOrderMutation,
 } from '@/features/checkout';
+// Tipe data ringkasan tiket
 import type { TicketItem } from '../types';
+// Kunci query daftar tiket pengguna untuk di-invalidate pasca mutasi
 import { MY_TICKETS_QUERY_KEY } from '../api/useMyTicketsQuery';
 
+// Properti komponen PendingPaymentBanner
 export interface PendingPaymentBannerProps {
   ticket: TicketItem;
   onPaymentSuccess?: () => void;
   className?: string;
 }
 
+// Ekspor komponen banner tagihan pembayaran tertunda
 export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
   ticket,
   onPaymentSuccess,
   className,
 }) => {
+  // Instance QueryClient untuk menyegarkan daftar tiket dan ketersediaan kursi event
   const queryClient = useQueryClient();
+  // State penanda apakah dialog konfirmasi pembatalan inline sedang dibuka
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
 
   // Hook Countdown Timer Penguncian Kursi (15 Menit)
@@ -38,6 +56,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
     },
   });
 
+  // Mutasi untuk memeriksa status order dan membatalkan order tertunda
   const syncOrderMutation = useSyncOrderMutation();
   const cancelOrderMutation = useCancelOrderMutation();
 
@@ -71,6 +90,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
     },
   });
 
+  // Handler untuk membuka dialog pembayaran Snap menggunakan token tersimpan
   const handlePayNow = () => {
     if (!ticket.snap_token) {
       toast.error('Token pembayaran tidak ditemukan. Silakan periksa kembali jadwal penayangan.');
@@ -79,6 +99,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
     payWithSnap(ticket.snap_token);
   };
 
+  // Handler untuk memeriksa status pembayaran secara manual ke server
   const handleCheckStatus = () => {
     syncOrderMutation.mutate(
       { order_id: ticket.order_id },
@@ -110,6 +131,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
     );
   };
 
+  // Handler untuk membatalkan pesanan tertunda dan melepaskan kembali kunci kursi
   const handleCancel = () => {
     cancelOrderMutation.mutate(
       { order_id: ticket.order_id },
@@ -130,10 +152,12 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
     );
   };
 
+  // Sembunyikan banner jika batas waktu pembayaran telah berakhir
   if (timer.isExpired) {
     return null;
   }
 
+  // Format nominal total tagihan pesanan ke format ribuan Indonesia
   const formattedAmount = (ticket.net_amount || ticket.gross_amount || 0).toLocaleString('id-ID');
 
   return (
@@ -144,8 +168,9 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
       )}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        {/* Kolom Informasi Tagihan & Waktu */}
+        {/* Kolom Informasi Tagihan, Order ID, Jadwal Event, Kursi & Waktu Hitung Mundur */}
         <div className="space-y-2">
+          {/* Baris Status Pembayaran, Order ID, dan Badge Timer */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
@@ -154,7 +179,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
 
             <span className="font-mono text-xs text-neutral-400">{ticket.order_id}</span>
 
-            {/* Live Countdown Badge */}
+            {/* Badge Hitung Mundur Langsung */}
             <div
               className={cn(
                 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums',
@@ -168,6 +193,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
             </div>
           </div>
 
+          {/* Judul Screening & Detail Venue */}
           <div>
             <h3 className="text-base font-bold text-white sm:text-lg">{ticket.event_title}</h3>
             <p className="text-xs text-neutral-400">
@@ -175,6 +201,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
             </p>
           </div>
 
+          {/* Rincian Kursi & Total Nominal Tagihan */}
           <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-300">
             {ticket.seat_codes && ticket.seat_codes.length > 0 ? (
               <span>
@@ -193,9 +220,10 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
           </div>
         </div>
 
-        {/* Kolom Tombol Aksi */}
+        {/* Kolom Tombol Aksi Pembayaran, Cek Status, dan Pembatalan */}
         <div className="flex flex-col gap-2 sm:items-end">
           {isConfirmingCancel ? (
+            /* Konfirmasi Inline Pembatalan Pesanan */
             <div className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 p-2">
               <span className="text-xs text-rose-200">Batalkan pesanan ini?</span>
               <button
@@ -215,6 +243,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
               </button>
             </div>
           ) : (
+            /* Baris Tombol Aksi Utama */
             <div className="flex flex-wrap items-center gap-2">
               {/* Tombol Utama: Bayar Sekarang (Buka Snap) */}
               <button
@@ -253,6 +282,7 @@ export const PendingPaymentBanner: React.FC<PendingPaymentBannerProps> = ({
             </div>
           )}
 
+          {/* Catatan Pengingat Batas Waktu Pembayaran */}
           <p className="text-[11px] text-neutral-500">
             Selesaikan pembayaran sebelum batas waktu berakhir agar kursi tidak dilepas.
           </p>

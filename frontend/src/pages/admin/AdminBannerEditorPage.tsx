@@ -1,6 +1,17 @@
+/**
+ * Halaman editor slide banner beranda admin (AdminBannerEditorPage).
+ * Mendukung tiga mode tampilan slide (Sorotan/Spotlight, Rich Content, dan Image Only),
+ * pengisian otomatis metadata saat menautkan ke Film VoD atau Event Bioskop, unggah gambar 16:9,
+ * serta pratinjau langsung tampilan Hero Carousel secara real-time.
+ */
+
+// React hooks untuk ref kontainer dan state form slide banner
 import React, { useRef, useState } from 'react';
+// Ikon navigasi kembali, spinner loading, dan simpan slide
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
+// Notifikasi toast untuk validasi dan hasil penyimpanan slide banner
 import { toast } from 'sonner';
+// Query daftar banner, film, event, mutasi create/update banner, live preview, upload Cloudflare, dan tipe data banner
 import {
   useAdminBannersQuery,
   useCreateBannerMutation,
@@ -13,23 +24,31 @@ import {
   type AdminBannerDisplayMode,
   type CreateBannerPayload,
 } from '@/features/admin';
+// Hook animasi scroll reveal
 import { useScrollReveal } from '@/hooks';
 
+// Kontrak properti komponen AdminBannerEditorPage
 export interface AdminBannerEditorPageProps {
+  /** ID banner yang akan disunting (opsional: jika tidak tersedia maka masuk mode tambah baru) */
   bannerId?: number;
+  /** Callback navigasi internal SPA kembali ke manajemen banner */
   onNavigate: (path: string) => void;
 }
 
+// Komponen pembungkus halaman AdminBannerEditorPage yang menyiapkan data banner, film, dan event
 export function AdminBannerEditorPage({
   bannerId,
   onNavigate,
 }: AdminBannerEditorPageProps): React.JSX.Element {
+  // Penanda apakah editor sedang menyunting banner yang sudah ada
   const isEditing = Boolean(bannerId);
 
+  // Mengambil daftar banner, film, dan event untuk referensi pemilihan target slide
   const { data: banners = [], isLoading: isLoadingBanners } = useAdminBannersQuery();
   const { data: movies = [], isLoading: isLoadingMovies } = useAdminMoviesQuery();
   const { data: events = [], isLoading: isLoadingEvents } = useAdminEventsQuery();
 
+  // Mencari entri banner yang akan disunting berdasarkan bannerId
   const bannerToEdit = isEditing ? banners.find((b) => b.id === bannerId) || null : null;
 
   return (
@@ -48,11 +67,17 @@ export function AdminBannerEditorPage({
   );
 }
 
+// Kontrak properti komponen form internal AdminBannerEditorForm
 interface AdminBannerEditorFormProps {
+  /** Data banner yang disunting atau null saat buat baru */
   bannerToEdit: AdminBannerItem | null;
+  /** Penanda mode edit */
   isEditing: boolean;
+  /** Penanda data banner sedang dimuat */
   isLoadingBanner: boolean;
+  /** Jumlah total banner yang ada untuk menghitung prioritas urutan default */
   totalExistingBanners: number;
+  /** Daftar film VoD tersedia sebagai target klik & auto-fill metadata */
   movies: Array<{
     id: number;
     title: string;
@@ -64,6 +89,7 @@ interface AdminBannerEditorFormProps {
     duration_minutes?: number | null;
     backdrop_url?: string | null;
   }>;
+  /** Daftar event bioskop tersedia sebagai target klik & auto-fill metadata */
   events: Array<{
     id: number;
     title: string;
@@ -76,11 +102,15 @@ interface AdminBannerEditorFormProps {
     synopsis_short?: string | null;
     backdrop_url?: string | null;
   }>;
+  /** Status loading daftar film */
   isLoadingMovies: boolean;
+  /** Status loading daftar event */
   isLoadingEvents: boolean;
+  /** Callback navigasi kembali ke halaman manajemen banner */
   onNavigate: (path: string) => void;
 }
 
+// Komponen form editor dan live preview sticky untuk slide banner beranda
 function AdminBannerEditorForm({
   bannerToEdit,
   isEditing,
@@ -92,47 +122,66 @@ function AdminBannerEditorForm({
   isLoadingEvents,
   onNavigate,
 }: AdminBannerEditorFormProps): React.JSX.Element {
+  // State judul utama slide banner
   const [title, setTitle] = useState(bannerToEdit ? bannerToEdit.title : '');
+  // State deskripsi singkat / subjudul slide banner
   const [subtitle, setSubtitle] = useState(bannerToEdit ? bannerToEdit.subtitle : '');
+  // State teks badge promosi melayang untuk mode rich_content
   const [badgeText, setBadgeText] = useState<string>(bannerToEdit?.badge_text || 'PROMO SPESIAL');
+  // State rating usia yang tersinkronisasi dari film/event pada mode spotlight
   const [ageRating, setAgeRating] = useState<string>(
     bannerToEdit ? bannerToEdit.age_rating || '' : '13+'
   );
+  // State genre yang tersinkronisasi dari film/event pada mode spotlight
   const [genre, setGenre] = useState<string>(bannerToEdit ? bannerToEdit.genre || '' : '');
+  // State tahun rilis pada mode spotlight
   const [releaseYear, setReleaseYear] = useState<string | number>(
     bannerToEdit && bannerToEdit.release_year ? bannerToEdit.release_year : new Date().getFullYear()
   );
+  // State durasi menit pada mode spotlight
   const [durationMinutes, setDurationMinutes] = useState<string | number>(
     bannerToEdit && bannerToEdit.duration_minutes ? bannerToEdit.duration_minutes : ''
   );
+  // State URL gambar banner lanskap 16:9
   const [imageUrl, setImageUrl] = useState(bannerToEdit ? bannerToEdit.image_url : '');
+  // State mode tampilan slide ('spotlight', 'rich_content', atau 'image_only')
   const [displayMode, setDisplayMode] = useState<AdminBannerDisplayMode>(
     bannerToEdit ? bannerToEdit.display_mode : 'spotlight'
   );
+  // State tipe tautan tujuan saat banner diklik ('event', 'movie', atau 'url')
   const [linkType, setLinkType] = useState<'event' | 'movie' | 'url'>(
     bannerToEdit ? bannerToEdit.link_type : 'event'
   );
+  // State ID film VoD yang ditautkan bila linkType === 'movie'
   const [movieId, setMovieId] = useState<number | ''>(
     bannerToEdit && bannerToEdit.movie_id ? bannerToEdit.movie_id : ''
   );
+  // State ID event bioskop yang ditautkan bila linkType === 'event'
   const [eventId, setEventId] = useState<number | ''>(
     bannerToEdit && bannerToEdit.event_id ? bannerToEdit.event_id : ''
   );
+  // State URL atau path kustom bila linkType === 'url'
   const [targetUrl, setTargetUrl] = useState(
     bannerToEdit ? bannerToEdit.target_url || bannerToEdit.target_identifier || '' : ''
   );
+  // State teks tombol Call-To-Action pada banner
   const [buttonText, setButtonText] = useState(
     bannerToEdit ? bannerToEdit.button_text : 'Pesan Tiket Sekarang'
   );
+  // State angka prioritas urutan tampil pada carousel
   const [orderPriority, setOrderPriority] = useState(
     bannerToEdit ? bannerToEdit.order_priority : totalExistingBanners + 1
   );
+  // State status aktif tampil di beranda publik
   const [isActive, setIsActive] = useState(bannerToEdit ? bannerToEdit.is_active : true);
 
+  // Mutasi untuk membuat slide baru atau memperbarui slide banner eksisting
   const createMutation = useCreateBannerMutation();
   const updateMutation = useUpdateBannerMutation();
+  // Referensi elemen root untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
 
+  // Memicu animasi scroll reveal setelah data banner siap
   useScrollReveal(pageRef, [isLoadingBanner]);
 
   // Auto-fill saat memilih referensi Film
@@ -216,11 +265,15 @@ function AdminBannerEditorForm({
     }
   };
 
+  // Penanda apakah mode yang dipilih adalah varian sorotan karya (spotlight)
   const isSpotlight =
     displayMode === 'spotlight' || displayMode === 'movie_spotlight' || displayMode === 'sorotan';
+  // Penanda apakah banner hanya menampilkan gambar penuh tanpa overlay teks
   const isImageOnly = displayMode === 'image_only';
+  // Penanda apakah overlay teks dan tombol CTA ditampilkan pada slide
   const hasOverlay = !isImageOnly;
 
+  // Mengubah mode tampilan slide dan menyesuaikan tipe tautan bila pindah ke mode sorotan
   const handleDisplayModeSelect = (mode: AdminBannerDisplayMode) => {
     setDisplayMode(mode);
     const willBeSpotlight =
@@ -230,6 +283,7 @@ function AdminBannerEditorForm({
     }
   };
 
+  // Validasi dan pengiriman payload slide banner baru/edit ke backend
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -332,8 +386,10 @@ function AdminBannerEditorForm({
     }
   };
 
+  // Status proses pengiriman mutasi create/update sedang berjalan
   const isPending = createMutation.isPending || updateMutation.isPending;
 
+  // Referensi event/film terpilih untuk fallback teks pada pratinjau langsung
   const foundTargetEventForPreview =
     linkType === 'event' && eventId ? events.find((e) => e.id === Number(eventId)) : null;
   const foundTargetMovieForPreview =
@@ -343,6 +399,7 @@ function AdminBannerEditorForm({
     (foundTargetMovieForPreview as unknown as { synopsis?: string })?.synopsis ||
     '';
 
+  // Label judul target tautan yang sedang dipilih untuk ditampilkan di panel live preview
   const selectedTargetTitle = React.useMemo(() => {
     if (linkType === 'event') {
       const foundEvent = events.find((e) => e.id === Number(eventId));
@@ -355,12 +412,14 @@ function AdminBannerEditorForm({
     return targetUrl;
   }, [linkType, eventId, movieId, targetUrl, events, movies]);
 
+  // Judul yang dirender pada komponen pratinjau slide sesuai mode tampilan
   const resolvedPreviewTitle = isSpotlight
     ? title || selectedTargetTitle || 'Pilih Karya Terkait'
     : hasOverlay
       ? title || selectedTargetTitle || 'Judul Banner Promosi'
       : title || 'Banner Image';
 
+  // Subtitle yang dirender pada pratinjau slide sesuai mode tampilan
   const resolvedPreviewSubtitle = isSpotlight
     ? subtitle ||
       previewFallbackSubtitle ||
@@ -369,8 +428,10 @@ function AdminBannerEditorForm({
       ? subtitle || previewFallbackSubtitle || ''
       : '';
 
+  // Teks badge promo untuk pratinjau slide
   const resolvedPreviewBadge = isSpotlight ? '' : hasOverlay ? badgeText : '';
 
+  // Payload terstruktur yang disalurkan ke komponen BannerLivePreview
   const currentPayload: CreateBannerPayload = {
     title: resolvedPreviewTitle,
     subtitle: resolvedPreviewSubtitle,
@@ -390,6 +451,7 @@ function AdminBannerEditorForm({
     is_active: isActive,
   };
 
+  // Tampilan loading saat data banner edit belum selesai dimuat
   if (isLoadingBanner) {
     return (
       <div className="flex h-64 items-center justify-center">

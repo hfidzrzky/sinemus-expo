@@ -1,12 +1,17 @@
 /**
  * Movies Feature Types
+ * Mendefinisikan seluruh tipe dan antarmuka TypeScript domain film VoD.
  * Sinkron 100% dengan contracts/movies.contract.json & contracts/checkout.contract.json
  */
 
+// Klasifikasi batasan usia penonton untuk film
 export type AgeRating = 'SU' | '13+' | '17+' | '21+';
+// Model akses film VoD: berbayar sewa ('rental') atau gratis ('free')
 export type AccessModel = 'rental' | 'free';
+// Status hak akses tonton pengguna terhadap suatu film ('locked', 'active', atau 'expired')
 export type AccessStatus = 'locked' | 'active' | 'expired';
 
+// Struktur ringkasan film untuk tampilan katalog dan kartu daftar film
 export interface MovieSummary {
   id: number;
   slug: string;
@@ -24,14 +29,17 @@ export interface MovieSummary {
   access_model?: AccessModel;
 }
 
+// Struktur data lengkap satu pemeran film (aktor, peran, dan foto opsional)
 export interface CastMember {
   actor: string;
   role?: string | null;
   photo_url?: string | null;
 }
 
+// Tipe item pemeran yang mendukung format string sederhana atau objek CastMember
 export type CastItem = string | CastMember;
 
+// Struktur data detail lengkap film VoD termasuk status sewa, trailer, dan UID video
 export interface MovieDetail {
   id: number;
   slug: string;
@@ -62,6 +70,7 @@ export interface MovieDetail {
   rating?: number | null;
 }
 
+// Parameter filter dan paginasi untuk permintaan daftar film
 export interface MovieFilterParams {
   genre?: string;
   search?: string;
@@ -70,10 +79,12 @@ export interface MovieFilterParams {
   per_page?: number;
 }
 
+// Payload permintaan inisiasi transaksi sewa film VoD
 export interface MovieRentalPayload {
   voucher_code?: string;
 }
 
+// Respons API setelah inisiasi transaksi sewa film berhasil dibuat
 export interface MovieRentalResponse {
   order_id: string;
   snap_token: string;
@@ -84,6 +95,7 @@ export interface MovieRentalResponse {
   rental_duration_hours: number;
 }
 
+// Respons API berisi token bertanda tangan dan URL pemutaran streaming film
 export interface MovieStreamAccess {
   playback_url: string;
   preview_iframe_url: string;

@@ -1,36 +1,56 @@
+/**
+ * Halaman manajemen banner promosi beranda admin (AdminBannersPage).
+ * Menampilkan pratinjau carousel hero secara langsung, daftar slide banner yang mendukung
+ * drag & drop pengurutan prioritas, serta tombol tambah/edit slide banner.
+ */
+
+// React dan hook ref untuk referensi kontainer halaman
 import React, { useRef } from 'react';
+// Ikon antarmuka untuk gambar banner, tambah slide, segarkan data, dan pesan error
 import { Image as ImageIcon, Plus, RefreshCw, AlertCircle } from 'lucide-react';
+// Query daftar banner admin, komponen daftar urut ulang drag-and-drop, preview carousel, dan tipe item banner
 import {
   useAdminBannersQuery,
   BannerReorderList,
   BannerSliderPreview,
   type AdminBannerItem,
 } from '@/features/admin';
+// Hook animasi scroll reveal pada blok konten halaman
 import { useScrollReveal } from '@/hooks';
 
+// Kontrak properti komponen AdminBannersPage
 export interface AdminBannersPageProps {
+  /** Callback navigasi internal SPA ke form tambah atau edit banner */
   onNavigate?: (path: string) => void;
 }
 
+// Komponen halaman manajemen banner hero beranda
 export function AdminBannersPage({ onNavigate }: AdminBannersPageProps): React.JSX.Element {
+  // Mengambil seluruh daftar slide banner dari server
   const { data: banners = [], isLoading, isError, refetch, isFetching } = useAdminBannersQuery();
+  // Referensi elemen root untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
 
+  // Memicu animasi scroll reveal setelah pemuatan data banner selesai
   useScrollReveal(pageRef, [isLoading, isError]);
 
+  // Membuka halaman form pembuatan slide banner baru
   const handleOpenCreate = () => {
     if (onNavigate) {
       onNavigate('/admin/banners/new');
     }
   };
 
+  // Membuka halaman editor untuk menyunting slide banner terpilih
   const handleOpenEdit = (banner: AdminBannerItem) => {
     if (onNavigate) {
       onNavigate(`/admin/banners/${banner.id}/edit`);
     }
   };
 
+  // Memfilter daftar banner yang berstatus aktif untuk ditampilkan pada pratinjau utama
   const activeBanners = banners.filter((b) => b.is_active);
+  // Menggunakan banner aktif bila ada, atau seluruh daftar banner sebagai fallback pratinjau
   const displayBanners = activeBanners.length > 0 ? activeBanners : banners;
 
   return (
@@ -97,6 +117,7 @@ export function AdminBannersPage({ onNavigate }: AdminBannersPageProps): React.J
         </div>
 
         {isLoading && (
+          /* Status loading saat daftar slide banner diambil */
           <div className="rounded-2xl border border-neutral-800 bg-vercel-card p-12 text-center text-neutral-500">
             <div className="mx-auto mb-2 h-6 w-6 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
             <span className="text-xs">Memuat slide banner...</span>
@@ -104,6 +125,7 @@ export function AdminBannersPage({ onNavigate }: AdminBannersPageProps): React.J
         )}
 
         {isError && (
+          /* Status error ketika pemuatan data banner gagal */
           <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-6 text-center text-rose-300">
             <AlertCircle className="mx-auto mb-2 h-6 w-6" />
             <span className="text-xs font-semibold">Gagal memuat daftar banner</span>
@@ -111,6 +133,7 @@ export function AdminBannersPage({ onNavigate }: AdminBannersPageProps): React.J
         )}
 
         {!isLoading && !isError && (
+          /* Daftar slide interaktif dengan dukungan drag & drop prioritas tampil */
           <BannerReorderList banners={banners} onEditBanner={handleOpenEdit} />
         )}
       </div>

@@ -1,4 +1,10 @@
+/**
+ * Komponen kartu studio dan pengelola slot jam tayang di dalam satu venue bioskop (EventTabVenue).
+ */
+
+// Impor React dan useState untuk input tarif/kapasitas dan form tambah jam tayang cepat
 import React, { useState } from 'react';
+// Impor ikon studio, aksi hapus, jam, tarif, kapasitas, denah, tanggal, dan sinkronisasi cepat dari lucide-react
 import {
   Film,
   Trash2,
@@ -10,9 +16,14 @@ import {
   Calendar,
   Zap,
 } from 'lucide-react';
+// Impor tipe data slot jadwal tayang dan konfigurasi denah kursi studio
 import type { ShowtimeSlotInput, StudioSeatMapConfig } from '../../types';
+// Impor tipe pilihan jenis tempat duduk (assigned_seating / general_admission)
 import type { SeatingType } from '@/features/events';
 
+/**
+ * Properti komponen StudioScheduleCard untuk pengaturan studio, jadwal, harga, kapasitas, dan navigasi denah.
+ */
 export interface StudioScheduleCardProps {
   studioIndex: number;
   studioName: string;
@@ -35,11 +46,17 @@ export interface StudioScheduleCardProps {
   onOpenSeatMap?: () => void;
 }
 
+/**
+ * Konstanta preset nama studio, jam tayang populer, tarif tiket acuan, dan kuota tiket General Admission.
+ */
 const COMMON_STUDIO_NAMES = ['Studio 1', 'Studio 2', 'Studio 3', 'IMAX', 'Premiere', 'Auditorium'];
 const POPULAR_TIME_PRESETS = ['13:00', '15:45', '18:30', '21:15'];
 const PRICE_PRESETS = [35000, 50000, 65000, 75000, 100000];
 const QUOTA_PRESETS = [50, 100, 150, 200, 300];
 
+/**
+ * Kartu pengelolaan satu studio beserta tarif acuan, kapasitas, slot jam tayang cepat, dan editor inline per sesi.
+ */
 export function StudioScheduleCard({
   studioIndex,
   studioName,
@@ -57,6 +74,7 @@ export function StudioScheduleCard({
   onApplyDefaultsToAll,
   onOpenSeatMap,
 }: StudioScheduleCardProps): React.JSX.Element {
+  // Flag mode kapasitas bebas (GA) serta deteksi keberadaan kursi VIP dan tarif tambahannya
   const isGeneralAdmission = seatingType === 'general_admission';
   const hasVipSeats = !isGeneralAdmission && (seatMapConfig?.vipSeats?.length ?? 0) > 0;
   const vipSurcharge = seatMapConfig?.vipPriceSurcharge ?? 20000;
@@ -93,8 +111,10 @@ export function StudioScheduleCard({
     return today.toISOString().split('T')[0];
   });
 
+  // State input jam (HH:mm) untuk penambahan slot jadwal baru
   const [inputTime, setInputTime] = useState('19:30');
 
+  // Handler perubahan input angka tarif tiket acuan studio
   const handlePriceChange = (valStr: string) => {
     setPriceInput(valStr);
     const numeric = parseInt(valStr.replace(/\D/g, ''), 10);
@@ -103,6 +123,7 @@ export function StudioScheduleCard({
     }
   };
 
+  // Handler perubahan input kuota kursi studio (mode General Admission)
   const handleSeatsChange = (valStr: string) => {
     setSeatsInput(valStr);
     const numeric = parseInt(valStr.replace(/\D/g, ''), 10);
@@ -111,16 +132,19 @@ export function StudioScheduleCard({
     }
   };
 
+  // Handler tombol preset harga tiket acuan
   const handleSelectPricePreset = (preset: number) => {
     setPriceInput(String(preset));
     onUpdateStudio({ defaultPrice: preset });
   };
 
+  // Handler tombol preset kuota tiket GA
   const handleSelectSeatsPreset = (preset: number) => {
     setSeatsInput(String(preset));
     onUpdateStudio({ defaultSeats: preset });
   };
 
+  // Handler tombol stepper (+25 / -25) untuk menyesuaikan kuota tiket GA
   const handleStepSeats = (delta: number) => {
     const current = parseInt(seatsInput.replace(/\D/g, ''), 10) || 100;
     const nextVal = Math.max(1, current + delta);
@@ -128,12 +152,14 @@ export function StudioScheduleCard({
     onUpdateStudio({ defaultSeats: nextVal });
   };
 
+  // Handler untuk menerapkan tarif dan kuota acuan ke seluruh sesi tayang yang sudah ada di studio ini
   const handleApplyDefaultsToAllSchedules = () => {
     const numPrice = parseInt(priceInput.replace(/\D/g, ''), 10) || defaultPrice || 65000;
     const numSeats = parseInt(seatsInput.replace(/\D/g, ''), 10) || defaultSeats || 100;
     onApplyDefaultsToAll?.(numPrice, numSeats);
   };
 
+  // Handler penambahan slot jam tayang baru (dari tombol Tambah Jam atau chip Slot Cepat)
   const handleAddSlot = (timeToAdd = inputTime) => {
     if (!selectedDate || !timeToAdd) return;
 

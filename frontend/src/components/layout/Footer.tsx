@@ -1,21 +1,49 @@
+/**
+ * @file Footer.tsx
+ * Berkas ini mendefinisikan komponen Footer global platform Sinemus Screen.
+ * Menampilkan identitas merek, tautan navigasi halaman, modal informasi hukum/panduan penonton (Syarat & Ketentuan, Privasi, Panduan E-Tiket),
+ * layanan bantuan WhatsApp/Email dari pengaturan publik admin, serta tautan media sosial resmi.
+ */
+
+// Mengimpor React serta hook useState, useEffect, dan useRef untuk state modal, listener keyboard/scroll-lock, dan animasi reveal
 import React, { useState, useEffect, useRef } from 'react';
+// Mengimpor ikon media sosial, tombol tutup modal, dan ikon pesan WhatsApp dari lucide-react
 import { Instagram, Youtube, X, MessageCircle } from 'lucide-react';
+// Mengimpor query pengaturan publik untuk memperoleh kontak admin, media sosial, dan kebijakan durasi dinamis
 import { usePublicSettingsQuery } from '@/features/admin';
+// Mengimpor hook animasi scroll reveal pada elemen footer
 import { useScrollReveal } from '@/hooks';
+// Mengimpor utilitas penguncian scroll body saat modal terbuka dan sanitasi URL eksternal
 import { acquireBodyScrollLock, getSafeExternalUrl } from '@/lib/utils';
 
+/**
+ * Properti (props) untuk komponen Footer.
+ */
 interface FooterProps {
+  /** Callback opsional untuk menavigasi rute SPA tanpa reload halaman penuh */
   onNavigate?: (path: string) => void;
 }
 
+/**
+ * Jenis modal informasi statis yang dapat dibuka dari kolom Informasi pada Footer.
+ */
 type InfoModalType = 'terms' | 'privacy' | 'ticket-guide' | null;
 
+/**
+ * Struktur konten teks untuk modal informasi legal dan panduan penonton.
+ */
 interface InfoModalContent {
+  /** Judul modal informasi */
   title: string;
+  /** Label kategori di atas judul modal */
   category: string;
+  /** Daftar paragraf isi penjelasan */
   paragraphs: string[];
 }
 
+/**
+ * Menghasilkan konten teks modal informasi berdasarkan jenis modal serta kebijakan durasi lock kursi dan sewa VoD aktif.
+ */
 function getModalContent(
   type: NonNullable<InfoModalType>,
   seatLockMinutes: number,
@@ -55,19 +83,28 @@ function getModalContent(
   }
 }
 
+/**
+ * Komponen Footer global aplikasi Sinemus Screen dengan tata letak 12 kolom responsif dan modal informasi terintegrasi.
+ */
 export function Footer({
   onNavigate = (path) => {
     window.location.pathname = path;
   },
 }: FooterProps): React.JSX.Element {
+  // Referensi elemen footer untuk mendaftarkan animasi kemunculan saat digulir
   const footerRef = useRef<HTMLElement>(null);
+  // Mengaktifkan animasi scroll reveal pada blok-blok konten footer
   useScrollReveal(footerRef);
+  // State penanda modal informasi mana yang sedang terbuka (atau null jika tertutup)
   const [activeModal, setActiveModal] = useState<InfoModalType>(null);
+  // Mengambil pengaturan publik terbaru (kontak WhatsApp, email, medsos, kebijakan bisnis)
   const { data: publicSettings } = usePublicSettingsQuery();
 
+  // Durasi kunci kursi dan sewa VoD dengan nilai cadangan standar jika settings belum termuat
   const seatLockMinutes = publicSettings?.business_policies?.seat_lock_duration_minutes ?? 15;
   const vodRentalHours = publicSettings?.business_policies?.vod_rental_duration_hours ?? 48;
 
+  // Menyiapkan tautan WhatsApp admin, tautan media sosial tervalidasi, serta email dan jam operasional
   const waNumber =
     publicSettings?.public_contact?.whatsapp_admin_number.replace(/\D/g, '') || '6281234567890';
   const waTemplate =
@@ -86,7 +123,7 @@ export function Footer({
   const supportEmail = publicSettings?.public_contact?.support_email || 'support@sinemus.id';
   const operatingHours = publicSettings?.public_contact?.operating_hours;
 
-  // Close modal on Escape key press & safely manage body scroll lock
+  // Efek untuk mengunci scroll body halaman dan mendengarkan tombol ESC saat modal informasi terbuka
   useEffect(() => {
     if (!activeModal) return;
 
@@ -105,14 +142,15 @@ export function Footer({
 
   return (
     <>
+      {/* Kontainer Utama Footer */}
       <footer
         ref={footerRef}
         className="relative z-30 mt-auto w-full border-t border-neutral-900 bg-black text-neutral-400"
       >
         <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          {/* Main Grid: 12 Columns */}
+          {/* Grid Utama Footer: 12 Kolom Responsif */}
           <div data-reveal-stagger className="grid grid-cols-1 gap-10 md:grid-cols-12 lg:gap-12">
-            {/* Kolom 1: Brand & Tagline Sinematik (4 Cols) */}
+            {/* Kolom 1: Identitas Merek & Tagline Sinematik */}
             <div data-reveal-item className="flex flex-col gap-4 md:col-span-5 lg:col-span-4">
               <button
                 type="button"
@@ -136,7 +174,7 @@ export function Footer({
               </p>
             </div>
 
-            {/* Kolom 2: Navigasi & Jelajah (2 Cols) */}
+            {/* Kolom 2: Tautan Navigasi Utama Platform */}
             <div data-reveal-item className="flex flex-col gap-3 md:col-span-2 lg:col-span-2">
               <h3 className="w-max border-b border-neutral-800 pb-1.5 text-xs font-semibold tracking-normal text-neutral-300">
                 Navigasi
@@ -173,7 +211,7 @@ export function Footer({
               </nav>
             </div>
 
-            {/* Kolom 3: Ketentuan & Panduan (3 Cols) */}
+            {/* Kolom 3: Pemicu Modal Ketentuan, Privasi, dan Panduan Penonton */}
             <div data-reveal-item className="flex flex-col gap-3 md:col-span-2 lg:col-span-3">
               <h3 className="w-max border-b border-neutral-800 pb-1.5 text-xs font-semibold tracking-normal text-neutral-300">
                 Informasi
@@ -203,7 +241,7 @@ export function Footer({
               </nav>
             </div>
 
-            {/* Kolom 4: Layanan Pengguna & Ikuti Kami (3 Cols) */}
+            {/* Kolom 4: Layanan Pengguna (Email, Jam Operasional, WhatsApp) & Media Sosial */}
             <div data-reveal-item className="flex flex-col gap-4 md:col-span-3 lg:col-span-3">
               <div className="flex flex-col gap-2.5">
                 <h3 className="w-max border-b border-neutral-800 pb-1.5 text-xs font-semibold tracking-normal text-neutral-300">
@@ -224,7 +262,7 @@ export function Footer({
                   </p>
                 )}
                 {operatingHours && <p className="text-[11px] text-neutral-500">{operatingHours}</p>}
-                {/* CTA WhatsApp Button yang proporsional & elegan */}
+                {/* Tombol CTA WhatsApp Admin */}
                 <a
                   href={waUrl}
                   target="_blank"
@@ -236,7 +274,7 @@ export function Footer({
                 </a>
               </div>
 
-              {/* Keterangan "Ikuti kami di:" */}
+              {/* Tautan Ikon Media Sosial Resmi */}
               <div className="flex flex-col gap-2 pt-1">
                 <span className="text-xs font-medium text-neutral-400">Ikuti kami di:</span>
                 <div className="flex items-center gap-3 text-neutral-400">
@@ -286,7 +324,7 @@ export function Footer({
             </div>
           </div>
 
-          {/* Bottom Bar: Copyright & Locale */}
+          {/* Bilah Bawah Footer: Hak Cipta & Lokasi */}
           <div
             data-reveal="block"
             className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-neutral-900 pt-8 text-xs text-neutral-500 sm:flex-row"
@@ -299,7 +337,7 @@ export function Footer({
         </div>
       </footer>
 
-      {/* Clean Minimalist Informational Modal for Legal & Ticket Guide */}
+      {/* Modal Informasi Legal & Panduan Penonton */}
       {activeModal &&
         (() => {
           const modalInfo = getModalContent(activeModal, seatLockMinutes, vodRentalHours);
@@ -309,17 +347,18 @@ export function Footer({
               aria-modal="true"
               className="fixed inset-0 z-50 flex items-center justify-center p-4"
             >
-              {/* Backdrop */}
+              {/* Backdrop Gelap dengan Blur */}
               <div
                 className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
                 onClick={() => setActiveModal(null)}
               />
 
-              {/* Modal Container */}
+              {/* Kontainer Modal Konten */}
               <div
                 data-lenis-prevent
                 className="relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-neutral-800 bg-neutral-950 p-6 shadow-2xl sm:p-8"
               >
+                {/* Header Modal: Kategori, Judul, dan Tombol Tutup */}
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-sinemus-blue">
@@ -337,12 +376,14 @@ export function Footer({
                   </button>
                 </div>
 
+                {/* Daftar Paragraf Isi Informasi */}
                 <div className="mt-5 space-y-3 text-xs leading-relaxed text-neutral-300 sm:text-sm">
                   {modalInfo.paragraphs.map((p, idx) => (
                     <p key={idx}>{p}</p>
                   ))}
                 </div>
 
+                {/* Footer Modal dengan Tombol Konfirmasi Mengerti */}
                 <div className="mt-6 flex justify-end">
                   <button
                     type="button"

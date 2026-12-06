@@ -1,12 +1,25 @@
+/**
+ * Halaman katalog film streaming VoD (MoviesCataloguePage).
+ * Menampilkan seluruh film VoD dengan fitur pencarian debounced serta filter genre dinamis
+ * yang menggabungkan daftar genre bawaan dan genre dari hasil API.
+ */
+
+// Hook React untuk memoization, state genre, dan ref kontainer
 import React, { useMemo, useState, useRef } from 'react';
+// Ikon antarmuka untuk pencarian, tombol hapus pencarian, loading, dan reset filter
 import { Search, X, Loader2, RotateCcw } from 'lucide-react';
+// Hook pencarian dengan debounce dan animasi scroll reveal
 import { useDebouncedSearch, useScrollReveal } from '@/hooks';
+// Query daftar film VoD, kartu poster film, empty state, dan tipe MovieSummary
 import { useMoviesQuery, MovieCard, EmptyMoviesState, type MovieSummary } from '@/features/movies';
 
+// Kontrak properti halaman katalog film VoD
 export interface MoviesCataloguePageProps {
+  /** Callback navigasi internal SPA ke halaman detail film */
   onNavigate?: (path: string) => void;
 }
 
+// Daftar genre bawaan untuk pilihan filter cepat di katalog film
 const DEFAULT_GENRES = [
   'Semua Genre',
   'Drama',
@@ -22,14 +35,18 @@ const DEFAULT_GENRES = [
   'Sejarah',
 ];
 
+// Komponen halaman katalog film streaming (VoD)
 export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavigate }) => {
+  // Referensi elemen root halaman untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
+  // State genre yang sedang dipilih sebagai filter aktif
   const [selectedGenre, setSelectedGenre] = useState<string>('Semua Genre');
 
   // Headless Debounced Search Hook (350ms delay, min 2 chars, responsif)
   const { inputValue, debouncedQuery, isDebouncing, setInputValue, clearSearch, hasQuery } =
     useDebouncedSearch({ delay: 350, minChars: 2 });
 
+  // Parameter query ter-memoisasi untuk memanggil API daftar film
   const queryParams = useMemo(() => {
     return {
       search: debouncedQuery || undefined,
@@ -37,8 +54,10 @@ export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavi
     };
   }, [debouncedQuery, selectedGenre]);
 
+  // Mengambil data film VoD dari server sesuai filter aktif
   const { data: movies = [], isLoading, isFetching } = useMoviesQuery(queryParams);
 
+  // Memicu animasi scroll reveal ulang saat daftar film atau filter berubah
   useScrollReveal(pageRef, [isLoading, movies.length, selectedGenre, debouncedQuery]);
 
   // Kumpulkan genre unik secara dinamis jika ada genre baru di database
@@ -59,17 +78,21 @@ export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavi
     return combined;
   }, [movies]);
 
+  // Handler navigasi menuju halaman detail film ketika poster dipilih
   const handleSelectMovie = (movie: MovieSummary) => {
     onNavigate?.(`/film/${movie.slug}`);
   };
 
+  // Penanda apakah ada filter genre atau kata kunci pencarian yang sedang aktif
   const hasActiveFilters = selectedGenre !== 'Semua Genre' || hasQuery;
 
+  // Mengembalikan filter genre ke 'Semua Genre' dan mengosongkan pencarian
   const handleResetFilters = () => {
     setSelectedGenre('Semua Genre');
     clearSearch();
   };
 
+  // Indikator status pencarian sedang debounce atau melakukan refetch di background
   const isSearchPending = isDebouncing || (isFetching && !isLoading);
 
   return (
@@ -220,4 +243,5 @@ export const MoviesCataloguePage: React.FC<MoviesCataloguePageProps> = ({ onNavi
   );
 };
 
+// Ekspor default MoviesCataloguePage untuk kemudahan impor halaman katalog film
 export default MoviesCataloguePage;

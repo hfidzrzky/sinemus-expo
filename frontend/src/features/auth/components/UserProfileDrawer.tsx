@@ -1,4 +1,13 @@
+/**
+ * Komponen Drawer Profil Pengguna (UserProfileDrawer).
+ * Menampilkan panel geser samping berisi kartu identitas pengguna, formulir pembaruan nama
+ * dan tanggal lahir, status penguncian nomor WhatsApp, tautan dashboard admin (untuk super_admin),
+ * serta tombol keluar sesi akun.
+ */
+
+// Mengimpor React dan hook useEffect untuk mengontrol penguncian scroll body
 import React, { useEffect } from 'react';
+// Mengimpor ikon-ikon UI dari lucide-react untuk header, field profil, status peran, dan tombol aksi
 import {
   X,
   User as UserIcon,
@@ -12,33 +21,43 @@ import {
   Loader2,
   ExternalLink,
 } from 'lucide-react';
+// Mengimpor hook autentikasi, formulir profil, dan pendeteksi tombol Escape
 import { useAuth, useUserProfileForm, useEscapeKey } from '../hooks';
+// Mengimpor utilitas penggabung class Tailwind dan pengunci scroll body saat drawer terbuka
 import { cn, acquireBodyScrollLock } from '@/lib/utils';
 
+// Mendefinisikan tipe props untuk komponen UserProfileDrawer
 interface UserProfileDrawerProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+// Mengekspor komponen drawer profil akun pengguna
 export function UserProfileDrawer({
   isOpen,
   onClose,
 }: UserProfileDrawerProps): React.JSX.Element | null {
+  // Mengambil data pengguna aktif, fungsi logout, dan pembuka modal pelengkapan WhatsApp
   const { currentUser, logout, openPhoneCompletionModal } = useAuth();
+  // Mengambil state input, indikator perubahan, dan handler simpan dari hook headless form profil
   const { name, setName, birthDate, setBirthDate, isSaving, hasChanges, handleSave } =
     useUserProfileForm();
 
+  // Mengaktifkan penutupan drawer menggunakan tombol Escape
   useEscapeKey(isOpen, onClose);
 
+  // Mengunci scroll halaman belakang saat drawer sedang terbuka
   useEffect(() => {
     if (!isOpen) return;
     return acquireBodyScrollLock();
   }, [isOpen]);
 
+  // Tidak merender drawer apabila sedang tertutup atau data pengguna belum tersedia
   if (!isOpen || !currentUser) return null;
 
   return (
     <div className="animate-fade-in fixed inset-0 z-50 overflow-hidden">
+      {/* Lapisan backdrop gelap di belakang panel drawer; menutup drawer saat diklik */}
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
@@ -46,6 +65,7 @@ export function UserProfileDrawer({
         aria-hidden="true"
       />
 
+      {/* Kontainer panel slide-over dari sisi kanan layar */}
       {/* Slide-over Drawer Panel */}
       <div className="fixed inset-y-0 right-0 flex max-w-full pl-10">
         <aside
@@ -55,8 +75,10 @@ export function UserProfileDrawer({
           aria-modal="true"
           aria-label="Profil Pengguna"
         >
+          {/* Bagian atas drawer: header, kartu avatar, dan formulir edit profil */}
           {/* Top Header */}
           <div className="space-y-6">
+            {/* Baris header judul drawer dan tombol tutup */}
             <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
               <div className="flex items-center gap-2 font-display text-lg font-bold text-white">
                 <UserIcon className="h-5 w-5 text-[#0066FF]" />
@@ -72,6 +94,7 @@ export function UserProfileDrawer({
               </button>
             </div>
 
+            {/* Kartu ringkasan identitas pengguna (avatar/inisial, nama, email, dan lencana peran) */}
             {/* Profile Avatar Card */}
             <div className="flex items-center gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-4">
               {currentUser.avatar_url ? (
@@ -104,8 +127,10 @@ export function UserProfileDrawer({
               </div>
             </div>
 
+            {/* Formulir pembaruan data profil pengguna */}
             {/* Edit Form */}
             <form onSubmit={handleSave} className="space-y-4">
+              {/* Field input Nama Lengkap (dapat diubah) */}
               {/* Nama Lengkap */}
               <div className="space-y-1.5 text-left">
                 <label
@@ -124,6 +149,7 @@ export function UserProfileDrawer({
                 />
               </div>
 
+              {/* Field Email Akun Google (bersifat read-only sesuai aturan autentikasi Google-only) */}
               {/* Email Akun Google */}
               <div className="space-y-1.5 text-left">
                 <label
@@ -147,6 +173,7 @@ export function UserProfileDrawer({
                 </div>
               </div>
 
+              {/* Field Nomor WhatsApp (terkunci permanen setelah diisi, atau tombol pintas lengkapi) */}
               {/* Nomor WhatsApp (Permanen Locked Guard) */}
               <div className="space-y-1.5 text-left">
                 <div className="flex items-center justify-between">
@@ -197,6 +224,7 @@ export function UserProfileDrawer({
                 )}
               </div>
 
+              {/* Field input Tanggal Lahir */}
               {/* Tanggal Lahir */}
               <div className="space-y-1.5 text-left">
                 <label
@@ -220,6 +248,7 @@ export function UserProfileDrawer({
                 </div>
               </div>
 
+              {/* Tombol simpan perubahan — hanya tampil bila ada perubahan nilai pada form */}
               {/* Save Button */}
               {hasChanges && (
                 <button
@@ -243,8 +272,10 @@ export function UserProfileDrawer({
             </form>
           </div>
 
+          {/* Bagian footer drawer: tautan panel admin (khusus super_admin) dan tombol logout */}
           {/* Bottom Footer Actions */}
           <div className="space-y-3 border-t border-neutral-800 pt-6">
+            {/* Tautan cepat menuju Admin Studio Dashboard bagi akun super_admin */}
             {currentUser.role === 'super_admin' && (
               <a
                 href="/admin"
@@ -258,6 +289,7 @@ export function UserProfileDrawer({
               </a>
             )}
 
+            {/* Tombol keluar sesi akun dan menutup drawer */}
             <button
               type="button"
               onClick={() => {

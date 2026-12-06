@@ -1,6 +1,15 @@
+/**
+ * Komponen bilah filter transaksi pesanan admin (pencarian teks, rentang tanggal, preset cepat, kategori produk, status pembayaran, dan ekspor CSV).
+ */
+
+// Pustaka inti React
 import React from 'react';
+// Ikon Lucide untuk kolom pencarian, pembersih teks, kalender, ekspor CSV, reset, dan filter status
 import { Search, X, Calendar, Download, RefreshCw, Filter } from 'lucide-react';
 
+/**
+ * Helper memformat objek Date lokal ke format string tanggal ISO pendek (YYYY-MM-DD).
+ */
 function formatDateYMD(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -8,23 +17,43 @@ function formatDateYMD(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+/**
+ * Properti komponen OrderFilterBar.
+ */
 export interface OrderFilterBarProps {
+  /** Kategori jenis transaksi yang sedang dipilih. */
   selectedType: 'all' | 'ticket' | 'movie_rental';
+  /** Callback saat kategori jenis transaksi berubah. */
   onTypeChange: (type: 'all' | 'ticket' | 'movie_rental') => void;
+  /** Status pembayaran yang sedang difilter. */
   selectedStatus: 'all' | 'pending' | 'paid' | 'expired' | 'failed';
+  /** Callback saat filter status pembayaran berubah. */
   onStatusChange: (status: 'all' | 'pending' | 'paid' | 'expired' | 'failed') => void;
+  /** Kata kunci pencarian Order ID, nama, email, atau nomor WhatsApp. */
   searchTerm: string;
+  /** Callback saat input pencarian berubah. */
   onSearchChange: (search: string) => void;
+  /** Tanggal awal filter rentang waktu (YYYY-MM-DD). */
   startDate: string;
+  /** Callback saat tanggal awal berubah. */
   onStartDateChange: (date: string) => void;
+  /** Tanggal akhir filter rentang waktu (YYYY-MM-DD). */
   endDate: string;
+  /** Callback saat tanggal akhir berubah. */
   onEndDateChange: (date: string) => void;
+  /** Callback untuk mengembalikan seluruh filter ke kondisi default. */
   onResetFilters: () => void;
+  /** Callback untuk mengekspor daftar transaksi terfilter menjadi berkas CSV. */
   onExportCsv: () => void;
+  /** Status apakah proses ekspor CSV sedang berlangsung. */
   isExporting?: boolean;
+  /** Jumlah total pesanan hasil filter saat ini untuk mengontrol ketersediaan tombol ekspor. */
   totalOrdersCount: number;
 }
 
+/**
+ * Bilah filter multifungsi untuk menyaring dan mengekspor data transaksi pesanan admin.
+ */
 export function OrderFilterBar({
   selectedType,
   onTypeChange,
@@ -41,6 +70,7 @@ export function OrderFilterBar({
   isExporting = false,
   totalOrdersCount,
 }: OrderFilterBarProps): React.JSX.Element {
+  // Menandakan apakah terdapat minimal satu filter yang aktif di luar nilai default
   const hasActiveFilters =
     selectedType !== 'all' ||
     selectedStatus !== 'all' ||
@@ -48,6 +78,7 @@ export function OrderFilterBar({
     startDate !== '' ||
     endDate !== '';
 
+  // Menghitung pasangan tanggal awal dan akhir berdasarkan jumlah hari ke belakang
   const getPresetRange = (days: number): { start: string; end: string } => {
     const end = new Date();
     const start = new Date();
@@ -58,6 +89,7 @@ export function OrderFilterBar({
     };
   };
 
+  // Menerapkan preset rentang tanggal cepat atau mengosongkan rentang jika memilih 'all'
   const setPresetDate = (days: number | 'all') => {
     if (days === 'all') {
       onStartDateChange('');
@@ -69,6 +101,7 @@ export function OrderFilterBar({
     onEndDateChange(range.end);
   };
 
+  // Memeriksa apakah tombol preset rentang hari tertentu sedang aktif
   const isPresetActive = (days: number): boolean => {
     const localRange = getPresetRange(days);
     if (startDate === localRange.start && endDate === localRange.end) {
@@ -84,6 +117,7 @@ export function OrderFilterBar({
     return startDate === startUtcStr && endDate === endUtcStr;
   };
 
+  // Menghasilkan kelas CSS tombol preset waktu berdasarkan status aktifnya
   const getPresetButtonClass = (isActive: boolean): string =>
     `rounded-lg border px-2.5 py-1 font-medium transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] ${
       isActive
@@ -91,6 +125,7 @@ export function OrderFilterBar({
         : 'border-transparent text-neutral-400 hover:bg-vercel-elevated hover:text-white'
     }`;
 
+  // Merender kontainer bilah filter pesanan
   return (
     <div className="space-y-4 rounded-2xl border border-neutral-800 bg-vercel-card p-4 sm:p-5">
       {/* Baris 1: Pencarian, Date Picker, & Tombol Export */}
@@ -117,7 +152,7 @@ export function OrderFilterBar({
           )}
         </div>
 
-        {/* Date Range & Export */}
+        {/* Grup pemilih tanggal awal/akhir, tombol ekspor CSV, dan tombol reset filter */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Tanggal Mulai */}
           <div className="flex items-center gap-1 rounded-xl border border-neutral-800 bg-vercel-elevated px-2.5 py-1.5 text-xs text-neutral-300">
@@ -154,7 +189,7 @@ export function OrderFilterBar({
             <span>{isExporting ? 'Mengekspor...' : 'Export CSV'}</span>
           </button>
 
-          {/* Reset Filter Button */}
+          {/* Tombol reset filter apabila ada filter aktif */}
           {hasActiveFilters && (
             <button
               type="button"
@@ -255,7 +290,7 @@ export function OrderFilterBar({
           </button>
         </div>
 
-        {/* Status Settlement Pills (Consistent Midnight Blue Surface + Semantic Status Dot) */}
+        {/* Filter pill status pembayaran (Semua, Paid, Pending, Expired, Failed) */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 flex items-center gap-1 text-[11px] text-neutral-500">
             <Filter className="h-3 w-3" />

@@ -1,8 +1,19 @@
+/**
+ * Provider Context Autentikasi Global (AuthProvider).
+ * Mengelola status sesi login, sinkronisasi token, cache data pengguna, listener sesi kedaluwarsa,
+ * serta visibilitas modal login Google, modal pelengkapan WhatsApp, dan drawer profil.
+ */
+
+// Mengimpor React beserta hook state, efek samping, memoization, dan callback
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+// Mengimpor objek AuthContext yang akan diisi nilainya oleh provider ini
 import { AuthContext } from './auth-context';
 
+// Mengimpor pengakses QueryClient dari TanStack Query untuk memanipulasi cache user
 import { useQueryClient } from '@tanstack/react-query';
+// Mengimpor pustaka notifikasi toast sonner untuk umpan balik aksi autentikasi
 import { toast } from 'sonner';
+// Mengimpor tipe data entitas dan kontrak payload domain Auth
 import type {
   User,
   GoogleAuthResponseData,
@@ -10,33 +21,46 @@ import type {
   AuthModalContextInfo,
   AuthContextValue,
 } from '../types';
+// Mengimpor hook query dan query key untuk data pengguna aktif
 import { useCurrentUserQuery, CURRENT_USER_QUERY_KEY } from '../api/useCurrentUserQuery';
+// Mengimpor hook mutasi untuk verifikasi login Google
 import { useGoogleAuthMutation } from '../api/useGoogleAuthMutation';
+// Mengimpor hook mutasi untuk pembaruan profil pengguna
 import { useUpdateProfileMutation } from '../api/useUpdateProfileMutation';
+// Mengimpor hook mutasi untuk logout dan revokasi token
 import { useLogoutMutation } from '../api/useLogoutMutation';
+// Mengimpor utilitas manajemen token autentikasi di penyimpanan lokal
 import { tokenStorage } from '@/lib/token-storage';
+// Mengimpor helper pemformat pesan error agar ramah dibaca pengguna
 import { getFriendlyErrorMessage } from '@/lib/error-formatter';
 
+// Mendefinisikan tipe props untuk komponen AuthProvider
 interface AuthProviderProps {
   children: React.ReactNode;
 }
 
+// Mengekspor komponen penyedia state autentikasi untuk membungkus pohon komponen aplikasi
 export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element {
   // isAuthenticated adalah SATU-SATUNYA sumber kebenaran apakah user sedang login.
   // Diinisialisasi dari tokenStorage agar state tetap valid setelah page refresh.
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => tokenStorage.hasToken());
 
+  // State untuk mengontrol visibilitas modal login Google beserta konteks pesan opsionalnya
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalContext, setAuthModalContext] = useState<AuthModalContextInfo | null>(null);
+  // State untuk mengontrol visibilitas modal pelengkapan nomor WhatsApp dan tanggal lahir
   const [isPhoneCompletionModalOpen, setIsPhoneCompletionModalOpen] = useState(false);
+  // State untuk mengontrol visibilitas drawer profil pengguna
   const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false);
 
+  // Mengakses instance QueryClient untuk mengelola cache query auth
   const queryClient = useQueryClient();
 
   // Query aktif hanya ketika isAuthenticated = true.
   // Tidak ada localStorage check di dalam hook ini — satu-satunya sumber: isAuthenticated state.
   const { data: currentUser, isLoading: isUserLoading } = useCurrentUserQuery(isAuthenticated);
 
+  // Menginisialisasi hook mutasi untuk login Google, update profil, dan logout
   const googleAuthMutation = useGoogleAuthMutation();
   const updateProfileMutation = useUpdateProfileMutation();
   const logoutMutation = useLogoutMutation();
@@ -54,6 +78,7 @@ export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element
 
   // Session Expired Listener: Dipicu oleh api-client saat menerima HTTP 401 (misal: token 30 hari berakhir)
   useEffect(() => {
+    // Handler untuk mereset state autentikasi dan menutup overlay saat sesi berakhir
     const handleSessionExpired = () => {
       setIsAuthenticated(false);
       queryClient.removeQueries({ queryKey: CURRENT_USER_QUERY_KEY });
@@ -72,6 +97,7 @@ export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element
   // Modal / Drawer handlers
   // ---------------------------------------------------------------------------
 
+  // Membuka modal login Google dengan konteks opsional jika belum ada token aktif
   const openAuthModal = useCallback((contextInfo?: AuthModalContextInfo | React.SyntheticEvent) => {
     // Gunakan tokenStorage.hasToken() sebagai sumber kebenaran sinkron setelah logout()
     if (tokenStorage.hasToken()) {
@@ -87,12 +113,15 @@ export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element
     setIsAuthModalOpen(true);
   }, []);
 
+  // Menutup modal login Google dan mereset konteks pesan
   const closeAuthModal = useCallback(() => {
     setIsAuthModalOpen(false);
     setAuthModalContext(null);
   }, []);
+  // Handler untuk membuka dan menutup modal pelengkapan nomor WhatsApp
   const openPhoneCompletionModal = useCallback(() => setIsPhoneCompletionModalOpen(true), []);
   const closePhoneCompletionModal = useCallback(() => setIsPhoneCompletionModalOpen(false), []);
+  // Handler untuk membuka dan menutup drawer profil pengguna
   const openProfileDrawer = useCallback(() => setIsProfileDrawerOpen(true), []);
   const closeProfileDrawer = useCallback(() => setIsProfileDrawerOpen(false), []);
 
@@ -221,6 +250,7 @@ export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element
   // yang membutuhkan raw token (misal: SSE stream headers) dapat mengaksesnya.
   // ---------------------------------------------------------------------------
 
+  // Menyediakan value memoized untuk menghindari re-render yang tidak perlu pada consumer context
   const value = useMemo<AuthContextValue>(
     () => ({
       currentUser: currentUser ?? null,
@@ -267,6 +297,7 @@ export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element
     ]
   );
 
+  // Membungkus children dengan AuthContext.Provider agar seluruh komponen dapat mengakses state auth
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

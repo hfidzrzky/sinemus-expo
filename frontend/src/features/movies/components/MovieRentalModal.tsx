@@ -1,4 +1,11 @@
+/**
+ * Komponen MovieRentalModal
+ * Modal checkout khusus penyewaan film VoD dengan dukungan kupon promo, Midtrans Snap, dan sinkronisasi status pembayaran aktif.
+ */
+
+// Pustaka React dan hooks untuk state modal, efek keyboard/scroll lock, serta callback stabil
 import React, { useState, useEffect, useCallback } from 'react';
+// Ikon antarmuka modal transaksi dari Lucide React
 import {
   X,
   Film,
@@ -11,22 +18,33 @@ import {
   ArrowRight,
   ShieldCheck,
 } from 'lucide-react';
+// Utilitas notifikasi toast
 import { toast } from 'sonner';
+// Hook TanStack Query untuk invalidasi cache pasca-pembayaran
 import { useQueryClient } from '@tanstack/react-query';
+// Hook autentikasi untuk memeriksa status login dan membuka modal login Google
 import { useAuth } from '@/features/auth';
+// Hook dan tipe dari domain checkout untuk validasi voucher, pembayaran Snap, dan sinkronisasi pesanan
 import {
   useApplyVoucherMutation,
   useSnapPayment,
   useSyncOrderMutation,
   type ApplyVoucherResponseData,
 } from '@/features/checkout';
+// Hook pengaturan publik platform untuk durasi default sewa film VoD
 import { usePublicSettingsQuery } from '@/features/admin';
+// Utilitas penggabungan kelas CSS dan penguncian scroll body saat modal terbuka
 import { cn, acquireBodyScrollLock } from '@/lib/utils';
+// Hook mutasi inisiasi penyewaan film VoD
 import { useRentMovieMutation } from '../api/useRentMovieMutation';
+// Kunci query detail film untuk di-invalidate setelah transaksi berhasil
 import { MOVIE_DETAIL_QUERY_KEY } from '../api/useMovieDetailQuery';
+// Kunci query akses streaming film untuk di-invalidate setelah transaksi berhasil
 import { MOVIE_STREAM_QUERY_KEY } from '../api/useMovieStreamQuery';
+// Tipe data detail lengkap film VoD
 import type { MovieDetail } from '../types';
 
+// Properti komponen MovieRentalModal
 export interface MovieRentalModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -34,35 +52,48 @@ export interface MovieRentalModalProps {
   onRentalSuccess?: (orderId: string) => void;
 }
 
+// Ekspor komponen modal transaksi sewa film VoD
 export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
   isOpen,
   onClose,
   movie,
   onRentalSuccess,
 }) => {
+  // Status autentikasi dan fungsi pembuka modal login Google
   const { isAuthenticated, openAuthModal } = useAuth();
+  // Data pengaturan publik platform untuk mengambil durasi sewa default
   const { data: publicSettings } = usePublicSettingsQuery();
 
+  // Instance QueryClient untuk menyegarkan cache film setelah pembayaran terkonfirmasi
   const queryClient = useQueryClient();
+  // State input kode kupon promo dari pengguna
   const [voucherCodeInput, setVoucherCodeInput] = useState<string>('');
+  // State data kupon promo yang berhasil diterapkan beserta potongan harganya
   const [appliedVoucher, setAppliedVoucher] = useState<ApplyVoucherResponseData | null>(null);
+  // State pesan error ketika validasi kode voucher gagal
   const [voucherError, setVoucherError] = useState<string | null>(null);
+  // State penanda transaksi telah selesai sepenuhnya (menampilkan tampilan sukses)
   const [isSuccessFinished, setIsSuccessFinished] = useState<boolean>(false);
+  // State penanda proses verifikasi handshake status pembayaran ke backend sedang berlangsung
   const [isVerifyingPayment, setIsVerifyingPayment] = useState<boolean>(false);
 
+  // Mutasi untuk memeriksa voucher, memulai transaksi sewa, dan menyinkronkan status pesanan
   const applyVoucherMutation = useApplyVoucherMutation();
   const rentMovieMutation = useRentMovieMutation();
   const syncOrderMutation = useSyncOrderMutation();
 
+  // Durasi akses streaming dalam jam (prioritas per film, fallback pengaturan publik, default 48 jam)
   const rentalDurationHours =
     movie.rental_duration_hours ||
     publicSettings?.business_policies?.vod_rental_duration_hours ||
     48;
 
+  // Perhitungan harga kotor, diskon kupon, dan total tagihan bersih
   const grossAmount = Number(movie.price);
   const discountAmount = appliedVoucher ? Number(appliedVoucher.discount_amount) : 0;
   const netAmount = Math.max(0, appliedVoucher ? Number(appliedVoucher.net_amount) : grossAmount);
 
+  // Fungsi helper pemformat nominal angka ke format Rupiah (IDR)
   const formatCurrency = (val: number): string => {
     return new Intl.NumberFormat('id-ID', {
       style: 'currency',
@@ -145,6 +176,7 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
     },
   });
 
+  // Handler penutup modal yang mereset seluruh state input dan pembayaran (diblokir saat transaksi aktif)
   const handleClose = useCallback(() => {
     if (isPaying || isVerifyingPayment) return;
     setVoucherCodeInput('');
@@ -155,7 +187,7 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
     onClose();
   }, [isPaying, isVerifyingPayment, onClose, resetPaymentState]);
 
-  // Tangani penekanan tombol Escape dan penguncian scroll body
+  // Tangani penekanan tombol Escape dan penguncian scroll body saat modal terbuka
   useEffect(() => {
     if (!isOpen) return;
 
@@ -174,7 +206,7 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
     };
   }, [isOpen, isPaying, handleClose]);
 
-  // Validasi & Terapkan Kupon Voucher
+  // Handler untuk memvalidasi dan menerapkan kode voucher promo ke tagihan sewa film
   const handleApplyVoucher = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanCode = voucherCodeInput.trim().toUpperCase();
@@ -201,13 +233,14 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
     }
   };
 
+  // Handler untuk menghapus kupon promo yang sedang aktif
   const handleRemoveVoucher = () => {
     setAppliedVoucher(null);
     setVoucherCodeInput('');
     setVoucherError(null);
   };
 
-  // Eksekusi Pemesanan & Pemanggilan Snap Midtrans
+  // Handler untuk mengeksekusi pemesanan sewa film dan memanggil popup Snap Midtrans
   const handleProceedPayment = async () => {
     if (!isAuthenticated) {
       toast.info('Login Diperlukan', {
@@ -258,6 +291,7 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
     }
   };
 
+  // Jangan render elemen modal jika prop isOpen bernilai false
   if (!isOpen) return null;
 
   return (
@@ -267,14 +301,14 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
       aria-modal="true"
       aria-labelledby="rental-modal-title"
     >
-      {/* Backdrop */}
+      {/* Lapisan Backdrop Gelap Modal */}
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
         onClick={handleClose}
         aria-hidden="true"
       />
 
-      {/* Modal Container */}
+      {/* Kontainer Utama Modal */}
       <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 shadow-2xl">
         {/* Header Modal */}
         <div className="flex items-center justify-between border-b border-neutral-800/80 px-6 py-4">
@@ -298,7 +332,7 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
           </button>
         </div>
 
-        {/* Content Body */}
+        {/* Badan Konten Modal (Status Verifikasi, Status Sukses, atau Form Sewa) */}
         <div className="space-y-6 p-6">
           {/* Status Sedang Memverifikasi Pembayaran (Handshake Active) */}
           {isVerifyingPayment ? (
@@ -312,6 +346,7 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
               </p>
             </div>
           ) : isSuccessFinished ? (
+            /* Status Pembayaran Berhasil Dikonfirmasi */
             <div className="flex flex-col items-center justify-center space-y-3 py-6 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
                 <CheckCircle2 className="h-8 w-8" />
@@ -324,7 +359,7 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
             </div>
           ) : (
             <>
-              {/* Ringkasan Item Film */}
+              {/* Ringkasan Item Film yang Akan Disewa */}
               <div className="flex items-center gap-4 rounded-xl border border-neutral-800/80 bg-neutral-900/60 p-3.5">
                 <div className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900 sm:w-16">
                   {movie.poster_url ? (
@@ -403,7 +438,7 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
                   )}
                 </div>
 
-                {/* Voucher Success / Error feedback */}
+                {/* Umpan Balik Voucher Berhasil atau Gagal */}
                 {appliedVoucher && (
                   <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-400">
                     <CheckCircle2 className="h-3.5 w-3.5" />
@@ -419,7 +454,7 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
                 )}
               </div>
 
-              {/* Rincian Harga Akses */}
+              {/* Rincian Harga Akses & Potongan Diskon */}
               <div className="space-y-2 rounded-xl border border-neutral-800/80 bg-neutral-900/40 p-4 text-xs sm:text-sm">
                 <div className="flex justify-between text-neutral-400">
                   <span>Tiket Nonton ({rentalDurationHours} Jam)</span>
@@ -437,7 +472,7 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
                 </div>
               </div>
 
-              {/* Jaminan Layanan */}
+              {/* Jaminan Keamanan Layanan Pembayaran */}
               <div className="flex items-center gap-2 text-[11px] text-neutral-400">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-neutral-500" />
                 <span>
@@ -445,7 +480,7 @@ export const MovieRentalModal: React.FC<MovieRentalModalProps> = ({
                 </span>
               </div>
 
-              {/* Tombol Lanjut ke Pembayaran */}
+              {/* Tombol Utama Lanjut ke Pembayaran */}
               <button
                 type="button"
                 disabled={isPaying || rentMovieMutation.isPending}

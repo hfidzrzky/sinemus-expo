@@ -1,9 +1,21 @@
+/**
+ * Komponen visual interaktif denah kursi studio bioskop untuk acara bertipe Assigned Seating.
+ * Menampilkan layar bioskop, matriks kursi per baris (Standard & VIP), status kursi real-time
+ * (tersedia, dipilih, sedang dipesan, terjual), legenda status, dan validasi batas maksimal kursi.
+ */
+
+// Impor React dan hook useMemo untuk optimasi pengelompokan peta kursi
 import React, { useMemo } from 'react';
+// Impor pustaka notifikasi toast dari sonner untuk umpan balik interaksi kursi
 import { toast } from 'sonner';
+// Impor ikon kursi, jam (locked), gembok (preview), dan silang (booked) dari lucide-react
 import { Armchair, Clock, Lock, X } from 'lucide-react';
+// Impor utilitas penggabung class Tailwind (cn)
 import { cn } from '@/lib/utils';
+// Impor tipe data peta kursi dan item kursi individual
 import type { ScheduleSeatMap, SeatItem } from '../types';
 
+// Antarmuka properti untuk komponen SeatGrid
 interface SeatGridProps {
   seatMap: ScheduleSeatMap;
   selectedSeats: SeatItem[];
@@ -14,6 +26,9 @@ interface SeatGridProps {
   previewMessage?: string;
 }
 
+/**
+ * Komponen grid pemilihan kursi studio bioskop dengan dukungan mode pratinjau dan aksesibilitas ARIA.
+ */
 export const SeatGrid: React.FC<SeatGridProps> = ({
   seatMap,
   selectedSeats,
@@ -23,6 +38,7 @@ export const SeatGrid: React.FC<SeatGridProps> = ({
   previewMode = false,
   previewMessage,
 }) => {
+  // Hitung ringkasan ketersediaan kursi: keberadaan kursi VIP, total kursi dijual, dan jumlah tersedia
   const { hasVipSeats, totalSellable, availableCount } = useMemo(() => {
     const seats = seatMap.seats || [];
     let vipFound = false;
@@ -49,6 +65,7 @@ export const SeatGrid: React.FC<SeatGridProps> = ({
     };
   }, [seatMap.seats]);
 
+  // Hitung label harga kursi VIP jika tersedia dan berbeda dari harga reguler
   const vipPriceLabel = useMemo(() => {
     if (!hasVipSeats) return null;
     if (
@@ -61,7 +78,7 @@ export const SeatGrid: React.FC<SeatGridProps> = ({
     return null;
   }, [hasVipSeats, seatMap.vip_ticket_price, seatMap.ticket_price]);
 
-  // Map seats by row
+  // Kelompokkan dan urutkan kursi berdasarkan label baris (row_label) dan kolom grid
   const seatsByRow = useMemo(() => {
     const map = new Map<string, SeatItem[]>();
     seatMap.rows.forEach((row) => {
@@ -86,10 +103,12 @@ export const SeatGrid: React.FC<SeatGridProps> = ({
     return map;
   }, [seatMap]);
 
+  // Set ID kursi yang sedang dipilih pengguna untuk pencarian cepat O(1)
   const selectedSeatIds = useMemo(() => {
     return new Set(selectedSeats.map((s) => s.id));
   }, [selectedSeats]);
 
+  // Tampilkan fallback empty state jika denah kursi studio belum tersedia
   if (!seatMap.seats || seatMap.seats.length === 0) {
     return (
       <div
@@ -111,6 +130,7 @@ export const SeatGrid: React.FC<SeatGridProps> = ({
     );
   }
 
+  // Handler klik kursi dengan validasi mode pratinjau, status kursi, dan batas maksimal kursi
   const handleSeatClick = (seat: SeatItem) => {
     if (previewMode) {
       toast.info(
@@ -268,11 +288,16 @@ export const SeatGrid: React.FC<SeatGridProps> = ({
     </div>
   );
 
+  /**
+   * Fungsi helper untuk merender elemen tombol satu unit kursi atau celah lorong (aisle/disabled).
+   */
   function renderSeatButton(seat: SeatItem) {
+    // Render kotak kosong tak interaktif untuk lorong atau kursi nonaktif
     if (seat.seat_type === 'aisle' || seat.status === 'disabled') {
       return <div key={seat.id} className="h-7 w-7 sm:h-8 sm:w-8" />;
     }
 
+    // Evaluasi status dan kategori kursi untuk menentukan styling dan atribut aksesibilitas
     const isSelected = selectedSeatIds.has(seat.id);
     const isAvailable = seat.status === 'available';
     const isLocked = seat.status === 'locked';

@@ -1,6 +1,17 @@
+/**
+ * Custom Hook Pencarian Ter-debounce (`useDebouncedSearch.ts`)
+ * Mengelola state input pencarian secara responsif di UI sambil menunda pengiriman query
+ * ke backend dengan batas panjang karakter minimum.
+ */
+
+// Hook inti React untuk state input, memoized handler, dan komputasi derivatif
 import { useState, useCallback, useMemo } from 'react';
+// Hook debounce generik untuk menunda propagasi teks input pencarian
 import { useDebounce } from './useDebounce';
 
+/**
+ * Opsi konfigurasi untuk hook `useDebouncedSearch`.
+ */
 export interface UseDebouncedSearchOptions {
   /** Nilai awal input pencarian */
   initialValue?: string;
@@ -10,6 +21,9 @@ export interface UseDebouncedSearchOptions {
   minChars?: number;
 }
 
+/**
+ * Struktur nilai dan kontrol yang dikembalikan oleh `useDebouncedSearch`.
+ */
 export interface UseDebouncedSearchResult {
   /** Nilai string mentah yang terikat langsung ke input UI (responsif instan) */
   inputValue: string;
@@ -32,9 +46,12 @@ export interface UseDebouncedSearchResult {
 export function useDebouncedSearch(
   options: UseDebouncedSearchOptions = {}
 ): UseDebouncedSearchResult {
+  // Ekstrak opsi dengan nilai default untuk initialValue, delay, dan batas minimum karakter
   const { initialValue = '', delay = 350, minChars = 2 } = options;
 
+  // State nilai teks mentah yang langsung ditampilkan pada elemen input
   const [inputValue, setInputValue] = useState<string>(initialValue);
+  // Nilai input setelah melewati jeda debounce
   const rawDebounced = useDebounce<string>(inputValue, delay);
 
   // Normalisasi query:
@@ -55,6 +72,7 @@ export function useDebouncedSearch(
     return trimmedInput !== debouncedQuery;
   }, [inputValue, debouncedQuery]);
 
+  // Handler untuk mengosongkan kotak pencarian secara instan
   const clearSearch = useCallback(() => {
     setInputValue('');
   }, []);

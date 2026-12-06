@@ -1,6 +1,15 @@
+/**
+ * Komponen input tag interaktif berbentuk pil/chip untuk memasukkan daftar string seperti genre atau sutradara.
+ */
+
+// Impor React beserta hook state, ref, dan tipe event keyboard/input
 import React, { useState, useRef, KeyboardEvent, ChangeEvent } from 'react';
+// Impor ikon X dari lucide-react untuk menghapus tag satuan
 import { X } from 'lucide-react';
 
+/**
+ * Properti komponen TagInput untuk daftar tag string dan callback perubahannya.
+ */
 export interface TagInputProps {
   value: string[];
   onChange: (tags: string[]) => void;
@@ -9,6 +18,9 @@ export interface TagInputProps {
   disabled?: boolean;
 }
 
+/**
+ * Komponen input tag yang mendukung penambahan lewat Enter/koma, paste massal, dan hapus dengan Backspace.
+ */
 export const TagInput: React.FC<TagInputProps> = ({
   value = [],
   onChange,
@@ -16,9 +28,12 @@ export const TagInput: React.FC<TagInputProps> = ({
   className = '',
   disabled = false,
 }) => {
+  // State teks yang sedang diketik pada kolom input sebelum dikonversi menjadi tag
   const [inputValue, setInputValue] = useState('');
+  // Referensi elemen input agar klik di area kontainer otomatis memfokuskan pengetikan
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Menambahkan satu tag baru jika tidak kosong dan belum ada dalam daftar
   const addTag = (tagToAdd: string) => {
     const trimmed = tagToAdd.trim();
     if (!trimmed) return;
@@ -27,11 +42,13 @@ export const TagInput: React.FC<TagInputProps> = ({
     }
   };
 
+  // Menghapus tag berdasarkan indeks dari array value
   const removeTag = (indexToRemove: number) => {
     if (disabled) return;
     onChange(value.filter((_, idx) => idx !== indexToRemove));
   };
 
+  // Handler tombol Enter/koma untuk menambah tag dan Backspace untuk menghapus tag terakhir
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (disabled) return;
 
@@ -47,6 +64,7 @@ export const TagInput: React.FC<TagInputProps> = ({
     }
   };
 
+  // Handler perubahan input termasuk pemecahan otomatis saat pengguna menempel teks bertanda koma
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
 
@@ -76,6 +94,7 @@ export const TagInput: React.FC<TagInputProps> = ({
     }
   };
 
+  // Handler saat input kehilangan fokus untuk menyimpan teks sisa menjadi tag
   const handleBlur = () => {
     if (inputValue.trim()) {
       addTag(inputValue);
@@ -90,6 +109,7 @@ export const TagInput: React.FC<TagInputProps> = ({
         disabled ? 'cursor-not-allowed opacity-60' : ''
       } ${className}`}
     >
+      {/* Daftar chip tag yang sudah tersimpan */}
       {value.map((tag, index) => (
         <span
           key={`${tag}-${index}`}
@@ -111,6 +131,7 @@ export const TagInput: React.FC<TagInputProps> = ({
           )}
         </span>
       ))}
+      {/* Kolom input teks untuk menambahkan tag baru */}
       <input
         ref={inputRef}
         type="text"

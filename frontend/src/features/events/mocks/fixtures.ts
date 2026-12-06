@@ -1,5 +1,12 @@
+/**
+ * Berkas data dummy (fixtures) untuk simulasi katalog acara, detail acara, dan denah kursi studio
+ * saat menjalankan aplikasi tanpa backend atau dalam pengujian MSW.
+ */
+
+// Impor tipe data acara, detail acara, peta kursi, dan item kursi dari domain events
 import type { EventSummary, EventDetail, ScheduleSeatMap, SeatItem } from '../types';
 
+// Daftar ringkasan acara tiruan untuk mengisi katalog daftar event di lingkungan mock
 export const MOCK_EVENTS: EventSummary[] = [
   {
     id: 1,
@@ -102,6 +109,7 @@ export const MOCK_EVENTS: EventSummary[] = [
   },
 ];
 
+// Daftar detail lengkap acara tiruan beserta jadwal dan lokasi venue-nya
 export const MOCK_EVENT_DETAILS: EventDetail[] = [
   {
     id: 1,
@@ -384,21 +392,30 @@ export const MOCK_EVENT_DETAILS: EventDetail[] = [
   },
 ];
 
+/**
+ * Fungsi pembangkit denah kursi studio tiruan (mock) berdasarkan ID jadwal.
+ * Menghasilkan susunan baris, kolom, harga tiket, serta beberapa status kursi terjual/terkunci secara realistis.
+ */
 export function generateMockSeatMap(scheduleId: number): ScheduleSeatMap {
+  // Tentukan ukuran kapasitas studio berdasarkan kelompok ID jadwal mock
   const isSaturdayXXI = [1001, 1002].includes(scheduleId);
   const isSundayXXIorCGV = [1003, 1004, 3001].includes(scheduleId);
 
+  // Daftar label baris kursi studio
   const rows = isSaturdayXXI
     ? ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']
     : isSundayXXIorCGV
       ? ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
       : ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
+  // Jumlah kolom kursi per baris
   const cols = isSaturdayXXI ? 14 : isSundayXXIorCGV ? 10 : 8;
   const seats: SeatItem[] = [];
 
+  // Counter ID unik kursi berbasis scheduleId
   let idCounter = scheduleId * 100;
 
+  // Bangkitkan matriks kursi per baris dan kolom
   for (const row of rows) {
     for (let col = 1; col <= cols; col++) {
       idCounter++;
@@ -428,6 +445,7 @@ export function generateMockSeatMap(scheduleId: number): ScheduleSeatMap {
         }
       }
 
+      // Tambahkan objek kursi ke array hasil dengan penanda VIP untuk baris A dan B
       seats.push({
         id: idCounter,
         row_label: row,

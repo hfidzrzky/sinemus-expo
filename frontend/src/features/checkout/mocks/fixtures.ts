@@ -1,8 +1,10 @@
 /**
  * Dummy Fixtures untuk Domain Checkout & Payment
  * Sinkron 100% dengan skema contracts/checkout.contract.json
+ * Menyediakan data simulasi daftar kupon voucher, hasil reservasi kursi, sewa VoD, dan status pembayaran.
  */
 
+// Impor tipe data respons dari domain checkout
 import type {
   ApplyVoucherResponseData,
   PaymentStatusResponseData,
@@ -10,6 +12,7 @@ import type {
   ReserveSeatsResponseData,
 } from '../types';
 
+// Antarmuka struktur data kupon voucher tiruan pada lingkungan mock
 export interface MockVoucherItem {
   code: string;
   discount_type: 'percentage' | 'fixed' | 'slashed_price';
@@ -20,6 +23,7 @@ export interface MockVoucherItem {
   description: string;
 }
 
+// Daftar kode voucher demo yang tersedia untuk simulasi checkout tiket dan VoD
 export const mockVouchersList: MockVoucherItem[] = [
   {
     code: 'CORET25K',
@@ -77,6 +81,7 @@ export const mockVouchersList: MockVoucherItem[] = [
   },
 ];
 
+// Contoh fixture respons reservasi kursi dengan kunci 15 menit
 export const mockReservationFixture: ReserveSeatsResponseData = {
   order_id: 'SNM-TKT-2026-881A',
   snap_token: 'SNAP-MOCK-TKT-2026-881A',
@@ -88,6 +93,7 @@ export const mockReservationFixture: ReserveSeatsResponseData = {
   expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
 };
 
+// Contoh fixture respons ketika kupon voucher berhasil diterapkan
 export const mockVoucherAppliedFixture: ApplyVoucherResponseData = {
   code: 'SINEMUSHEMAT',
   discount_amount: 20000,
@@ -95,6 +101,7 @@ export const mockVoucherAppliedFixture: ApplyVoucherResponseData = {
   description: 'Diskon 20% (Maks. Rp 20.000) untuk seluruh pesanan',
 };
 
+// Contoh fixture respons transaksi sewa film VoD berdurasi 48 jam
 export const mockRentMovieFixture: RentMovieResponseData = {
   order_id: 'SNM-VOD-2026-773C',
   snap_token: 'SNAP-MOCK-VOD-2026-773C',
@@ -105,6 +112,7 @@ export const mockRentMovieFixture: RentMovieResponseData = {
   rental_duration_hours: 48,
 };
 
+// Contoh fixture respons status pembayaran yang telah lunas
 export const mockPaymentStatusFixture: PaymentStatusResponseData = {
   order_id: 'SNM-TKT-2026-881A',
   item_type: 'ticket',

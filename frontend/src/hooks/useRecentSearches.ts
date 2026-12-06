@@ -1,8 +1,20 @@
+/**
+ * Custom Hook Riwayat Pencarian Terakhir (`useRecentSearches.ts`)
+ * Menyimpan, menduplikasi-saring, dan menghapus daftar kata kunci pencarian terakhir
+ * pengguna di `localStorage` dengan pengamanan terhadap error penyimpanan browser.
+ */
+
+// Hook inti React untuk mengelola daftar riwayat, sinkronisasi storage, dan handler memoized
 import { useState, useEffect, useCallback } from 'react';
 
+/** Kunci penyimpanan daftar riwayat pencarian di `localStorage` */
 const STORAGE_KEY = 'sinemus_recent_searches';
+/** Batas jumlah maksimal kata kunci yang disimpan secara default */
 const MAX_RECENT_SEARCHES = 6;
 
+/**
+ * Struktur nilai dan fungsi mutasi yang dikembalikan oleh `useRecentSearches`.
+ */
 export interface UseRecentSearchesReturn {
   /** Daftar riwayat kata kunci pencarian terkini (diurutkan dari yang terbaru) */
   recentSearches: string[];
@@ -19,6 +31,7 @@ export interface UseRecentSearchesReturn {
  * Menggunakan localStorage secara aman (try-catch guard, deduplikasi, batas maksimal item).
  */
 export function useRecentSearches(maxItems: number = MAX_RECENT_SEARCHES): UseRecentSearchesReturn {
+  // State daftar kata kunci yang diinisialisasi secara lazy dari `localStorage`
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
@@ -41,6 +54,7 @@ export function useRecentSearches(maxItems: number = MAX_RECENT_SEARCHES): UseRe
     }
   }, [recentSearches]);
 
+  /** Menambahkan kata kunci baru ke urutan teratas sambil menghapus duplikat lama */
   const addRecentSearch = useCallback(
     (term: string) => {
       const cleaned = term.trim();
@@ -56,12 +70,14 @@ export function useRecentSearches(maxItems: number = MAX_RECENT_SEARCHES): UseRe
     [maxItems]
   );
 
+  /** Menghapus satu kata kunci tertentu dari daftar riwayat (case-insensitive) */
   const removeRecentSearch = useCallback((term: string) => {
     setRecentSearches((prev) =>
       prev.filter((item) => item.toLowerCase() !== term.toLowerCase().trim())
     );
   }, []);
 
+  /** Menghapus seluruh riwayat pencarian dari state maupun `localStorage` */
   const clearRecentSearches = useCallback(() => {
     setRecentSearches([]);
     if (typeof window !== 'undefined') {

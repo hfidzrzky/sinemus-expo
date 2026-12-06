@@ -1,7 +1,17 @@
+/**
+ * Komponen grafik batang bertumpuk (stacked bar chart) untuk memvisualisasikan tren omzet dan volume penjualan tiket event maupun VoD.
+ */
+
+// Impor React dan useState untuk state tooltip item aktif dan filter kategori grafik
 import React, { useState } from 'react';
+// Impor ikon metrik dan kategori dari lucide-react
 import { TrendingUp, Info, Ticket, Film, Layers } from 'lucide-react';
+// Impor tipe data titik tren, tipe metrik, dan periode waktu dasbor
 import type { RevenueTrendDataPoint, DashboardMetricType, DashboardPeriod } from '../../types';
 
+/**
+ * Properti komponen RevenueTrendChart untuk menerima data tren, metrik aktif, periode, dan callback pergantian metrik.
+ */
 export interface RevenueTrendChartProps {
   trends?: RevenueTrendDataPoint[];
   activeMetric?: DashboardMetricType;
@@ -9,6 +19,9 @@ export interface RevenueTrendChartProps {
   onSelectMetric?: (metric: DashboardMetricType) => void;
 }
 
+/**
+ * Data tren bawaan sebagai fallback apabila API tidak mengembalikan titik data tren.
+ */
 const DEFAULT_TRENDS: RevenueTrendDataPoint[] = [
   {
     date: '2026-09-24',
@@ -75,15 +88,20 @@ const DEFAULT_TRENDS: RevenueTrendDataPoint[] = [
   },
 ];
 
+/**
+ * Komponen grafik batang interaktif yang menampilkan komparasi omzet atau jumlah tiket bioskop dan VoD per periode.
+ */
 export function RevenueTrendChart({
   trends = DEFAULT_TRENDS,
   activeMetric = 'revenue',
   period = '7d',
   onSelectMetric,
 }: RevenueTrendChartProps): React.JSX.Element {
+  // State titik data yang sedang di-hover untuk menampilkan tooltip detail dan state filter kategori tampilan
   const [activeItem, setActiveItem] = useState<RevenueTrendDataPoint | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'event' | 'film'>('all');
 
+  // Gunakan data dari props atau fallback ke data default jika kosong
   const rawData = trends && trends.length > 0 ? trends : DEFAULT_TRENDS;
 
   // Normalized data with fallback counts if not populated
@@ -94,6 +112,7 @@ export function RevenueTrendChart({
     vod_rentals_sold: d.vod_rentals_sold ?? Math.max(1, Math.round(d.vod_rental_revenue / 65000)),
   }));
 
+  // Pemetaan kode periode dasbor ke label deskriptif bahasa Indonesia
   const periodLabelMap: Record<DashboardPeriod, string> = {
     today: 'Hari Ini (Per Sesi)',
     '7d': '7 Hari Terakhir',
@@ -158,6 +177,7 @@ export function RevenueTrendChart({
     }
   }
 
+  // Agregasi total omzet dan jumlah tiket selama periode untuk legend dan ringkasan footer
   const totalCinemaRevenue = data.reduce((acc, d) => acc + d.cinema_ticket_revenue, 0);
   const totalVodRevenue = data.reduce((acc, d) => acc + d.vod_rental_revenue, 0);
   const grandTotalRevenue = totalCinemaRevenue + totalVodRevenue;
@@ -165,10 +185,12 @@ export function RevenueTrendChart({
   const totalCinemaTickets = data.reduce((acc, d) => acc + d.cinema_tickets_sold, 0);
   const totalVodTickets = data.reduce((acc, d) => acc + d.vod_rentals_sold, 0);
 
+  // Persentase kontribusi omzet tiket bioskop vs VoD
   const cinemaPercentage =
     grandTotalRevenue > 0 ? Math.round((totalCinemaRevenue / grandTotalRevenue) * 100) : 0;
   const vodPercentage = grandTotalRevenue > 0 ? 100 - cinemaPercentage : 0;
 
+  // Handler pergantian filter tampilan grafik (Semua, Event, atau Film) sekaligus sinkronisasi metrik KPI
   const handleFilterClick = (filter: 'all' | 'event' | 'film') => {
     setCategoryFilter(filter);
     if (filter === 'all' && onSelectMetric) {

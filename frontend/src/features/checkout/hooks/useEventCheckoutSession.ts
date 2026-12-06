@@ -1,24 +1,46 @@
+/**
+ * Custom hook orkestrasi headless untuk seluruh sesi checkout tiket bioskop:
+ * penguncian kursi otomatis (15 menit), penerapan voucher promo, kalkulasi tagihan,
+ * integrasi Midtrans Snap, verifikasi Server-to-Server, pembatalan pesanan, dan cooldown rate limit.
+ */
+
+// Impor React hooks untuk manajemen state, efek samping, ref anti-race-condition, memoization, dan callback
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+// Impor hook useQueryClient dari TanStack Query untuk invalidasi cache pasca pembayaran/pembatalan
 import { useQueryClient } from '@tanstack/react-query';
+// Impor utilitas notifikasi toast dari sonner
 import { toast } from 'sonner';
+// Impor tipe acara, jadwal, kursi, dan kunci cache peta kursi dari domain events
 import {
   type EventDetail,
   type ScheduleItem,
   type SeatItem,
   SCHEDULE_SEATS_QUERY_KEY,
 } from '@/features/events';
+// Impor hook mutasi reservasi kursi dan tipe hasilnya
 import { useReserveSeatsMutation, type ReserveSeatsResult } from '../api/useReserveSeatsMutation';
+// Impor hook mutasi penerapan kode voucher
 import { useApplyVoucherMutation } from '../api/useApplyVoucherMutation';
+// Impor hook mutasi sinkronisasi status order ke server Midtrans
 import { useSyncOrderMutation } from '../api/useSyncOrderMutation';
+// Impor hook mutasi pembatalan order dan pelepasan kunci kursi
 import { useCancelOrderMutation } from '../api/useCancelOrderMutation';
+// Impor hook timer hitung mundur batas waktu pembayaran
 import { useCountdownTimer, type CountdownTimerState } from './useCountdownTimer';
+// Impor hook integrasi Midtrans Snap SDK
 import { useSnapPayment } from './useSnapPayment';
+// Impor query pengaturan publik (biaya layanan dan durasi kunci kursi) dari domain admin
 import { usePublicSettingsQuery } from '@/features/admin';
+// Impor kelas ApiError untuk mendeteksi HTTP 429 rate limiting
 import { ApiError } from '@/lib/api-client';
+// Impor formatter pesan error ramah pengguna
 import { getFriendlyErrorMessage } from '@/lib/error-formatter';
+// Impor hook cooldown saat terkena pembatasan rate limit
 import { useRateLimitCooldown } from '@/hooks';
+// Impor tipe respons voucher dan tahapan proses pembayaran
 import type { ApplyVoucherResponseData, PaymentStage } from '../types';
 
+// Antarmuka parameter masukan untuk hook useEventCheckoutSession
 export interface UseEventCheckoutSessionProps {
   isOpen: boolean;
   event: EventDetail;
@@ -29,6 +51,7 @@ export interface UseEventCheckoutSessionProps {
   onClose?: () => void;
 }
 
+// Antarmuka lengkap nilai kembalian hook useEventCheckoutSession untuk dikonsumsi modal checkout
 export interface UseEventCheckoutSessionReturn {
   // Status & Data
   reservation: ReserveSeatsResult | null;
@@ -76,6 +99,9 @@ export interface UseEventCheckoutSessionReturn {
   isRateLimitCooldownActive: boolean;
 }
 
+/**
+ * Custom hook utama pengelola siklus hidup transaksi checkout tiket acara.
+ */
 export function useEventCheckoutSession({
   isOpen,
   event,
@@ -85,6 +111,7 @@ export function useEventCheckoutSession({
   onPaymentSuccess,
   onClose,
 }: UseEventCheckoutSessionProps): UseEventCheckoutSessionReturn {
+  // Penentu mode tempat duduk dan perhitungan harga satuan reguler/VIP
   const isAssignedSeating = event.seating_type === 'assigned_seating';
   const ticketCount = isAssignedSeating ? selectedSeats.length : gaQuantity;
   const unitPrice = schedule.ticket_price || 0;
@@ -93,12 +120,15 @@ export function useEventCheckoutSession({
       ? schedule.vip_ticket_price
       : unitPrice;
 
+  // Hitung jumlah kursi VIP yang dipilih
   const vipSeatsCount = useMemo(() => {
     return isAssignedSeating ? selectedSeats.filter((s) => s.seat_type === 'vip').length : 0;
   }, [isAssignedSeating, selectedSeats]);
 
+  // Hitung jumlah kursi reguler atau tiket general admission
   const regularSeatsCount = isAssignedSeating ? ticketCount - vipSeatsCount : ticketCount;
 
+  // Hitung subtotal awal sebelum diskon dan biaya layanan berdasarkan jenis kursi terpilih
   const calculatedInitialGross = useMemo(() => {
     if (!isAssignedSeating) {
       return ticketCount * unitPrice;
@@ -127,6 +157,7 @@ export function useEventCheckoutSession({
   const [isSuccessPaid, setIsSuccessPaid] = useState(false);
   const [completedOrderId, setCompletedOrderId] = useState<string | null>(null);
 
+  // Gunakan gross_amount otoritatif dari snapshot reservasi backend jika sudah tersedia
   const initialGrossAmount = reservation?.data.gross_amount ?? calculatedInitialGross;
 
   // Anti-Race Condition & Execution Guard
@@ -138,6 +169,7 @@ export function useEventCheckoutSession({
   const [isSlowNetwork, setIsSlowNetwork] = useState(false);
   const [verificationError, setVerificationError] = useState<string | null>(null);
 
+  // Inisialisasi QueryClient, hooks mutasi API, pengaturan publik, dan cooldown rate limit
   const queryClient = useQueryClient();
   const reserveSeatsMutation = useReserveSeatsMutation();
   const applyVoucherMutation = useApplyVoucherMutation();
@@ -151,6 +183,7 @@ export function useEventCheckoutSession({
     resetCooldown: resetRateLimitCooldown,
   } = useRateLimitCooldown({ defaultSeconds: 60 });
 
+  // Efek pelacak status mount komponen dan pembersihan timer jaringan lambat saat unmount
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
@@ -228,6 +261,7 @@ export function useEventCheckoutSession({
     }
   }, [isOpen, executeReservation]);
 
+  // Handler untuk mencoba ulang reservasi kursi saat terjadi error atau selesai cooldown
   const handleRetryReservation = useCallback(() => {
     if (isRateLimitCooldownActive) {
       return;
@@ -249,6 +283,7 @@ export function useEventCheckoutSession({
     },
   });
 
+  // Ref penunjuk fungsi verifikasi agar dapat diakses oleh callback useSnapPayment tanpa circular dependency
   const performSyncVerificationRef = useRef<(orderId: string) => void>(() => {});
 
   // Integrasi Midtrans Snap
@@ -355,10 +390,12 @@ export function useEventCheckoutSession({
     [syncOrderMutation, queryClient, onPaymentSuccess, setPaymentStage]
   );
 
+  // Perbarui ref performSyncVerificationRef setiap kali fungsi performSyncVerification berubah
   useEffect(() => {
     performSyncVerificationRef.current = performSyncVerification;
   }, [performSyncVerification]);
 
+  // Handler untuk mencoba ulang verifikasi status pembayaran ke server secara manual
   const handleRetrySync = useCallback(() => {
     const orderId = completedOrderId || reservation?.data.order_id;
     if (orderId) {
@@ -400,6 +437,7 @@ export function useEventCheckoutSession({
     );
   };
 
+  // Handler untuk melepas kupon promo yang sedang terpasang dan mereset harga transaksi
   const handleRemoveVoucher = () => {
     setAppliedVoucher(null);
     setVoucherCodeInput('');

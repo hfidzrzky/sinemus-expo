@@ -1,4 +1,12 @@
+/**
+ * @file QuickSearchModal.tsx
+ * Berkas ini mendefinisikan komponen modal pencarian cepat (Quick Search / Command Palette) untuk mencari event bioskop, film VoD, dan lokasi venue.
+ * Mendukung pencarian ter-debounce ke backend, filter tab kategori, penyimpanan riwayat pencarian lokal, dan pintasan keyboard (Cmd/Ctrl+K & ESC).
+ */
+
+// Mengimpor React serta hook useEffect, useMemo, dan useRef untuk manajemen siklus hidup, memoize hasil filter, dan fokus input
 import React, { useEffect, useMemo, useRef } from 'react';
+// Mengimpor ikon pencarian, kategori media, penghapus, dan indikator pemuat dari lucide-react
 import {
   Search,
   Film,
@@ -10,43 +18,72 @@ import {
   Clock,
   Trash2,
 } from 'lucide-react';
+// Mengimpor utilitas penggabungan class Tailwind
 import { cn } from '@/lib/utils';
+// Mengimpor custom hook untuk pencarian ter-debounce dan pengelolaan riwayat pencarian lokal
 import { useDebouncedSearch, useRecentSearches } from '@/hooks';
+// Mengimpor query data event dari public gateway domain events
 import { useEventsQuery } from '@/features/events';
+// Mengimpor query data film dan helper format durasi dari public gateway domain movies
 import { useMoviesQuery, formatMovieDuration } from '@/features/movies';
 
+/**
+ * Properti (props) untuk komponen QuickSearchModal.
+ */
 interface QuickSearchModalProps {
+  /** Menentukan apakah modal pencarian sedang terbuka */
   isOpen: boolean;
+  /** Callback untuk menutup modal pencarian */
   onClose: () => void;
+  /** Callback opsional saat pengguna memilih salah satu item hasil pencarian */
   onSelectResult?: (type: 'movie' | 'event' | 'venue', slugOrId: string | number) => void;
 }
 
+/**
+ * Struktur data terpadu untuk setiap baris item hasil pencarian (Event, Movie, maupun Venue).
+ */
 interface SearchItem {
+  /** Identitas unik item */
   id: string | number;
+  /** Slug unik untuk navigasi halaman detail */
   slug: string;
+  /** Judul utama yang ditampilkan pada baris hasil */
   title: string;
+  /** Informasi pendukung di bawah judul (venue, kota, genre, atau durasi) */
   subtitle: string;
+  /** Jenis entitas item pencarian */
   type: 'movie' | 'event' | 'venue';
+  /** Label kategori item */
   categoryLabel: string;
+  /** Teks badge opsional di sebelah kanan judul */
   badgeText?: string;
+  /** URL poster gambar thumbnail (jika tersedia) */
   imageUrl?: string;
 }
 
+/**
+ * Tipe tab filter kategori di dalam modal pencarian cepat.
+ */
 type FilterTab = 'all' | 'event' | 'movie' | 'venue';
 
+/**
+ * Komponen modal dialog pencarian cepat lintas katalog Sinemus (Film, Event Screening, dan Venue Bioskop).
+ */
 export function QuickSearchModal({
   isOpen,
   onClose,
   onSelectResult,
 }: QuickSearchModalProps): React.JSX.Element | null {
+  // State tab kategori yang sedang dipilih oleh pengguna
   const [activeTab, setActiveTab] = React.useState<FilterTab>('all');
+  // Referensi elemen input pencarian untuk auto-fokus saat modal dibuka atau dibersihkan
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Riwayat Pencarian Terakhir Pengguna (SSOT LocalStorage, Clean & Private)
+  // Riwayat Pencarian Terakhir Pengguna yang disimpan secara privat di LocalStorage (maksimal 6 entri)
   const { recentSearches, addRecentSearch, removeRecentSearch, clearRecentSearches } =
     useRecentSearches(6);
 
-  // Headless Debounced Search Hook (300ms delay, min 2 chars, instant UI responsiveness)
+  // Headless Debounced Search Hook (jeda 300ms, minimal 2 karakter agar efisien dan responsif)
   const {
     inputValue: query,
     debouncedQuery,
@@ -56,28 +93,31 @@ export function QuickSearchModal({
     hasQuery,
   } = useDebouncedSearch({ delay: 300, minChars: 2 });
 
-  // Query backend dengan filter pencarian ter-debounce saat modal terbuka
+  // Parameter kueri event backend yang dimemoisasi berdasarkan kata kunci ter-debounce
   const eventQueryParams = useMemo(() => {
     return debouncedQuery ? { search: debouncedQuery } : undefined;
   }, [debouncedQuery]);
 
+  // Parameter kueri film backend yang dimemoisasi berdasarkan kata kunci ter-debounce
   const movieQueryParams = useMemo(() => {
     return debouncedQuery ? { search: debouncedQuery } : undefined;
   }, [debouncedQuery]);
 
+  // Mengambil daftar event aktif dari API hanya ketika modal sedang terbuka
   const {
     data: realEventsData,
     isLoading: isEventsLoading,
     isFetching: isEventsFetching,
   } = useEventsQuery(eventQueryParams, isOpen);
 
+  // Mengambil daftar film VoD aktif dari API hanya ketika modal sedang terbuka
   const {
     data: realMovies = [],
     isLoading: isMoviesLoading,
     isFetching: isMoviesFetching,
   } = useMoviesQuery(movieQueryParams, isOpen);
 
-  // 1. Ekstraksi Item Event murni (SSOT konsisten 100% dengan Beranda)
+  // 1. Ekstraksi Item Event murni menjadi format SearchItem (SSOT konsisten dengan Beranda)
   const eventItems = useMemo<SearchItem[]>(() => {
     const realEvents = realEventsData?.events ?? [];
     return realEvents.map((e) => ({
@@ -92,7 +132,7 @@ export function QuickSearchModal({
     }));
   }, [realEventsData?.events]);
 
-  // 2. Ekstraksi Item Movie murni
+  // 2. Ekstraksi Item Movie murni menjadi format SearchItem
   const movieItems = useMemo<SearchItem[]>(() => {
     return realMovies.map((m) => {
       const genreText = Array.isArray(m.genre) ? m.genre.join(', ') : m.genre;
@@ -109,7 +149,7 @@ export function QuickSearchModal({
     });
   }, [realMovies]);
 
-  // 3. Ekstraksi Venue unik (Hanya untuk tab Lokasi atau pencarian khusus bioskop/kota)
+  // 3. Ekstraksi Venue unik dari daftar event (untuk tab Lokasi atau pencarian khusus bioskop/kota)
   const venueItems = useMemo<SearchItem[]>(() => {
     const realEvents = realEventsData?.events ?? [];
     const uniqueVenues = new Map<string, SearchItem>();
@@ -130,14 +170,15 @@ export function QuickSearchModal({
     return Array.from(uniqueVenues.values());
   }, [realEventsData?.events]);
 
-  // Tayangan aktif yang benar-benar tayang (Event Screening + Film VoD)
+  // Gabungan tayangan aktif yang benar-benar tayang (Event Screening + Film VoD) tanpa duplikasi venue
   const activeCatalogueItems = useMemo<SearchItem[]>(() => {
     return [...eventItems, ...movieItems];
   }, [eventItems, movieItems]);
 
+  // Kata kunci pencarian yang sudah dirapikan huruf kecil dan spasi pinggirnya
   const trimmedQuery = query.toLowerCase().trim();
 
-  // Hasil filter berdasarkan activeTab dan query pencarian
+  // Daftar hasil pencarian tersaring berdasarkan tab aktif dan kata kunci pengguna
   const filteredResults = useMemo<SearchItem[]>(() => {
     const targetDataset: SearchItem[] =
       activeTab === 'event'
@@ -163,7 +204,7 @@ export function QuickSearchModal({
     });
   }, [activeTab, eventItems, movieItems, venueItems, activeCatalogueItems, trimmedQuery]);
 
-  // Keyboard shortcut listener (Cmd+K / Ctrl+K & ESC)
+  // Listener pintasan keyboard global (Cmd+K / Ctrl+K & ESC) untuk menutup modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -181,7 +222,7 @@ export function QuickSearchModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Focus on open
+  // Otomatis memfokuskan kolom input pencarian beberapa milidetik setelah modal terbuka
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
@@ -191,8 +232,12 @@ export function QuickSearchModal({
     }
   }, [isOpen]);
 
+  // Tidak merender DOM modal bila isOpen bernilai false
   if (!isOpen) return null;
 
+  /**
+   * Menangani pemilihan item hasil pencarian: menyimpan ke riwayat lokal, memicu navigasi, dan menutup modal.
+   */
   const handleSelectItem = (item: SearchItem) => {
     // Simpan ke riwayat pencarian riil (kata kunci ketikan atau judul item yang dipilih)
     if (trimmedQuery) {
@@ -207,22 +252,26 @@ export function QuickSearchModal({
     onClose();
   };
 
+  // Status indikator pemuatan ringan saat sedang debounce atau fetch ulang di latar belakang
   const isSearchPending = isDebouncing || isEventsFetching || isMoviesFetching;
+  // Status skeleton awal apabila belum ada data cache sama sekali saat modal pertama dibuka
   const isLoading =
     (isEventsLoading || isMoviesLoading) && !realEventsData && realMovies.length === 0;
 
   return (
+    // Backdrop dialog layar penuh dengan efek blur yang menutup modal saat area luar diklik
     <div
       role="dialog"
       aria-modal="true"
       className="animate-in fade-in fixed inset-0 z-50 flex items-start justify-center bg-black/80 p-3 pt-12 backdrop-blur-md duration-200 sm:p-6 sm:pt-20"
       onClick={onClose}
     >
+      {/* Kartu kontainer utama modal pencarian (menghentikan propagasi klik agar tidak menutup modal) */}
       <div
         className="animate-in zoom-in-95 flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-neutral-800/90 bg-vercel-card shadow-2xl duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Search Input Bar */}
+        {/* Bilah Input Pencarian Atas */}
         <div className="relative flex shrink-0 items-center border-b border-neutral-800/80 px-4">
           {isSearchPending ? (
             <Loader2 className="h-4.5 w-4.5 shrink-0 animate-spin text-[#0066FF] sm:h-5 sm:w-5" />
@@ -237,6 +286,7 @@ export function QuickSearchModal({
             placeholder="Cari judul film, event bioskop, atau lokasi..."
             className="w-full bg-transparent px-3 py-4 text-xs font-medium text-white outline-none placeholder:text-neutral-500 sm:text-sm"
           />
+          {/* Tombol hapus teks pencarian saat input tidak kosong */}
           {hasQuery && (
             <button
               type="button"
@@ -250,12 +300,13 @@ export function QuickSearchModal({
               <X className="h-4 w-4" />
             </button>
           )}
+          {/* Petunjuk tombol keyboard ESC pada layar desktop */}
           <kbd className="hidden select-none items-center rounded border border-neutral-800 bg-neutral-900 px-2 py-0.5 text-[10px] font-medium text-neutral-400 sm:inline-flex">
             ESC
           </kbd>
         </div>
 
-        {/* Filter Tab Pill Buttons */}
+        {/* Baris Tombol Tab Filter Kategori (Semua, Event Bioskop, Film, Lokasi) */}
         <div className="flex shrink-0 items-center gap-1.5 border-b border-neutral-800/40 bg-vercel-canvas px-4 py-2">
           {(
             [
@@ -281,9 +332,10 @@ export function QuickSearchModal({
           ))}
         </div>
 
-        {/* Body Container */}
+        {/* Kontainer Isi Hasil Pencarian (dapat digulir secara independen dari Lenis) */}
         <div data-lenis-prevent className="vercel-scrollbar flex-1 overflow-y-auto p-2 sm:p-3">
           {isLoading ? (
+            /* Tampilan Skeleton Loading awal saat data belum tersedia */
             <div className="space-y-2 p-3">
               {[1, 2, 3].map((n) => (
                 <div
@@ -299,7 +351,7 @@ export function QuickSearchModal({
               ))}
             </div>
           ) : !trimmedQuery ? (
-            /* TAMPILAN SEBELUM KETIK PENCARIAN (Clean State with Quick Suggestions) */
+            /* TAMPILAN SEBELUM KETIK PENCARIAN (Riwayat Terakhir + Rekomendasi Tayang) */
             <div className="space-y-4 py-2">
               {/* Riwayat Pencarian Terakhir (Hanya tampil jika ada riwayat pencarian riil pengguna) */}
               {recentSearches.length > 0 && (
@@ -318,6 +370,7 @@ export function QuickSearchModal({
                       <span>Hapus Semua</span>
                     </button>
                   </div>
+                  {/* Chip daftar kata kunci riwayat pencarian yang bisa diklik ulang atau dihapus satu per satu */}
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {recentSearches.map((term) => (
                       <div
@@ -373,7 +426,7 @@ export function QuickSearchModal({
               </div>
             </div>
           ) : filteredResults.length === 0 ? (
-            /* Empty State */
+            /* Tampilan Keadaan Kosong ketika kata kunci tidak menemukan kecocokan */
             <div className="py-14 text-center">
               <p className="text-sm font-medium text-neutral-400">
                 Tidak ada hasil untuk &ldquo;{query}&rdquo;
@@ -383,7 +436,7 @@ export function QuickSearchModal({
               </p>
             </div>
           ) : (
-            /* Search Results */
+            /* Daftar Hasil Pencarian yang Cocok */
             <div className="space-y-1">
               {filteredResults.map((item) => (
                 <SearchRowItem
@@ -396,7 +449,7 @@ export function QuickSearchModal({
           )}
         </div>
 
-        {/* Footer info semantik */}
+        {/* Footer Info Semantik Jumlah Hasil & Petunjuk Navigasi */}
         <div className="flex items-center justify-between border-t border-neutral-800/80 bg-vercel-canvas px-4 py-2.5 text-[11px] text-neutral-400">
           <div className="flex items-center gap-2">
             <span>Pencarian Sinemus</span>
@@ -416,7 +469,8 @@ export function QuickSearchModal({
 }
 
 /**
- * Komponen Baris Hasil Pencarian dengan Styling Bersih dan Non-Jarring
+ * Komponen Baris Hasil Pencarian dengan Styling Bersih dan Non-Jarring.
+ * Merender thumbnail poster atau ikon kategori, judul, badge tipe, serta informasi tambahan.
  */
 function SearchRowItem({
   item,
@@ -425,6 +479,7 @@ function SearchRowItem({
   item: SearchItem;
   onSelect: () => void;
 }): React.JSX.Element {
+  // Memilih komponen ikon berdasarkan jenis entitas item (Film, Event, atau Venue)
   const Icon = item.type === 'movie' ? Film : item.type === 'event' ? Calendar : MapPin;
 
   return (
@@ -434,7 +489,7 @@ function SearchRowItem({
       className="group flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-neutral-900/90"
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        {/* Thumbnail / Minimal Monochromatic Icon */}
+        {/* Thumbnail poster atau ikon monokromatik minimal */}
         {item.imageUrl ? (
           <img
             src={item.imageUrl}
@@ -447,7 +502,7 @@ function SearchRowItem({
           </div>
         )}
 
-        {/* Text Details */}
+        {/* Detail Teks Judul, Badge, dan Subjudul */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="truncate text-xs font-semibold text-neutral-100 group-hover:text-white sm:text-sm">
@@ -470,6 +525,7 @@ function SearchRowItem({
         </div>
       </div>
 
+      {/* Ikon panah kanan sebagai indikator baris dapat diklik */}
       <ArrowRight className="ml-2 h-3.5 w-3.5 shrink-0 text-neutral-700 transition-all group-hover:translate-x-0.5 group-hover:text-neutral-300" />
     </button>
   );

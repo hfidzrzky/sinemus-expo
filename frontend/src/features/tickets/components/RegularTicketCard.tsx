@@ -1,24 +1,42 @@
+/**
+ * Komponen RegularTicketCard
+ * Menampilkan kartu e-tiket screening bioskop beserta informasi venue, kursi, status check-in, tombol unduh PDF, dan modal QR.
+ */
+
+// Pustaka React dan useState untuk mengatur buka/tutup modal QR e-tiket
 import React, { useState } from 'react';
+// Ikon QR Code dan Unduh PDF dari Lucide React
 import { QrCode, Download } from 'lucide-react';
+// Utilitas pemformat tanggal dan waktu lokal Indonesia
 import { formatDateIndonesia } from '@/lib/utils';
+// Konstanta salinan teks standar antarmuka pengguna (UI Copy)
 import { UI_COPY } from '@/constants/ui-copy';
+// Tipe data ringkasan tiket
 import type { TicketItem } from '../types';
 
+// Komponen modal penampil QR Code e-tiket
 import { RegularTicketQrModal } from './RegularTicketQrModal';
+// Custom hook pengunduh PDF tiket resmi dari backend
 import { useDownloadTicketPdf } from '../hooks/useDownloadTicketPdf';
 
+// Properti komponen RegularTicketCard
 export interface RegularTicketCardProps {
   ticket: TicketItem;
 }
 
+// Ekspor komponen kartu e-tiket screening reguler
 export const RegularTicketCard: React.FC<RegularTicketCardProps> = ({ ticket }) => {
+  // State pengendali visibilitas modal QR Code e-tiket
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
+  // Hook pengunduh PDF e-tiket dan status proses unduhan
   const { downloadTicketPdf, isDownloading } = useDownloadTicketPdf();
 
+  // Status check-in dan apakah jadwal tayang tiket masih akan datang
   const isCheckedIn = ticket.checkin_status === 'checked_in';
   const isUpcoming = ticket.is_upcoming;
 
+  // Penentuan kelas warna titik indikator, teks status, dan label status e-tiket
   const statusDotClass = isCheckedIn
     ? 'bg-neutral-500'
     : isUpcoming
@@ -35,6 +53,7 @@ export const RegularTicketCard: React.FC<RegularTicketCardProps> = ({ ticket }) 
       ? UI_COPY.TICKETS.STATUS_ACTIVE
       : UI_COPY.TICKETS.STATUS_EXPIRED;
 
+  // Handler untuk memicu pengunduhan file PDF tiket resmi
   const handleDownloadPdf = () => {
     downloadTicketPdf(ticket.order_id);
   };
@@ -45,7 +64,7 @@ export const RegularTicketCard: React.FC<RegularTicketCardProps> = ({ ticket }) 
         data-reveal-item
         className="flex flex-col justify-between gap-4 px-4 py-4 transition-colors hover:bg-neutral-900/50 sm:flex-row sm:items-center sm:px-5 sm:py-5"
       >
-        {/* Left: Poster & Event Metadata */}
+        {/* Bagian Kiri: Poster & Metadata Event (Judul, Venue, Waktu Tayang, Kursi, Kode Tiket) */}
         <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
           <img
             src={ticket.poster_url}
@@ -85,8 +104,9 @@ export const RegularTicketCard: React.FC<RegularTicketCardProps> = ({ ticket }) 
           </div>
         </div>
 
-        {/* Right: Quiet Status & Actions */}
+        {/* Bagian Kanan: Status Tiket & Tombol Aksi (Unduh PDF & Lihat QR) */}
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-2.5">
+          {/* Indikator Status Check-in / Aktif / Kedaluwarsa */}
           <div className="inline-flex items-center gap-1.5 text-xs font-medium">
             <span
               aria-hidden="true"
@@ -95,7 +115,9 @@ export const RegularTicketCard: React.FC<RegularTicketCardProps> = ({ ticket }) 
             <span className={statusTextClass}>{statusLabel}</span>
           </div>
 
+          {/* Kelompok Tombol Aksi */}
           <div className="flex items-center gap-2">
+            {/* Tombol Unduh PDF (Hanya muncul untuk tiket yang akan datang) */}
             {isUpcoming && (
               <button
                 type="button"
@@ -108,6 +130,7 @@ export const RegularTicketCard: React.FC<RegularTicketCardProps> = ({ ticket }) 
               </button>
             )}
 
+            {/* Tombol Pembuka Modal QR Code / Pass Tiket */}
             <button
               type="button"
               onClick={() => setIsQrModalOpen(true)}
@@ -126,7 +149,7 @@ export const RegularTicketCard: React.FC<RegularTicketCardProps> = ({ ticket }) 
         </div>
       </div>
 
-      {/* Pop-up QR Modal */}
+      {/* Modal Pop-up QR Code E-Tiket */}
       <RegularTicketQrModal
         isOpen={isQrModalOpen}
         onClose={() => setIsQrModalOpen(false)}

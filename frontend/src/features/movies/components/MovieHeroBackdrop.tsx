@@ -1,10 +1,22 @@
+/**
+ * Komponen MovieHeroBackdrop
+ * Menampilkan bagian hero film berlatar belakang gambar lebar, poster, metadata film, dan tombol aksi sewa/tonton/trailer.
+ */
+
+// Pustaka React dan useState untuk melacak kegagalan muat gambar backdrop
 import React, { useState } from 'react';
+// Ikon aksi dan metadata dari Lucide React
 import { Play, Film, AlertTriangle, Clock } from 'lucide-react';
+// Hook query pengaturan publik platform untuk durasi sewa dan status freeze VoD
 import { usePublicSettingsQuery } from '@/features/admin';
+// Utilitas penggabungan kelas CSS/Tailwind secara kondisional
 import { cn } from '@/lib/utils';
+// Helper pemformat durasi menit ke format ringkas
 import { formatMovieDuration } from '../utils/formatters';
+// Tipe data detail lengkap film VoD
 import type { MovieDetail } from '../types';
 
+// Properti komponen MovieHeroBackdrop
 export interface MovieHeroBackdropProps {
   movie: MovieDetail;
   onOpenRentalModal: () => void;
@@ -13,6 +25,7 @@ export interface MovieHeroBackdropProps {
   className?: string;
 }
 
+// Ekspor komponen tampilan hero backdrop dan informasi utama film
 export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
   movie,
   onOpenRentalModal,
@@ -20,7 +33,9 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
   onWatchClick,
   className = '',
 }) => {
+  // Ambil pengaturan publik platform (kebijakan durasi sewa & kontrol darurat)
   const { data: publicSettings } = usePublicSettingsQuery();
+  // State penyimpan URL backdrop yang gagal dimuat agar beralih ke fallback poster
   const [failedBackdropUrl, setFailedBackdropUrl] = useState<string | null>(null);
 
   // Derived state: error hanya aktif jika URL yang gagal cocok dengan URL backdrop aktif saat ini
@@ -32,10 +47,10 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
     publicSettings?.business_policies?.vod_rental_duration_hours ||
     48;
 
-  // 2. Emergency Freeze VoD Guard
+  // 2. Penanda apakah penyewaan VoD sedang dibekukan oleh administrator
   const isVodFrozen = Boolean(publicSettings?.emergency_controls?.freeze_vod_rentals);
 
-  // 3. Format harga sewa film
+  // 3. Format harga sewa film ke mata uang Rupiah (IDR)
   const formattedPrice =
     movie.formatted_price ||
     new Intl.NumberFormat('id-ID', {
@@ -47,7 +62,7 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
 
   return (
     <div className={cn('relative w-full overflow-hidden bg-black text-white', className)}>
-      {/* Visual Backdrop 16:9 dengan overlay gradien sinematik */}
+      {/* Visual Backdrop 16:9 dengan overlay gradien sinematik dan fallback ke poster blur */}
       <div className="relative aspect-[16/9] max-h-[520px] w-full overflow-hidden sm:aspect-[21/9]">
         {movie.backdrop_url && !hasBackdropError ? (
           <img
@@ -78,10 +93,10 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent" />
       </div>
 
-      {/* Konten Hero Tumpang Tindih (Poster + Metadata + CTAs) */}
+      {/* Konten Hero Tumpang Tindih (Poster + Metadata + Tombol Aksi) */}
       <div className="relative mx-auto -mt-36 max-w-7xl px-4 pb-10 sm:-mt-48 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:gap-8">
-          {/* Poster Portrait 2:3 */}
+          {/* Poster Portrait 2:3 beserta badge rating usia */}
           <div className="relative aspect-[2/3] w-36 shrink-0 overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900 shadow-2xl sm:w-48 md:w-56">
             {movie.poster_url ? (
               <img
@@ -95,7 +110,7 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
               </div>
             )}
 
-            {/* Age Rating Badge */}
+            {/* Badge Klasifikasi Usia */}
             {movie.age_rating && (
               <div className="absolute left-2.5 top-2.5 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
                 {movie.age_rating}
@@ -105,12 +120,12 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
 
           {/* Kolom Informasi & Aksi */}
           <div className="flex flex-1 flex-col justify-end space-y-4">
-            {/* Judul Utama */}
+            {/* Judul Utama Film */}
             <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
               {movie.title}
             </h1>
 
-            {/* Metadata Badges */}
+            {/* Baris Metadata Badges (Genre, Durasi, Tahun, Rating Usia) */}
             <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-300">
               {movie.genre && (
                 <span className="rounded-md border border-neutral-800 bg-neutral-900/90 px-2.5 py-1 font-medium">
@@ -135,7 +150,7 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
               )}
             </div>
 
-            {/* Emergency Freeze Notice Banner */}
+            {/* Banner Pemberitahuan Pembekuan Darurat VoD */}
             {isVodFrozen && (
               <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300 sm:text-sm">
                 <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
@@ -146,9 +161,9 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
               </div>
             )}
 
-            {/* Action Buttons Row */}
+            {/* Baris Tombol Aksi Utama (Sewa / Nonton / Perpanjang & Trailer) */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              {/* CTA 1: Sewa / Nonton / Sewa Ulang */}
+              {/* CTA 1: Tonton Gratis / Nonton Sekarang / Perpanjang / Sewa Film */}
               {movie.access_model === 'free' ? (
                 <button
                   type="button"
@@ -199,7 +214,7 @@ export const MovieHeroBackdrop: React.FC<MovieHeroBackdropProps> = ({
                 </button>
               )}
 
-              {/* CTA 2: Tonton Trailer (jika ada uid trailer Cloudflare) */}
+              {/* CTA 2: Tonton Trailer (jika ada UID trailer Cloudflare) */}
               {movie.cloudflare_trailer_uid && onOpenTrailerModal && (
                 <button
                   type="button"

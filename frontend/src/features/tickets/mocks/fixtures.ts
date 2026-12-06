@@ -1,5 +1,12 @@
+/**
+ * Mock Fixtures — Domain Tickets
+ * Menyediakan data contoh statis tiket screening bioskop, detail e-tiket, dan daftar film sewa untuk MSW mocking.
+ */
+
+// Tipe data domain tiket dan film sewa untuk menjamin konsistensi struktur mock
 import type { TicketItem, TicketDetail, MyFilmRentalItem } from '../types';
 
+// Daftar mock ringkasan tiket screening pengguna (mencakup tiket aktif, sudah check-in, dan kedaluwarsa)
 export const mockTicketItems: TicketItem[] = [
   {
     id: 1,
@@ -83,6 +90,7 @@ export const mockTicketItems: TicketItem[] = [
   },
 ];
 
+// Kamus mock detail lengkap e-tiket berdasarkan ticket_code
 export const mockTicketDetails: Record<string, TicketDetail> = {
   'TKT-CDS-001': {
     id: 1,
@@ -149,6 +157,7 @@ export const mockTicketDetails: Record<string, TicketDetail> = {
   },
 };
 
+// Daftar mock film VoD yang sedang disewa atau sudah kedaluwarsa milik pengguna
 export const mockFilmRentals: MyFilmRentalItem[] = [
   {
     movie_id: 101,

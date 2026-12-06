@@ -1,19 +1,41 @@
+/**
+ * Komponen pemilih sesi penayangan (Gate Session Picker) untuk menentukan sesi gerbang aktif pada mode Strict Gate Scanner.
+ */
+
+// Hook React untuk state pencarian, filter cakupan waktu, dan memoization pengelompokan jadwal
 import React, { useState, useMemo } from 'react';
+// Ikon Lucide untuk tanggal, jam, lokasi, film, pencarian, tutup modal, dan tanda sesi terpilih
 import { Calendar, Clock, MapPin, Film, Search, X, CheckCircle2 } from 'lucide-react';
+// Tipe item sesi scanner dan status gerbang dari definisi tipe fitur admin
 import type { ScannerSessionItem, ScannerGateStatus } from '../../types';
 
+/**
+ * Properti komponen GateSessionPicker.
+ */
 export interface GateSessionPickerProps {
+  /** Daftar seluruh sesi penayangan yang tersedia untuk dipindai. */
   sessions: ScannerSessionItem[];
+  /** ID sesi yang sedang aktif dipilih saat ini. */
   selectedSessionId: number | null;
+  /** Callback saat petugas memilih salah satu sesi jadwal. */
   onSelectSession: (session: ScannerSessionItem) => void;
+  /** Menampilkan pemilih sesi dalam format modal overlay jika bernilai true. */
   isOpenAsModal?: boolean;
+  /** Callback untuk menutup modal ketika mode modal aktif. */
   onCloseModal?: () => void;
+  /** Menandakan data sesi sedang dimuat dari server. */
   isLoading?: boolean;
+  /** Waktu server ISO-8601 sebagai acuan tunggal pengecekan hari ini (SSOT). */
   serverTime?: string;
 }
 
+/**
+ * Struktur data pengelompokan sesi secara hierarkis: Tanggal -> Daftar Event -> Jadwal.
+ */
 interface GroupedSessions {
+  /** Label tanggal terformat bahasa Indonesia. */
   dateLabel: string;
+  /** Daftar event yang tayang pada tanggal tersebut. */
   events: {
     eventTitle: string;
     eventId: number;
@@ -25,6 +47,7 @@ interface GroupedSessions {
   }[];
 }
 
+// Helper memeriksa apakah waktu tayang sesi jatuh pada hari ini berdasarkan zona waktu Asia/Jakarta dan serverTime
 const isSessionToday = (showTime: string, refDateStr?: string): boolean => {
   try {
     const show = new Date(showTime);
@@ -37,6 +60,7 @@ const isSessionToday = (showTime: string, refDateStr?: string): boolean => {
   }
 };
 
+// Helper memformat timestamp ISO menjadi jam WIB singkat (HH:mm WIB)
 const formatWibTime = (isoString: string): string => {
   try {
     const d = new Date(isoString);
@@ -51,6 +75,7 @@ const formatWibTime = (isoString: string): string => {
   }
 };
 
+// Helper memformat timestamp ISO menjadi tanggal singkat bahasa Indonesia
 const formatWibDate = (isoString: string): string => {
   try {
     const d = new Date(isoString);
@@ -65,6 +90,7 @@ const formatWibDate = (isoString: string): string => {
   }
 };
 
+// Helper menentukan kelas warna badge dan label status gerbang berdasarkan ScannerGateStatus
 const getStatusBadge = (status: ScannerGateStatus) => {
   switch (status) {
     case 'open_now':
@@ -89,6 +115,9 @@ const getStatusBadge = (status: ScannerGateStatus) => {
   }
 };
 
+/**
+ * Komponen daftar pemilihan sesi gerbang screening yang terkelompok per tanggal dan acara.
+ */
 export function GateSessionPicker({
   sessions,
   selectedSessionId,
@@ -98,12 +127,15 @@ export function GateSessionPicker({
   isLoading = false,
   serverTime,
 }: GateSessionPickerProps): React.JSX.Element {
+  // State kata kunci pencarian judul film, studio, atau lokasi venue
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Jumlah sesi yang tayang pada hari ini
   const todayCount = useMemo(() => {
     return sessions.filter((s) => isSessionToday(s.show_time, serverTime)).length;
   }, [sessions, serverTime]);
 
+  // Jumlah sesi yang tayang selain hari ini (mendatang)
   const upcomingCount = useMemo(() => {
     return sessions.filter((s) => !isSessionToday(s.show_time, serverTime)).length;
   }, [sessions, serverTime]);
@@ -113,7 +145,7 @@ export function GateSessionPicker({
     return todayCount > 0 ? 'today' : 'all';
   });
 
-  // Filter berdasarkan pencarian teks dan scope waktu
+  // Menyaring daftar sesi berdasarkan teks pencarian dan tab cakupan waktu terpilih
   const filteredSessions = useMemo(() => {
     return sessions.filter((s) => {
       const matchSearch =
@@ -130,7 +162,7 @@ export function GateSessionPicker({
     });
   }, [sessions, searchQuery, selectedScope, serverTime]);
 
-  // Grouping hierarkis: Tanggal -> Event -> Sesi Jadwal (Zero Repetition)
+  // Mengelompokkan sesi terfilter secara hierarkis: Tanggal -> Event -> Daftar Jadwal terurut jam tayang
   const groupedData: GroupedSessions[] = useMemo(() => {
     const dateMap = new Map<
       string,
@@ -172,7 +204,7 @@ export function GateSessionPicker({
     dateMap.forEach((eventMap, dateLabel) => {
       const events: GroupedSessions['events'] = [];
       eventMap.forEach((evt, eventId) => {
-        // Urutkan jadwal per event berdasarkan jam tayang
+        // Urutkan jadwal per event berdasarkan jam tayang paling awal
         evt.schedules.sort(
           (a, b) => new Date(a.show_time).getTime() - new Date(b.show_time).getTime()
         );
@@ -192,9 +224,10 @@ export function GateSessionPicker({
     return result;
   }, [filteredSessions]);
 
+  // Blok utama isi pemilih sesi yang dapat dirender inline maupun di dalam modal
   const content = (
     <div className="space-y-4">
-      {/* Header Info */}
+      {/* Bagian header judul pemilih sesi dan tombol tutup modal */}
       <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
         <div>
           <h2 className="text-sm font-semibold tracking-tight text-white">
@@ -216,7 +249,7 @@ export function GateSessionPicker({
         )}
       </div>
 
-      {/* Segmented Scope Filter (Semua vs Hari Ini vs Mendatang) */}
+      {/* Filter segmen cakupan waktu (Semua, Hari Ini, Mendatang) */}
       <div className="flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-vercel-elevated p-1">
         <button
           type="button"
@@ -253,7 +286,7 @@ export function GateSessionPicker({
         </button>
       </div>
 
-      {/* Search Bar */}
+      {/* Bilah pencarian sesi apabila jumlah sesi lebih dari 3 */}
       {sessions.length > 3 && (
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-500" />
@@ -267,7 +300,7 @@ export function GateSessionPicker({
         </div>
       )}
 
-      {/* Loading Skeleton */}
+      {/* Skeleton loading saat daftar sesi sedang dimuat */}
       {isLoading && (
         <div className="space-y-3">
           {[1, 2].map((i) => (
@@ -279,7 +312,7 @@ export function GateSessionPicker({
         </div>
       )}
 
-      {/* Empty State */}
+      {/* Tampilan kosong saat tidak ada sesi yang cocok dengan filter */}
       {!isLoading && groupedData.length === 0 && (
         <div className="rounded-2xl border border-neutral-800 bg-vercel-elevated p-6 text-center">
           <Film className="mx-auto mb-2 h-6 w-6 text-neutral-500" />
@@ -303,7 +336,7 @@ export function GateSessionPicker({
         </div>
       )}
 
-      {/* Grouped Lists (Date -> Event -> Session Pills) */}
+      {/* Daftar sesi terkelompok berdasarkan tanggal, event, dan kartu jadwal */}
       {!isLoading && (
         <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
           {groupedData.map((group) => (
@@ -415,6 +448,7 @@ export function GateSessionPicker({
     </div>
   );
 
+  // Membungkus konten dalam dialog modal jika isOpenAsModal aktif
   if (isOpenAsModal) {
     return (
       <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4">
@@ -425,5 +459,6 @@ export function GateSessionPicker({
     );
   }
 
+  // Merender pemilih sesi sebagai kartu inline biasa
   return <div className="rounded-2xl border border-neutral-800 bg-vercel-card p-4">{content}</div>;
 }

@@ -1,30 +1,50 @@
+/**
+ * Halaman katalog jadwal screening dan event bioskop (EventsCataloguePage).
+ * Menyediakan pencarian berbasis debounce serta filter dinamis berdasarkan kota
+ * dan format acara yang diperoleh dari metadata respons API.
+ */
+
+// Hook React untuk memoization, state filter, dan ref kontainer
 import React, { useMemo, useState, useRef } from 'react';
+// Ikon antarmuka untuk pencarian, filter lokasi/format, status kosong, dan loading
 import { Search, MapPin, SlidersHorizontal, AlertCircle, X, Loader2 } from 'lucide-react';
+// Utilitas penggabung class Tailwind secara kondisional
 import { cn } from '@/lib/utils';
+// Hook pencarian dengan debounce dan animasi scroll reveal
 import { useDebouncedSearch, useScrollReveal } from '@/hooks';
+// Komponen kartu event, query daftar event, dan tipe data ringkasan/format event
 import { EventCard, useEventsQuery, type EventSummary, type EventType } from '@/features/events';
 
+// Properti yang diterima halaman katalog event
 interface EventsCataloguePageProps {
+  /** Callback navigasi internal SPA ke detail event */
   onNavigate?: (path: string) => void;
 }
 
+// Komponen halaman katalog jadwal screening & event bioskop
 export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavigate }) => {
+  // Referensi kontainer halaman untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
+  // State filter kota yang sedang dipilih pengguna
   const [selectedCity, setSelectedCity] = useState<string>('Semua Kota');
+  // State filter format acara yang sedang dipilih ('all' atau tipe event tertentu)
   const [selectedFormat, setSelectedFormat] = useState<EventType | 'all'>('all');
 
   // Headless Debounced Search Hook (350ms delay, min 2 chars, instant UI responsiveness)
   const { inputValue, debouncedQuery, isDebouncing, setInputValue, clearSearch, hasQuery } =
     useDebouncedSearch({ delay: 350, minChars: 2 });
 
+  // Mengambil data event sesuai parameter kota, format, dan kata kunci pencarian
   const { data, isLoading, isFetching } = useEventsQuery({
     city: selectedCity,
     event_type: selectedFormat,
     search: debouncedQuery,
   });
 
+  // Daftar event hasil query dengan fallback array kosong
   const events = data?.events ?? [];
 
+  // Memperbarui animasi scroll reveal saat data atau filter aktif berubah
   useScrollReveal(pageRef, [
     isLoading,
     events.length,
@@ -51,18 +71,22 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
     ];
   }, [data?.meta?.available_formats]);
 
+  // Handler navigasi saat salah satu kartu event dipilih
   const handleSelectEvent = (event: EventSummary) => {
     onNavigate?.(`/event/${event.slug}`);
   };
 
+  // Penanda apakah terdapat filter kota, format, atau pencarian yang sedang aktif
   const hasActiveFilters = selectedCity !== 'Semua Kota' || selectedFormat !== 'all' || hasQuery;
 
+  // Mengembalikan seluruh filter kota, format, dan input pencarian ke kondisi awal
   const handleResetFilters = () => {
     setSelectedCity('Semua Kota');
     setSelectedFormat('all');
     clearSearch();
   };
 
+  // Indikator proses pencarian sedang menunggu debounce atau refetch di background
   const isSearchPending = isDebouncing || (isFetching && !isLoading);
 
   return (
@@ -179,6 +203,7 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
       {/* 3. Event Cards Grid */}
       <div>
         {isLoading ? (
+          /* Grid skeleton saat data awal event sedang dimuat */
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <div
@@ -188,6 +213,7 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
             ))}
           </div>
         ) : events.length > 0 ? (
+          /* Grid kartu event hasil pencarian dan filter */
           <div data-reveal-stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (
               <EventCard
@@ -199,6 +225,7 @@ export const EventsCataloguePage: React.FC<EventsCataloguePageProps> = ({ onNavi
             ))}
           </div>
         ) : (
+          /* Tampilan kosong ketika tidak ada jadwal yang cocok dengan filter */
           <div className="space-y-4 rounded-2xl border border-neutral-800 bg-neutral-950 p-8 py-16 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-neutral-900 text-neutral-500">
               <AlertCircle className="h-6 w-6" />

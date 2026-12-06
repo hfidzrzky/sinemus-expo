@@ -1,8 +1,18 @@
+/**
+ * Komponen pemilih jadwal penayangan acara secara hierarkis (Lokasi Venue -> Tanggal -> Studio -> Jam Tayang).
+ * Menangani pemetaan multi-venue, pengelompokan studio per tanggal, serta penandaan jadwal yang habis atau telah lewat.
+ */
+
+// Impor React serta hook useMemo dan useState
 import React, { useMemo, useState } from 'react';
+// Impor ikon peringatan, lokasi, tautan eksternal, dan centang dari lucide-react
 import { AlertCircle, MapPin, ExternalLink, CheckCircle2 } from 'lucide-react';
+// Impor utilitas penggabung class Tailwind (cn)
 import { cn } from '@/lib/utils';
+// Impor tipe data lokasi venue dan jadwal tayang acara
 import type { EventVenueItem, ScheduleItem } from '../types';
 
+// Antarmuka properti untuk komponen ScheduleSelector
 export interface ScheduleSelectorProps {
   venues?: EventVenueItem[];
   schedules: ScheduleItem[];
@@ -15,6 +25,7 @@ export interface ScheduleSelectorProps {
   className?: string;
 }
 
+// Antarmuka internal untuk slot tanggal terformat pada strip pemilih tanggal
 interface DateSlot {
   dateKey: string;
   dayLabel: string;
@@ -22,6 +33,9 @@ interface DateSlot {
   fullDateStr: string;
 }
 
+/**
+ * Komponen pemilih lokasi bioskop, tanggal tayang, studio, dan jam penayangan acara.
+ */
 export const ScheduleSelector: React.FC<ScheduleSelectorProps> = ({
   venues = [],
   schedules = [],
@@ -33,6 +47,7 @@ export const ScheduleSelector: React.FC<ScheduleSelectorProps> = ({
   onSelectSchedule,
   className,
 }) => {
+  // Simpan snapshot waktu saat komponen dirender untuk memvalidasi jadwal yang sudah lewat
   const [currentTimeMs] = useState<number>(() => Date.now());
 
   // 1. Ekstraksi dan Konsolidasi Daftar Venue (Multi-Venue SSOT)
@@ -66,12 +81,13 @@ export const ScheduleSelector: React.FC<ScheduleSelectorProps> = ({
     ];
   }, [venues, schedules]);
 
-  // Venue Aktif Terpilih
+  // Venue Aktif Terpilih (gunakan pilihan pengguna atau fallback ke venue pertama)
   const activeVenueId =
     (selectedVenueId && effectiveVenues.some((v) => v.id === selectedVenueId)
       ? selectedVenueId
       : effectiveVenues[0]?.id) ?? 1;
 
+  // Objek metadata venue aktif berdasarkan activeVenueId
   const activeVenue = useMemo(
     () => effectiveVenues.find((v) => v.id === activeVenueId) || effectiveVenues[0],
     [effectiveVenues, activeVenueId]
@@ -118,7 +134,7 @@ export const ScheduleSelector: React.FC<ScheduleSelectorProps> = ({
     );
   }, [venueSchedules]);
 
-  // Tanggal Aktif Terpilih
+  // Tanggal Aktif Terpilih (gunakan pilihan pengguna atau fallback ke tanggal tersedia pertama)
   const activeDateKey =
     (selectedDate && availableDates.some((d) => d.dateKey === selectedDate)
       ? selectedDate
@@ -175,6 +191,7 @@ export const ScheduleSelector: React.FC<ScheduleSelectorProps> = ({
     return studiosOnDate.find((g) => g.studioName === activeStudioName) || studiosOnDate[0] || null;
   }, [studiosOnDate, activeStudioName]);
 
+  // Tampilkan pemberitahuan jika acara belum memiliki daftar jadwal sama sekali
   if (!schedules || schedules.length === 0) {
     return (
       <div className="flex items-center gap-2 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4 text-xs text-neutral-400">
@@ -184,6 +201,7 @@ export const ScheduleSelector: React.FC<ScheduleSelectorProps> = ({
     );
   }
 
+  // Fungsi helper untuk memformat string ISO waktu tayang menjadi jam lokal WIB (HH:MM WIB)
   const formatTimeSlot = (isoString: string): string => {
     try {
       const date = new Date(isoString);
@@ -200,6 +218,7 @@ export const ScheduleSelector: React.FC<ScheduleSelectorProps> = ({
       {/* 1. LOKASI BIOSKOP / VENUE */}
       <div>
         {effectiveVenues.length > 1 ? (
+          /* Tampilan daftar pilihan multi-venue apabila acara diselenggarakan di >1 lokasi */
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
@@ -263,6 +282,7 @@ export const ScheduleSelector: React.FC<ScheduleSelectorProps> = ({
             </div>
           </div>
         ) : (
+          /* Kartu informasi satu lokasi venue beserta tautan Google Maps jika tersedia */
           activeVenue && (
             <div className="flex items-center justify-between rounded-xl border border-neutral-800/80 bg-neutral-900/40 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -478,6 +498,7 @@ export const ScheduleSelector: React.FC<ScheduleSelectorProps> = ({
             })}
           </div>
         ) : (
+          /* Pesan fallback saat tidak ada jadwal untuk tanggal yang dipilih */
           <div className="rounded-xl border border-dashed border-neutral-800 p-3 text-center text-xs text-neutral-500">
             Tidak ada jadwal penayangan untuk tanggal yang dipilih.
           </div>

@@ -1,4 +1,10 @@
+/**
+ * Komponen sidebar navigasi utama panel admin yang dikelompokkan per domain dan mendukung mode lipat (collapse) serta drawer mobile.
+ */
+
+// Impor React untuk komponen fungsional
 import React from 'react';
+// Impor ikon navigasi menu dan kontrol sidebar dari lucide-react
 import {
   LayoutDashboard,
   Calendar,
@@ -16,8 +22,12 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+// Impor tipe User dari fitur auth untuk menampilkan identitas admin di header sidebar
 import type { User } from '@/features/auth';
 
+/**
+ * Struktur data satu item menu navigasi pada sidebar admin.
+ */
 export interface NavItem {
   name: string;
   path: string;
@@ -26,11 +36,17 @@ export interface NavItem {
   badge?: string;
 }
 
+/**
+ * Struktur data kelompok menu navigasi beserta judul grupnya.
+ */
 export interface NavGroup {
   group: string;
   items: NavItem[];
 }
 
+/**
+ * Properti komponen AdminSidebar untuk kontrol rute aktif, profil admin, dan toggle collapse/mobile drawer.
+ */
 export interface AdminSidebarProps {
   currentPath: string;
   onNavigate: (path: string) => void;
@@ -40,6 +56,9 @@ export interface AdminSidebarProps {
   onToggleCollapse?: () => void;
 }
 
+/**
+ * Sidebar navigasi konsol admin dengan indikator rute aktif, badge status, dan pintasan kembali ke situs penonton.
+ */
 export function AdminSidebar({
   currentPath,
   onNavigate,
@@ -48,11 +67,13 @@ export function AdminSidebar({
   isCollapsed = false,
   onToggleCollapse,
 }: AdminSidebarProps): React.JSX.Element {
+  // Handler klik item navigasi sekaligus menutup drawer mobile jika sedang terbuka
   const handleNav = (path: string) => {
     onNavigate(path);
     if (onCloseMobileMenu) onCloseMobileMenu();
   };
 
+  // Konfigurasi daftar kelompok menu dan sub-rute navigasi panel admin
   const navGroups: NavGroup[] = [
     {
       group: 'UTAMA',
@@ -152,6 +173,7 @@ export function AdminSidebar({
     },
   ];
 
+  // Menentukan apakah item navigasi sedang aktif berdasarkan path saat ini, alias, atau prefix sub-halaman
   const isCurrentActive = (itemPath: string, aliases: string[]) => {
     const basePath = currentPath.split('?')[0];
     if (currentPath === itemPath || basePath === itemPath) return true;

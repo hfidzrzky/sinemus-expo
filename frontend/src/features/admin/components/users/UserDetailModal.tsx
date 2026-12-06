@@ -1,5 +1,12 @@
+/**
+ * Komponen modal dialog untuk menampilkan detail profil akun pengguna, statistik KPI, dan riwayat audit transaksi/akses film.
+ */
+
+// Hook React untuk state tab aktif, timestamp referensi usia, dan efek keyboard/scroll lock
 import React, { useEffect, useState } from 'react';
+// Utilitas pengunci scroll halaman latar belakang saat modal terbuka
 import { acquireBodyScrollLock } from '@/lib/utils';
+// Ikon Lucide untuk profil, status admin, kalender, kontak, riwayat transaksi, film, tiket, dan spinner
 import {
   X,
   User,
@@ -15,29 +22,48 @@ import {
   Clock,
   Tv,
 } from 'lucide-react';
+// Hook query detail pengguna admin berdasarkan ID
 import { useAdminUserDetailQuery } from '../../api';
+// Komponen lencana indikator status penguncian nomor WhatsApp
 import { UserPhoneLockBadge } from './UserPhoneLockBadge';
 
+/**
+ * Properti komponen UserDetailModal.
+ */
 export interface UserDetailModalProps {
+  /** ID pengguna yang akan dilihat detailnya; null jika belum dipilih. */
   userId: number | null;
+  /** Status keterbukaan modal detail pengguna. */
   isOpen: boolean;
+  /** Callback untuk menutup modal. */
   onClose: () => void;
 }
 
+/**
+ * Pilihan jenis tab riwayat pada modal detail pengguna.
+ */
 type TabType = 'all' | 'tickets' | 'movies' | 'access';
 
+/**
+ * Modal audit detail profil akun pengguna, ringkasan KPI, serta daftar riwayat pesanan dan akses VoD aktif.
+ */
 export function UserDetailModal({
   userId,
   isOpen,
   onClose,
 }: UserDetailModalProps): React.JSX.Element | null {
+  // Query data detail lengkap akun pengguna dan riwayat pesanannya
   const { data: user, isLoading, isError } = useAdminUserDetailQuery(userId);
+  // State tab riwayat yang sedang aktif dipilih
   const [activeTab, setActiveTab] = useState<TabType>('all');
+  // Timestamp referensi awal render untuk menghitung usia pengguna secara deterministik
   const [currentTimestamp] = useState(() => Date.now());
 
+  // Efek mengunci scroll halaman belakang dan mendengarkan tombol Escape untuk menutup modal
   useEffect(() => {
     if (!isOpen || !userId) return;
     const releaseLock = acquireBodyScrollLock();
+    // Handler tombol Escape keyboard
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
@@ -50,9 +76,10 @@ export function UserDetailModal({
     };
   }, [isOpen, userId, onClose]);
 
+  // Tidak merender modal jika tertutup atau userId kosong
   if (!isOpen || !userId) return null;
 
-  // Calculate age helper
+  // Helper menghitung usia dan memformat tanggal lahir pengguna ke format Indonesia
   const calculateAge = (birthDateString: string | null): string => {
     if (!birthDateString) return 'Belum diisi';
     const birthDate = new Date(birthDateString);
@@ -67,11 +94,13 @@ export function UserDetailModal({
     })} (${age} tahun)`;
   };
 
+  // Normalisasi daftar riwayat pesanan dan hak akses aktif dari respons user
   const recentOrders = user?.recent_orders ?? [];
   const ticketOrders = user?.recent_ticket_transactions ?? [];
   const movieOrders = user?.recent_movie_transactions ?? [];
   const activeAccessList = user?.active_movie_access ?? [];
 
+  // Ringkasan angka statistik pesanan total, tiket bioskop, dan sewa film VoD
   const totalOrdersCount = user?.total_orders_count ?? recentOrders.length;
   const totalPaidTransactions = user?.total_paid_transactions ?? 0;
 
@@ -81,23 +110,24 @@ export function UserDetailModal({
   const totalMovieOrders = user?.total_movie_orders_count ?? movieOrders.length;
   const paidMovieOrders = user?.paid_movie_orders_count ?? 0;
 
+  // Merender overlay modal detail pengguna
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
+      {/* Lapisan backdrop gelap penutup area utama */}
       <div
         className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Modal Dialog */}
+      {/* Kontainer utama dialog modal */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Profil Pengguna & Audit"
         className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-vercel-card"
       >
-        {/* Header */}
+        {/* Bagian header modal dengan judul dan tombol tutup */}
         <div className="flex items-center justify-between border-b border-neutral-800 bg-vercel-elevated px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-400">
@@ -122,8 +152,9 @@ export function UserDetailModal({
           </button>
         </div>
 
-        {/* Content */}
+        {/* Area konten modal yang dapat digulir */}
         <div data-lenis-prevent className="flex-1 space-y-6 overflow-y-auto p-6 text-xs">
+          {/* Indikator loading saat memuat data detail pengguna */}
           {isLoading && (
             <div className="flex h-56 flex-col items-center justify-center gap-3">
               <Loader2 className="h-7 w-7 animate-spin text-amber-500" />
@@ -131,6 +162,7 @@ export function UserDetailModal({
             </div>
           )}
 
+          {/* Pesan kesalahan jika query detail pengguna gagal */}
           {isError && (
             <div className="flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-red-400">
               <AlertCircle className="h-5 w-5 shrink-0" />
@@ -142,7 +174,7 @@ export function UserDetailModal({
 
           {user && (
             <>
-              {/* Profile Card */}
+              {/* Kartu informasi profil akun, role, WhatsApp terkunci, email OAuth, usia, dan tanggal bergabung */}
               <div className="space-y-4 rounded-xl border border-neutral-800 bg-vercel-elevated p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800/80 pb-3">
                   <div>
@@ -221,7 +253,7 @@ export function UserDetailModal({
                 </div>
               </div>
 
-              {/* KPI Chips */}
+              {/* Grid 4 kartu ringkasan KPI transaksi dan akses aktif */}
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 <div className="rounded-xl border border-neutral-800 bg-vercel-elevated p-3 text-center">
                   <span className="text-[10px] text-neutral-400">Total Transaksi</span>
@@ -259,7 +291,7 @@ export function UserDetailModal({
                 </div>
               </div>
 
-              {/* Transaction History Section with Tabs */}
+              {/* Bagian riwayat transaksi dan akses streaming dengan navigasi tab */}
               <div className="space-y-3">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <h3 className="flex items-center gap-2 font-display text-sm font-bold text-white">
@@ -589,7 +621,7 @@ export function UserDetailModal({
           )}
         </div>
 
-        {/* Footer */}
+        {/* Bagian footer modal dengan tombol tutup */}
         <div className="flex justify-end border-t border-neutral-800 bg-vercel-elevated px-6 py-3.5">
           <button
             type="button"

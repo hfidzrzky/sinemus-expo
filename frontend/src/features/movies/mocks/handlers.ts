@@ -1,9 +1,18 @@
+/**
+ * MSW Mock Handlers — Domain Movies
+ * Mensimulasikan seluruh endpoint API VoD (katalog, detail film, transaksi sewa, dan sesi streaming) secara in-memory.
+ */
+
+// Utilitas Mock Service Worker untuk mencegat permintaan HTTP dan mengembalikan respons JSON
 import { http, HttpResponse } from 'msw';
+// Data fixture statis daftar dan detail film mock
 import { MOCK_MOVIES, MOCK_MOVIE_DETAILS } from './fixtures';
+// Getter state film admin mock untuk menyinkronkan film yang baru diterbitkan di Admin Studio
 import { getAdminMoviesState } from '../../admin/mocks/admin.handler';
+// Tipe data payload sewa, detail film, dan ringkasan film
 import type { MovieRentalPayload, MovieDetail, MovieSummary } from '../types';
 
-// Stateful in-memory rentals storage for interactive mock session
+// Penyimpanan status sewa in-memory yang bersifat stateful selama sesi mock interaktif berjalan
 export const mockUserRentalsState = new Map<number, { rentalExpiresAt: string }>();
 
 // Helper untuk mengambil detail film gabungan (MOCK_MOVIE_DETAILS + adminMoviesState)
@@ -16,6 +25,7 @@ function findMovieDetail(idOrSlug: string | number): MovieDetail | undefined {
     return found;
   }
 
+  // Jika tidak ditemukan di fixture statis, cari di state film dari Admin Studio mock
   const adminMovie = getAdminMoviesState().find(
     (m) => String(m.id) === identifier || m.slug === identifier
   );
@@ -23,6 +33,7 @@ function findMovieDetail(idOrSlug: string | number): MovieDetail | undefined {
     return undefined;
   }
 
+  // Petakan struktur film admin ke format MovieDetail publik
   const isFree = adminMovie.access_model === 'free';
   const price = isFree ? 0 : adminMovie.rental_price;
   const genreString = Array.isArray(adminMovie.genre)
@@ -54,8 +65,9 @@ function findMovieDetail(idOrSlug: string | number): MovieDetail | undefined {
   };
 }
 
+// Kumpulan handler MSW untuk seluruh endpoint API domain film VoD
 export const moviesHandlers = [
-  // 1. Movies: VoD Online Streaming List Mock
+  // 1. Movies: Mock daftar katalog film VoD online streaming dengan filter genre, unggulan, dan pencarian
   http.get('*/api/v1/movies', ({ request }) => {
     const url = new URL(request.url);
     const genre = url.searchParams.get('genre');
@@ -84,6 +96,7 @@ export const moviesHandlers = [
       };
     });
 
+    // Gabungkan fixture film statis dengan film admin yang dipublikasikan tanpa duplikasi ID
     const mergedMap = new Map<number, MovieSummary>();
     for (const m of MOCK_MOVIES) {
       mergedMap.set(m.id, m);
@@ -94,19 +107,23 @@ export const moviesHandlers = [
 
     let filtered = Array.from(mergedMap.values());
 
+    // Terapkan filter genre jika parameter genre bukan 'Semua'
     if (genre && genre !== 'Semua') {
       filtered = filtered.filter((m) => m.genre.toLowerCase().includes(genre.toLowerCase()));
     }
 
+    // Terapkan filter film unggulan jika parameter featured=true
     if (featured === 'true') {
       filtered = filtered.filter((m) => m.is_featured);
     }
 
+    // Terapkan filter pencarian judul film secara case-insensitive
     if (search && search.trim()) {
       const q = search.trim().toLowerCase();
       filtered = filtered.filter((m) => m.title.toLowerCase().includes(q));
     }
 
+    // Kembalikan respons katalog film terpaginasi beserta server_time
     return HttpResponse.json({
       success: true,
       message: 'Katalog film VoD berhasil diambil.',
@@ -123,11 +140,12 @@ export const moviesHandlers = [
     });
   }),
 
-  // 2. Movies: Detail Film VoD by id or slug (Stateful Access Status)
+  // 2. Movies: Mock detail film VoD berdasarkan ID atau slug dengan status akses dinamis
   http.get('*/api/v1/movies/:idOrSlug', ({ params }) => {
     const { idOrSlug } = params;
     const found = findMovieDetail(String(idOrSlug));
 
+    // Kembalikan HTTP 404 jika film tidak ditemukan
     if (!found) {
       return HttpResponse.json(
         {
@@ -139,10 +157,12 @@ export const moviesHandlers = [
       );
     }
 
+    // Tentukan status akses film berdasarkan model gratis atau histori sewa in-memory
     const isFree = found.access_model === 'free';
     const rental = mockUserRentalsState.get(found.id);
     const isRented = !!rental;
 
+    // Susun objek detail film dengan UID video hanya terbuka jika akses aktif atau gratis
     const dynamicDetail: MovieDetail = {
       ...found,
       access_status: isFree ? 'active' : isRented ? 'active' : 'locked',
@@ -158,12 +178,13 @@ export const moviesHandlers = [
     });
   }),
 
-  // 3. Movies: Rent Movie Initiation Mock
+  // 3. Movies: Mock inisiasi sewa film VoD termasuk kalkulasi voucher dan penyimpanan status sewa
   http.post('*/api/v1/movies/:id/rent', async ({ params, request }) => {
     const movieId = Number(params.id);
     const body = ((await request.json().catch(() => ({}))) || {}) as MovieRentalPayload;
 
     const found = findMovieDetail(movieId);
+    // Tolak permintaan jika film tidak ditemukan
     if (!found) {
       return HttpResponse.json(
         {
@@ -175,6 +196,7 @@ export const moviesHandlers = [
       );
     }
 
+    // Tolak penyewaan jika film bertipe akses gratis
     if (found.access_model === 'free') {
       return HttpResponse.json(
         {
@@ -186,7 +208,7 @@ export const moviesHandlers = [
       );
     }
 
-    // Check voucher discount
+    // Hitung potongan harga jika kode voucher promo dimasukkan
     let discountAmount = 0;
     if (body.voucher_code) {
       const code = body.voucher_code.toUpperCase().trim();
@@ -197,12 +219,13 @@ export const moviesHandlers = [
       }
     }
 
+    // Hitung total tagihan bersih, ID pesanan acak, dan waktu kedaluwarsa akses sewa
     const netAmount = Math.max(0, found.price - discountAmount);
     const orderId = `SNM-VOD-2026-${Math.floor(100000 + Math.random() * 900000)}`;
     const rentalDurationHours = found.rental_duration_hours || 48;
     const expiresAt = new Date(Date.now() + rentalDurationHours * 3600 * 1000).toISOString();
 
-    // Set state to active in memory
+    // Simpan status sewa aktif ke dalam penyimpanan memori mock
     mockUserRentalsState.set(movieId, {
       rentalExpiresAt: expiresAt,
     });
@@ -223,11 +246,12 @@ export const moviesHandlers = [
     });
   }),
 
-  // 4. Movies: Stream Access Session (RS256 Signed Token) Mock
+  // 4. Movies: Mock sesi akses streaming (RS256 Signed Token) untuk memutar film VoD
   http.get('*/api/v1/movies/:id/stream', ({ params }) => {
     const movieId = Number(params.id);
     const found = findMovieDetail(movieId);
 
+    // Kembalikan HTTP 404 jika film tidak ada
     if (!found) {
       return HttpResponse.json(
         {
@@ -242,6 +266,7 @@ export const moviesHandlers = [
     const isFree = found.access_model === 'free';
     const rental = mockUserRentalsState.get(movieId);
 
+    // Blokir akses streaming (403) jika film berbayar dan pengguna belum menyewa
     if (!isFree && !rental) {
       return HttpResponse.json(
         {
@@ -253,6 +278,7 @@ export const moviesHandlers = [
       );
     }
 
+    // Hitung sisa waktu sewa dan buat token JWT simulasi untuk URL manifest HLS
     const expiresAt = rental
       ? rental.rentalExpiresAt
       : new Date(Date.now() + 48 * 3600 * 1000).toISOString();

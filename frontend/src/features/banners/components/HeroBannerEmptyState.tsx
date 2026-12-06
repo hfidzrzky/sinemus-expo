@@ -1,12 +1,22 @@
+/**
+ * Komponen tampilan kosong (fallback) untuk Hero Banner.
+ * Ditampilkan pada beranda ketika tidak ada banner aktif dari server, berisi informasi platform dan tombol CTA utama.
+ */
+
+// Mengimpor React untuk deklarasi komponen fungsional
 import React from 'react';
+// Mengimpor ikon-ikon UI dari lucide-react untuk badge editorial dan tombol CTA
 import { Ticket, Film, Clapperboard, ArrowRight } from 'lucide-react';
+// Mengimpor utilitas penggabung class Tailwind secara kondisional
 import { cn } from '@/lib/utils';
 
+// Mendefinisikan dan mengekspor tipe props untuk komponen HeroBannerEmptyState
 export interface HeroBannerEmptyStateProps {
   onNavigate?: (path: string) => void;
   className?: string;
 }
 
+// Mengekspor komponen tampilan hero fallback saat daftar banner kosong
 export const HeroBannerEmptyState: React.FC<HeroBannerEmptyStateProps> = ({
   onNavigate,
   className,
@@ -20,15 +30,18 @@ export const HeroBannerEmptyState: React.FC<HeroBannerEmptyStateProps> = ({
       role="banner"
       aria-label="Sinemus Cinematic Showcase"
     >
+      {/* Lapisan gradasi gelap di bagian bawah agar transisi ke konten halaman mulus */}
       {/* Subtle Scrim Transition to Root Canvas */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black via-black/80 to-transparent sm:h-44"
         aria-hidden="true"
       />
 
+      {/* Kontainer konten hero utama dengan padding aman di bawah navbar */}
       {/* Main Hero Content (Safe Padding for Navbar Top Clearance) */}
       <div className="relative z-20 flex h-full min-h-[420px] flex-col justify-end px-4 pb-8 pt-24 sm:min-h-[480px] sm:px-6 sm:pb-12 sm:pt-28 md:min-h-[540px] md:pb-16 md:pl-16 md:pr-6 lg:min-h-[600px] lg:pb-20 lg:pl-20 lg:pr-8">
         <div className="max-w-2xl space-y-4 sm:space-y-5">
+          {/* Bagian label identitas edisi platform */}
           {/* Editorial Eyebrow */}
           <div className="flex items-center gap-2">
             <Clapperboard className="h-4 w-4 text-sinemus-blue-light" aria-hidden="true" />
@@ -37,6 +50,7 @@ export const HeroBannerEmptyState: React.FC<HeroBannerEmptyStateProps> = ({
             </span>
           </div>
 
+          {/* Blok judul utama dan deskripsi ringkas platform */}
           {/* Headline Typography */}
           <div className="space-y-2.5">
             <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl lg:leading-[1.12]">
@@ -48,8 +62,10 @@ export const HeroBannerEmptyState: React.FC<HeroBannerEmptyStateProps> = ({
             </p>
           </div>
 
+          {/* Kelompok tombol aksi navigasi ke jadwal screening dan katalog VoD */}
           {/* CTA Action Buttons */}
           <div className="flex flex-wrap items-center gap-3 pt-1 sm:pt-2">
+            {/* Tombol CTA primer menuju halaman daftar event screening */}
             <button
               type="button"
               onClick={() => onNavigate?.('/events')}
@@ -63,6 +79,7 @@ export const HeroBannerEmptyState: React.FC<HeroBannerEmptyStateProps> = ({
               />
             </button>
 
+            {/* Tombol CTA sekunder menuju halaman katalog film streaming VoD */}
             <button
               type="button"
               onClick={() => onNavigate?.('/movies')}

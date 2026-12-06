@@ -1,18 +1,38 @@
+/**
+ * Komponen tab formulir pengaturan model akses, tarif sewa, durasi akses aktif, dan status publikasi film VoD.
+ */
+
+// Pustaka inti React
 import React from 'react';
+// Ikon jam dari Lucide untuk field durasi akses sewa
 import { Clock } from 'lucide-react';
+// Hook query pengaturan publik untuk mengambil durasi sewa standar platform
 import { usePublicSettingsQuery } from '../../api';
+// Tipe payload formulir film admin
 import type { CreateMoviePayload } from '../../types';
 
+/**
+ * Properti komponen MovieTabPricing.
+ */
 export interface MovieTabPricingProps {
+  /** Data formulir film saat ini. */
   formData: CreateMoviePayload;
+  /** Callback untuk memperbarui sebagian properti pada formData. */
   onChange: (updates: Partial<CreateMoviePayload>) => void;
 }
 
+/**
+ * Tab formulir konfigurasi monetisasi, tarif sewa, durasi akses, dan visibilitas katalog film.
+ */
 export function MovieTabPricing({ formData, onChange }: MovieTabPricingProps): React.JSX.Element {
+  // Mengambil kebijakan bisnis platform untuk mengetahui durasi sewa default (fallback 48 jam)
   const { data: publicSettings } = usePublicSettingsQuery();
   const defaultRentalHours = publicSettings?.business_policies.vod_rental_duration_hours ?? 48;
+
+  // Merender bagian input tarif sewa, durasi, dan sakelar publikasi
   return (
     <div className="space-y-6">
+      {/* Bagian judul dan deskripsi tab monetisasi */}
       <div>
         <h3 className="font-display text-sm font-bold text-white">
           Model Akses & Tarif Sewa Streaming
@@ -23,7 +43,7 @@ export function MovieTabPricing({ formData, onChange }: MovieTabPricingProps): R
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* Access Model (Hanya 2 model akses: rental dan free) */}
+        {/* Pilihan model akses film (sewa berbayar atau gratis komunal) */}
         <div>
           <label className="block text-xs font-semibold text-neutral-300">
             Model Akses Tonton <span className="text-red-400">*</span>
@@ -48,7 +68,7 @@ export function MovieTabPricing({ formData, onChange }: MovieTabPricingProps): R
           </select>
         </div>
 
-        {/* Rental Price */}
+        {/* Input nominal tarif sewa dalam Rupiah (dinonaktifkan jika model akses gratis) */}
         <div>
           <label className="block text-xs font-semibold text-neutral-300">
             Tarif Sewa (Rp){' '}
@@ -78,7 +98,7 @@ export function MovieTabPricing({ formData, onChange }: MovieTabPricingProps): R
           </span>
         </div>
 
-        {/* Active Rental Duration */}
+        {/* Input durasi masa berlaku hak tonton setelah sewa aktif dalam satuan jam */}
         <div>
           <label className="block text-xs font-semibold text-neutral-300">
             Durasi Akses Sewa (Jam) <span className="text-red-400">*</span>
@@ -116,7 +136,7 @@ export function MovieTabPricing({ formData, onChange }: MovieTabPricingProps): R
           </span>
         </div>
 
-        {/* Switches */}
+        {/* Sakelar status publikasi ke katalog dan sorotan Featured Carousel */}
         <div className="flex flex-wrap gap-6 border-t border-neutral-800/80 pt-4 sm:col-span-2">
           <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-white">
             <input

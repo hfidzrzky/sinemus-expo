@@ -1,4 +1,13 @@
+/**
+ * Halaman Mobile QR Gate Scanner untuk petugas venue (AdminScannerPage).
+ * Mengelola pemindaian QR e-tiket melalui kamera perangkat maupun input kode manual,
+ * validasi ketat per sesi tayang (strict gate), umpan balik audio SFX/suara AI,
+ * serta statistik kehadiran dan riwayat log check-in langsung.
+ */
+
+// React hooks untuk state, efek samping, memoization, callback stabil, dan ref
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+// Ikon antarmuka untuk navigasi, input manual, keamanan, film, refresh, loading, dan kontrol audio
 import {
   ArrowLeft,
   Keyboard,
@@ -10,9 +19,13 @@ import {
   Volume1,
   VolumeX,
 } from 'lucide-react';
+// Klien TanStack Query untuk pembaruan optimistik dan invalidasi cache statistik sesi scanner
 import { useQueryClient } from '@tanstack/react-query';
+// Kelas error terstruktur API untuk memetakan status HTTP 400/404/409/422 dan gangguan jaringan
 import { ApiError } from '@/lib/api-client';
+// Hook animasi scroll reveal pada komponen halaman scanner
 import { useScrollReveal } from '@/hooks';
+// Hook kamera scanner, audio feedback, mutasi validasi QR, query sesi operasional, dan komponen UI scanner
 import {
   useCameraScanner,
   useScannerAudio,
@@ -32,17 +45,27 @@ import {
   type DuplicateCheckinInfo,
 } from '@/features/admin';
 
+// Kontrak properti komponen AdminScannerPage
 export interface AdminScannerPageProps {
+  /** Callback navigasi internal SPA kembali ke dashboard atau kelola event */
   onNavigate: (path: string) => void;
 }
 
+// Komponen utama halaman QR Gate Scanner untuk check-in penonton di venue
 export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.JSX.Element {
+  // Instance QueryClient untuk memperbarui statistik check-in sesi secara real-time
   const queryClient = useQueryClient();
+  // State hasil validasi scan terakhir (success, duplicate, wrong_session, atau invalid)
   const [scanResult, setScanResult] = useState<ScannerScanResult | null>(null);
+  // State teks input manual kode tiket (SNM-TKT-XXXX)
   const [manualCode, setManualCode] = useState('');
+  // State buka/tutup form input manual kode tiket
   const [isManualInputOpen, setIsManualInputOpen] = useState(false);
+  // State ID sesi penayangan yang dipilih petugas secara manual
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
+  // State buka/tutup modal pemilih sesi gerbang (GateSessionPicker)
   const [isSessionPickerOpen, setIsSessionPickerOpen] = useState(false);
+  // State daftar maksimal 5 riwayat check-in berhasil terakhir pada sesi ini
   const [recentLogs, setRecentLogs] = useState<ScannerRecentCheckinItem[]>([]);
 
   // 1. Ambil data sesi screening operasional resmi dari SSOT scanner endpoint
@@ -55,6 +78,7 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
     scope: 'all',
   });
 
+  // Daftar sesi screening ter-memoisasi dengan fallback array kosong
   const sessions = useMemo(() => sessionsData?.sessions ?? [], [sessionsData]);
 
   // Otomatis pilih sesi berstatus open_now, closing_soon, atau sesi terdekat jika belum ada pilihan manual
@@ -72,16 +96,21 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
     return sessions[0] ?? null;
   }, [sessions, selectedSessionId]);
 
+  // Mutasi endpoint validasi QR/kode tiket check-in ke server
   const validateMutation = useValidateTicketQrMutation();
+  // Hook kontrol mode audio umpan balik scanner (Suara AI + SFX, SFX saja, atau senyap)
   const { audioMode, cycleAudioMode, unlockAudio, playFeedback } = useScannerAudio();
+  // Ref pemutar audio agar callback handleValidateHash selalu memanggil fungsi audio terbaru tanpa re-subscribe
   const playFeedbackRef = useRef<(event: ScannerAudioEvent) => void>(() => {});
 
+  // Hook pengelola kamera QR HTML5 dengan cooldown 2 detik antar scan
   const scanner = useCameraScanner({
     viewportElementId: 'gatekeeper-qr-viewport',
     onScan: (hash) => void handleValidateHash(hash),
     cooldownMs: 2000,
   });
 
+  // Menyinkronkan ref playFeedback setiap kali implementasi playFeedback berubah
   useEffect(() => {
     playFeedbackRef.current = playFeedback;
   }, [playFeedback]);
@@ -95,14 +124,18 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Membersihkan kartu hasil scan dan melanjutkan proses decoding kamera
   const handleResetScan = useCallback(() => {
     setScanResult(null);
     scanner.resumeDecoding();
   }, [scanner]);
 
+  // Referensi elemen root untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
+  // Memicu animasi scroll reveal setelah data sesi awal selesai dimuat
   useScrollReveal(pageRef, [isLoadingSessions]);
 
+  // Memvalidasi string hash QR atau kode tiket ke server dan memetakan seluruh skenario hasil check-in
   const handleValidateHash = useCallback(
     async (hash: string) => {
       const trimmed = hash.trim();
@@ -299,6 +332,7 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
     [activeSession, validateMutation, scanner, queryClient]
   );
 
+  // Handler submit form kode tiket manual untuk verifikasi tanpa kamera
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!manualCode.trim()) return;
@@ -416,6 +450,7 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
 
         {/* Live Attendance Stats Header (Tanpa Dropdown Overload) */}
         {!isLoadingSessions && activeSession ? (
+          /* Panel statistik kehadiran langsung & tombol ganti sesi aktif */
           <ScannerLiveStats
             eventTitle={activeSession.event_title}
             checkedInCount={activeSession.checked_in_count}
@@ -429,6 +464,7 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
             onOpenSessionPicker={() => setIsSessionPickerOpen(true)}
           />
         ) : !isLoadingSessions && sessions.length === 0 ? (
+          /* Tampilan kosong ketika tidak ada sesi operasional yang aktif */
           <div className="rounded-2xl border border-neutral-800 bg-vercel-card p-5 text-center">
             <Film className="mx-auto mb-2 h-6 w-6 text-neutral-500" />
             <p className="text-xs font-semibold text-white">Tidak Ada Sesi Operasional Aktif</p>
@@ -455,6 +491,7 @@ export function AdminScannerPage({ onNavigate }: AdminScannerPageProps): React.J
             </div>
           </div>
         ) : (
+          /* Skeleton loading panel statistik sesi */
           <div className="h-28 w-full animate-pulse rounded-2xl border border-neutral-800 bg-vercel-card" />
         )}
 

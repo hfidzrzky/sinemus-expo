@@ -1,9 +1,23 @@
+/**
+ * Halaman editor pembuatan & penyuntingan event screening admin (AdminEventEditorPage).
+ * Mengelola form multi-tab (Info & Media, Lokasi & Jadwal Multi-Venue, dan Denah Kursi Studio),
+ * penyimpanan draf otomatis ke sessionStorage saat buat baru, validasi pre-flight menyeluruh,
+ * serta pratinjau kartu event secara langsung.
+ */
+
+// React hooks untuk state, memoization, efek samping, callback stabil, dan ref
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+// Ikon navigasi kembali dan simpan formulir
 import { ArrowLeft, Save } from 'lucide-react';
+// Notifikasi toast untuk validasi form dan hasil penyimpanan event
 import { toast } from 'sonner';
+// Helper pendeteksi error respons Axios dari backend Laravel
 import { isAxiosError } from 'axios';
+// Formatter pesan error ramah pengguna
 import { getFriendlyErrorMessage } from '@/lib/error-formatter';
+// Hook animasi scroll reveal pada form editor
 import { useScrollReveal } from '@/hooks';
+// Query detail event, mutasi create/update, komponen tiap tab, pratinjau kartu, uploader media, hook tab, dan tipe domain
 import {
   useAdminEventDetailQuery,
   useCreateEventMutation,
@@ -22,11 +36,15 @@ import {
   type StudioSeatMapConfig,
 } from '@/features/admin';
 
+// Kontrak properti komponen AdminEventEditorPage
 export interface AdminEventEditorPageProps {
+  /** ID event yang disunting (opsional: jika tidak ada berarti mode buat event baru) */
   eventId?: number;
+  /** Callback navigasi internal SPA kembali ke daftar event */
   onNavigate: (path: string) => void;
 }
 
+// Nilai awal formulir standar saat membuat event screening baru
 const DEFAULT_EVENT_FORM: CreateEventPayload = {
   title: '',
   slug: '',
@@ -85,22 +103,31 @@ const DEFAULT_EVENT_FORM: CreateEventPayload = {
   ],
 };
 
+// Kontrak properti komponen internal EventEditorForm
 interface EventEditorFormProps {
+  /** Data awal formulir (dari database saat edit atau DEFAULT_EVENT_FORM saat buat baru) */
   initialData: CreateEventPayload;
+  /** ID event jika dalam mode sunting */
   eventId?: number;
+  /** Callback navigasi kembali ke daftar event */
   onNavigate: (path: string) => void;
 }
 
+// Kunci penyimpanan sementara draf form event baru pada sessionStorage browser
 const EVENT_DRAFT_STORAGE_KEY = 'sinemus_admin_event_form_draft';
 
+// Komponen internal pengelola seluruh state, validasi, dan UI tab editor event
 function EventEditorForm({
   initialData,
   eventId,
   onNavigate,
 }: EventEditorFormProps): React.JSX.Element {
+  // Penanda apakah editor berada dalam mode penyuntingan event yang sudah ada
   const isEditMode = Boolean(eventId);
+  // Referensi elemen <form> untuk animasi scroll reveal
   const formRef = useRef<HTMLFormElement>(null);
 
+  // Memicu animasi scroll reveal ketika mode form berubah
   useScrollReveal(formRef, [isEditMode]);
 
   // Inisialisasi form: Jika create mode dan ada draf di sessionStorage, pulihkan draf tersebut
@@ -213,6 +240,7 @@ function EventEditorForm({
     return initialMaps;
   });
 
+  // State kunci studio yang sedang disunting pada tab Denah Kursi
   const [selectedStudioKey, setSelectedStudioKey] = useState<string>('0__Studio 1');
 
   // Dynamic Tabs based on seating_type SSOT: General Admission excludes seat map
@@ -230,6 +258,7 @@ function EventEditorForm({
     ];
   }, [formData.seating_type]);
 
+  // Hook pengelola navigasi antar-tab formulir
   const { activeTab, setActiveTab, goToNextTab, goToPreviousTab, hasNext, hasPrevious } =
     useMultiTabForm(tabs, 'info');
 
@@ -240,6 +269,7 @@ function EventEditorForm({
     }
   }, [formData.seating_type, activeTab, setActiveTab]);
 
+  // Memperbarui konfigurasi denah kursi studio tertentu sekaligus menyinkronkan kapasitas & harga VIP ke jadwal terkait
   const handleSeatConfigChange = useCallback((studioKey: string, config: StudioSeatMapConfig) => {
     setStudioSeatMaps((prev) => {
       const existing = prev[studioKey];
@@ -306,6 +336,7 @@ function EventEditorForm({
     });
   }, []);
 
+  // Menyalin konfigurasi denah kursi dan kapasitas ke seluruh studio lain yang belum terkunci
   const handleApplyToAllStudios = useCallback(
     (capacity: number, config: StudioSeatMapConfig) => {
       setStudioSeatMaps((prev) => {
@@ -346,6 +377,7 @@ function EventEditorForm({
     [formData.venues]
   );
 
+  // Berpindah langsung ke tab Denah Kursi dan memilih studio yang diklik dari tab Venue
   const handleNavigateToStudioSeatMap = useCallback(
     (studioKey: string) => {
       setSelectedStudioKey(studioKey);
@@ -354,15 +386,19 @@ function EventEditorForm({
     [setActiveTab]
   );
 
+  // Mutasi API untuk membuat event baru atau memperbarui event yang ada
   const createMutation = useCreateEventMutation();
   const updateMutation = useUpdateEventMutation(eventId);
 
+  // Indikator status penyimpanan formulir sedang berlangsung
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
+  // Memperbarui sebagian properti pada state formData
   const handleUpdateField = (updates: Partial<CreateEventPayload>) => {
     setFormData((prev) => ({ ...prev, ...updates }));
   };
 
+  // Validasi lengkap multi-tab, sanitasi payload, dan pengiriman data event ke backend
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -758,10 +794,12 @@ function EventEditorForm({
             className="rounded-2xl border border-neutral-800 bg-vercel-card p-4 sm:p-6"
           >
             {activeTab === 'info' && (
+              /* Tab 1: Informasi dasar film, sinopsis, genre, dan jendela penjualan */
               <EventTabInfo formData={formData} onChange={handleUpdateField} />
             )}
 
             {activeTab === 'venue' && (
+              /* Tab 2: Pengaturan multi-venue, studio, dan slot jadwal penayangan */
               <EventTabVenue
                 formData={formData}
                 onChange={handleUpdateField}
@@ -771,6 +809,7 @@ function EventEditorForm({
             )}
 
             {activeTab === 'seatmap' && formData.seating_type === 'assigned_seating' && (
+              /* Tab 3: Editor visual denah kursi studio (VIP, lorong, kursi nonaktif) */
               <EventTabSeatMapBuilder
                 venues={formData.venues}
                 selectedStudioKey={selectedStudioKey}
@@ -816,6 +855,7 @@ function EventEditorForm({
         {/* Right Sticky Upload Studio & Preview (5 Cols) */}
         <div data-reveal className="space-y-5 lg:col-span-5">
           <div className="sticky top-6 space-y-5">
+            {/* Kartu unggah aset poster dan backdrop event */}
             <AdminMediaUploadCard
               posterUrl={formData.poster_url || null}
               backdropUrl={formData.backdrop_url || null}
@@ -826,6 +866,7 @@ function EventEditorForm({
               assetTypePrefix="event"
             />
 
+            {/* Pratinjau langsung tampilan kartu event di halaman publik */}
             <EventLivePreviewCard formData={formData} />
           </div>
         </div>
@@ -834,17 +875,21 @@ function EventEditorForm({
   );
 }
 
+// Komponen pembungkus halaman AdminEventEditorPage yang memuat data event jika berada di mode edit
 export function AdminEventEditorPage({
   eventId,
   onNavigate,
 }: AdminEventEditorPageProps): React.JSX.Element {
+  // Penanda mode edit berdasarkan keberadaan prop eventId
   const isEditMode = Boolean(eventId);
 
+  // Mengambil detail event dari API ketika mode edit aktif
   const { data: existingEvent, isLoading: isFetchingEvent } = useAdminEventDetailQuery(
     eventId,
     isEditMode
   );
 
+  // Tampilan loading saat data event yang akan disunting masih diambil
   if (isEditMode && isFetchingEvent) {
     return (
       <div className="py-20 text-center text-xs text-neutral-400">
@@ -854,6 +899,7 @@ export function AdminEventEditorPage({
     );
   }
 
+  // Menyiapkan data awal formulir (DEFAULT_EVENT_FORM untuk buat baru atau hasil mapping existingEvent untuk edit)
   let initialData: CreateEventPayload = DEFAULT_EVENT_FORM;
 
   if (existingEvent) {

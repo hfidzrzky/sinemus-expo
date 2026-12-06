@@ -1,7 +1,16 @@
+/**
+ * Komponen EmptyMoviesState
+ * Menampilkan tampilan status kosong saat katalog film VoD belum tersedia atau hasil filter tidak ditemukan.
+ */
+
+// Pustaka React untuk mendefinisikan komponen fungsional
 import React from 'react';
+// Ikon dekoratif dan penunjuk aksi dari Lucide React
 import { Film, Ticket, ArrowRight } from 'lucide-react';
+// Utilitas penggabungan kelas CSS/Tailwind secara kondisional
 import { cn } from '@/lib/utils';
 
+// Properti konfigurasi untuk komponen EmptyMoviesState
 export interface EmptyMoviesStateProps {
   title?: string;
   description?: string;
@@ -10,6 +19,7 @@ export interface EmptyMoviesStateProps {
   className?: string;
 }
 
+// Ekspor komponen UI state kosong untuk bagian katalog film streaming
 export const EmptyMoviesState: React.FC<EmptyMoviesStateProps> = ({
   title = 'Katalog Film Segera Hadir',
   description = 'Kurasi karya film independen dan rilisan orisinal festival sedang dipersiapkan untuk penayangan digital legal beresolusi tinggi.',
@@ -19,6 +29,7 @@ export const EmptyMoviesState: React.FC<EmptyMoviesStateProps> = ({
 }) => {
   return (
     <div className={cn('space-y-3 sm:space-y-4', className)}>
+      {/* Header Seksi Katalog Film (Opsional) */}
       {showSectionHeader && (
         <div className="flex items-end justify-between px-1">
           <div className="space-y-0.5">
@@ -32,19 +43,24 @@ export const EmptyMoviesState: React.FC<EmptyMoviesStateProps> = ({
         </div>
       )}
 
+      {/* Kartu Utama Informasi Katalog Kosong & Tombol Navigasi ke Jadwal Bioskop */}
       <div className="rounded-2xl border border-neutral-800 bg-vercel-card p-6 text-center sm:p-10">
         <div className="flex flex-col items-center">
+          {/* Ikon Film */}
           <Film className="h-8 w-8 text-neutral-400 sm:h-9 sm:w-9" aria-hidden="true" />
 
+          {/* Judul Status Kosong */}
           <h4 className="mt-3 font-display text-sm font-bold tracking-tight text-white sm:text-base md:text-lg">
             {title}
           </h4>
+          {/* Deskripsi Tambahan */}
           {description && (
             <p className="mx-auto mt-1.5 max-w-lg text-xs leading-relaxed text-neutral-400 sm:text-sm sm:leading-relaxed">
               {description}
             </p>
           )}
 
+          {/* Tombol Aksi Eksplorasi Jadwal Screening Bioskop */}
           {onExploreEvents && (
             <button
               type="button"

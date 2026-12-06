@@ -1,5 +1,12 @@
+/**
+ * Komponen panel drawer samping (side drawer) untuk melihat audit detail transaksi pesanan tiket bioskop maupun sewa film VoD.
+ */
+
+// Hook React untuk state salin teks, timestamp referensi usia, dan efek keyboard/scroll lock
 import React, { useState, useEffect } from 'react';
+// Portal React untuk merender drawer langsung ke document.body
 import { createPortal } from 'react-dom';
+// Ikon Lucide untuk berbagai indikator status, jenis item, data pembeli, pembayaran, dan aksi operasional
 import {
   X,
   Copy,
@@ -20,39 +27,57 @@ import {
   Calendar,
   MapPin,
 } from 'lucide-react';
+// Utilitas notifikasi toast untuk umpan balik penyalinan teks dan pengiriman ulang notifikasi
 import { toast } from 'sonner';
+// Utilitas pengunci scroll halaman latar belakang saat drawer terbuka
 import { acquireBodyScrollLock } from '@/lib/utils';
+// Hook query detail pesanan dan mutasi pengiriman ulang notifikasi transaksi admin
 import { useAdminOrderDetailQuery, useResendOrderNotificationMutation } from '../../api';
 
+/**
+ * Properti komponen OrderDetailDrawer.
+ */
 export interface OrderDetailDrawerProps {
+  /** ID pesanan yang akan ditampilkan detailnya; null jika belum dipilih. */
   orderId: string | null;
+  /** Status keterbukaan panel drawer. */
   isOpen: boolean;
+  /** Callback untuk menutup panel drawer. */
   onClose: () => void;
 }
 
+/**
+ * Panel drawer audit detail pesanan beserta aksi kirim ulang tiket dan cetak bukti transaksi.
+ */
 export function OrderDetailDrawer({
   orderId,
   isOpen,
   onClose,
 }: OrderDetailDrawerProps): React.JSX.Element | null {
+  // State indikator feedback sementara setelah Order ID berhasil disalin
   const [copiedOrderId, setCopiedOrderId] = useState(false);
+  // State indikator feedback sementara setelah ID transaksi payment gateway berhasil disalin
   const [copiedGatewayId, setCopiedGatewayId] = useState(false);
+  // Timestamp awal render untuk menghitung usia pembeli secara murni tanpa memanggil Date.now() saat render ulang
   const [currentTimestamp] = useState(() => Date.now());
 
+  // Query detail pesanan admin (aktif hanya ketika drawer terbuka dan orderId tersedia)
   const {
     data: order,
     isLoading,
     isError,
   } = useAdminOrderDetailQuery(orderId, isOpen && Boolean(orderId));
 
+  // Mutasi API untuk mengirim ulang notifikasi e-tiket / bukti transaksi
   const resendMutation = useResendOrderNotificationMutation();
 
-  // Handle ESC key and background body scroll lock safely
+  // Efek untuk mengunci scroll body dan mendengarkan tombol Escape guna menutup drawer
   useEffect(() => {
     if (!isOpen) return;
 
     const releaseScrollLock = acquireBodyScrollLock();
 
+    // Handler penekanan tombol Escape pada keyboard
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -67,9 +92,11 @@ export function OrderDetailDrawer({
     };
   }, [isOpen, onClose]);
 
+  // Jangan merender drawer jika tertutup atau di lingkungan non-browser (SSR)
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
 
+  // Handler menyalin teks Order ID atau ID Transaksi Gateway ke clipboard
   const handleCopy = async (text: string, type: 'order' | 'gateway') => {
     try {
       await navigator.clipboard.writeText(text);
@@ -87,6 +114,7 @@ export function OrderDetailDrawer({
     }
   };
 
+  // Handler pengiriman ulang notifikasi bukti transaksi dan e-tiket ke kanal pembeli
   const handleResend = async (channel: 'all' | 'email' | 'whatsapp' = 'email') => {
     if (!orderId) return;
     try {
@@ -99,10 +127,12 @@ export function OrderDetailDrawer({
     }
   };
 
+  // Handler mencetak halaman ringkasan detail transaksi melalui dialog cetak browser
   const handlePrint = () => {
     window.print();
   };
 
+  // Helper memformat nominal angka ke format Rupiah Indonesia
   const formatCurrency = (amount?: number | null) => {
     if (amount === undefined || amount === null || Number.isNaN(amount)) {
       return 'Rp 0';
@@ -110,6 +140,7 @@ export function OrderDetailDrawer({
     return `Rp ${amount.toLocaleString('id-ID')}`;
   };
 
+  // Helper memformat string tanggal ISO menjadi waktu lengkap lokal Indonesia
   const formatDateTime = (dateStr?: string | null) => {
     if (!dateStr) return '-';
     try {
@@ -128,6 +159,7 @@ export function OrderDetailDrawer({
     }
   };
 
+  // Helper memformat jadwal tayang film agar ringkas beserta hari dan jam
   const formatScheduleTime = (dateStr?: string | null) => {
     if (!dateStr) return '-';
     try {
@@ -146,6 +178,7 @@ export function OrderDetailDrawer({
     }
   };
 
+  // Helper menghitung umur penonton dari tanggal lahir untuk verifikasi batas usia
   const formatAge = (birthDateStr?: string | null) => {
     if (!birthDateStr) return 'Identitas Terverifikasi';
     try {
@@ -164,18 +197,19 @@ export function OrderDetailDrawer({
     }
   };
 
+  // Merender drawer melalui Portal langsung ke document.body
   return createPortal(
     <div className="fixed inset-0 bottom-0 left-0 right-0 top-0 z-50 flex justify-end overflow-hidden">
-      {/* Backdrop */}
+      {/* Lapisan backdrop gelap penutup area utama */}
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Drawer Panel - Responsive width: full on mobile, max-xl on tablet/desktop */}
+      {/* Kontainer panel drawer responsif di sisi kanan */}
       <div className="relative z-10 flex h-full max-h-screen w-full flex-col border-l border-neutral-800/80 bg-vercel-card text-neutral-200 shadow-2xl sm:max-w-lg md:max-w-xl">
-        {/* Header - Stays sticky at the very top */}
+        {/* Header sticky drawer berisi Order ID, tombol salin, dan tombol tutup */}
         <div className="sticky top-0 z-20 flex items-center justify-between border-b border-neutral-800/80 bg-vercel-elevated px-5 py-4 sm:px-6">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
@@ -211,11 +245,12 @@ export function OrderDetailDrawer({
           </button>
         </div>
 
-        {/* Content Body - Generous breathing room and minimalist spacing */}
+        {/* Area konten utama drawer yang dapat di-scroll */}
         <div
           data-lenis-prevent
           className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6"
         >
+          {/* Indikator loading saat mengambil data detail pesanan */}
           {isLoading && (
             <div className="flex flex-col items-center justify-center py-20 text-neutral-500">
               <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
@@ -223,6 +258,7 @@ export function OrderDetailDrawer({
             </div>
           )}
 
+          {/* Kartu pesan error jika gagal memuat detail pesanan */}
           {isError && (
             <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-5 text-xs text-rose-300">
               <div className="flex items-center gap-2 font-bold">
@@ -235,6 +271,7 @@ export function OrderDetailDrawer({
             </div>
           )}
 
+          {/* Normalisasi field snapshot/relasi pesanan sebelum merender kartu informasi */}
           {!isLoading &&
             order &&
             (() => {
@@ -663,7 +700,7 @@ export function OrderDetailDrawer({
             })()}
         </div>
 
-        {/* Footer */}
+        {/* Bagian footer drawer dengan tombol tutup */}
         <div className="flex justify-end border-t border-neutral-800/80 bg-vercel-elevated px-5 py-4 sm:px-6">
           <button
             type="button"

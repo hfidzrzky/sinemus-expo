@@ -1,4 +1,12 @@
+/**
+ * Halaman profil pengguna (ProfilePage).
+ * Menampilkan ringkasan akun Google, badge peran, form pengubahan nama & tanggal lahir,
+ * status nomor WhatsApp terkunci permanen (is_phone_locked), serta tombol logout.
+ */
+
+// React dan hook ref untuk referensi kontainer animasi
 import React, { useRef } from 'react';
+// Ikon antarmuka untuk identitas akun, kontak, keamanan WhatsApp, simpan, dan keluar
 import {
   User as UserIcon,
   Mail,
@@ -12,21 +20,32 @@ import {
   ChevronLeft,
   LogIn,
 } from 'lucide-react';
+// Hook autentikasi pengguna dan hook pengelolaan form edit profil
 import { useAuth, useUserProfileForm } from '@/features/auth';
+// Hook animasi scroll reveal
 import { useScrollReveal } from '@/hooks';
+// Utilitas penyimpanan token lokal untuk mendeteksi status re-hydrating sesi
 import { tokenStorage } from '@/lib/token-storage';
+// Utilitas penggabung class CSS
 import { cn } from '@/lib/utils';
 
+// Kontrak properti halaman ProfilePage
 interface ProfilePageProps {
+  /** Callback navigasi internal SPA (misal kembali ke beranda) */
   onNavigate: (path: string) => void;
 }
 
+// Komponen halaman profil akun pengguna
 export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
+  // Referensi elemen root untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
+  // Mengambil data pengguna aktif, status loading sesi, fungsi logout, dan trigger modal autentikasi
   const { currentUser, isLoading, logout, openAuthModal, openPhoneCompletionModal } = useAuth();
+  // Mengambil state dan handler form edit nama & tanggal lahir pengguna
   const { name, setName, birthDate, setBirthDate, isSaving, hasChanges, handleSave } =
     useUserProfileForm();
 
+  // Memicu animasi scroll reveal ulang saat status pengguna atau loading berubah
   useScrollReveal(pageRef, [Boolean(currentUser), isLoading]);
 
   // Sesi sedang di-load ulang (re-hydrating) dari token storage: jangan tampilkan unauthenticated view
@@ -42,6 +61,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     );
   }
 
+  // Tampilan pengarah login apabila pengguna belum masuk dengan akun Google
   if (!currentUser) {
     return (
       <div ref={pageRef} data-reveal="heading" className="mx-auto max-w-lg px-4 py-20 text-center">

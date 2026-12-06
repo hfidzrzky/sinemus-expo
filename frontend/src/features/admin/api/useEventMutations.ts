@@ -1,6 +1,14 @@
+/**
+ * API Mutation Hooks untuk manajemen Event pemutaran bioskop, jadwal penayangan, dan generator denah kursi pada panel Admin.
+ */
+
+// Impor useMutation dan useQueryClient dari TanStack Query untuk eksekusi mutasi dan invalidasi cache
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+// Impor instance Axios terkonfigurasi untuk komunikasi API
 import apiClient from '@/lib/api-client';
+// Impor tipe amplop respons API standar
 import type { ApiResponse } from '@/types/api';
+// Impor tipe entitas event serta payload pembuatan/pembaruan event, jadwal, dan peta kursi
 import type {
   AdminEventItem,
   CreateEventPayload,
@@ -8,9 +16,12 @@ import type {
   CreateSchedulePayload,
   GenerateSeatMapPayload,
 } from '../types';
+// Impor query key daftar event untuk menyegarkan daftar setelah mutasi
 import { ADMIN_EVENTS_QUERY_KEY } from './useAdminEventsQuery';
+// Impor query key detail event untuk menyegarkan detail event terkait setelah mutasi
 import { ADMIN_EVENT_DETAIL_QUERY_KEY } from './useAdminEventDetailQuery';
 
+/** Mutation hook untuk membuat event pemutaran bioskop baru beserta venue dan jadwalnya. */
 export function useCreateEventMutation() {
   const queryClient = useQueryClient();
 
@@ -25,6 +36,7 @@ export function useCreateEventMutation() {
   });
 }
 
+/** Mutation hook untuk memperbarui data event yang ada dan menginvalidasi cache daftar serta detail event. */
 export function useUpdateEventMutation(id?: number) {
   const queryClient = useQueryClient();
 
@@ -46,6 +58,7 @@ export function useUpdateEventMutation(id?: number) {
   });
 }
 
+/** Mutation hook untuk menghapus event dari katalog admin berdasarkan ID. */
 export function useDeleteEventMutation() {
   const queryClient = useQueryClient();
 
@@ -60,6 +73,7 @@ export function useDeleteEventMutation() {
   });
 }
 
+/** Mutation hook untuk menambahkan slot jadwal penayangan baru ke event tertentu. */
 export function useCreateScheduleMutation(eventId: number) {
   const queryClient = useQueryClient();
 
@@ -75,6 +89,7 @@ export function useCreateScheduleMutation(eventId: number) {
   });
 }
 
+/** Mutation hook untuk men-generate struktur kursi studio pada suatu jadwal penayangan berdasarkan konfigurasi baris/kolom. */
 export function useGenerateSeatMapMutation(scheduleId: number) {
   return useMutation<
     { schedule_id: number; generated_count: number },

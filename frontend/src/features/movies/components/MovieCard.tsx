@@ -1,9 +1,20 @@
+/**
+ * Komponen MovieCard
+ * Menampilkan kartu poster film VoD interaktif dengan efek hover, badge rating usia, judul, dan metadata opsional.
+ */
+
+// Pustaka React dan useRef untuk referensi elemen kartu pada animasi hover
 import React, { useRef } from 'react';
+// Utilitas penggabungan kelas CSS/Tailwind secara kondisional
 import { cn } from '@/lib/utils';
+// Custom hook animasi mikro ketika kursor diarahkan ke kartu
 import { useCardHover } from '@/hooks';
+// Helper pemformat durasi menit ke format jam/menit ringkas
 import { formatMovieDuration } from '../utils/formatters';
+// Tipe data ringkasan film VoD
 import type { MovieSummary } from '../types';
 
+// Properti komponen MovieCard
 interface MovieCardProps {
   movie: MovieSummary;
   onSelect?: (movie: MovieSummary) => void;
@@ -14,6 +25,7 @@ interface MovieCardProps {
   showPrice?: boolean;
 }
 
+// Ekspor komponen kartu poster film untuk carousel dan grid katalog film
 export const MovieCard: React.FC<MovieCardProps> = ({
   movie,
   onSelect,
@@ -22,8 +34,11 @@ export const MovieCard: React.FC<MovieCardProps> = ({
   showMetadata = false,
   showPrice,
 }) => {
+  // Referensi elemen kartu untuk animasi hover GSAP/DOM
   const cardRef = useRef<HTMLDivElement>(null);
+  // Aktifkan efek elevasi ringan saat kartu di-hover
   useCardHover(cardRef, { yOffset: -5, scale: 1.02 });
+  // Penanda tampilan metadata untuk menjaga kompatibilitas prop deprecated showPrice
   const shouldShowMetadata = showMetadata || Boolean(showPrice);
   return (
     <div
@@ -52,10 +67,10 @@ export const MovieCard: React.FC<MovieCardProps> = ({
           loading="lazy"
         />
 
-        {/* Subtle Gradient Shadow Overlay on Hover */}
+        {/* Overlay gradien halus saat kartu di-hover */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-        {/* Age Rating Badge */}
+        {/* Badge Klasifikasi Usia */}
         {movie.age_rating && (
           <div className="absolute left-2 top-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
             {movie.age_rating}

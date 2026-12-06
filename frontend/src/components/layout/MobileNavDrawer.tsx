@@ -1,4 +1,13 @@
+/**
+ * @file MobileNavDrawer.tsx
+ * Berkas ini mendefinisikan komponen laci navigasi samping (drawer) khusus layar seluler (< md).
+ * Menampilkan identitas akun pengguna atau ajakan masuk Google OAuth, tautan navigasi utama,
+ * pintasan profil, tiket & film aktif, menu Admin Studio (khusus Super Admin), serta tombol keluar (logout).
+ */
+
+// Mengimpor React dan hook useEffect untuk mengunci scroll body saat drawer terbuka
 import React, { useEffect } from 'react';
+// Mengimpor ikon navigasi, pengguna, keamanan admin, dan autentikasi dari lucide-react
 import {
   X,
   Home,
@@ -11,22 +20,40 @@ import {
   LogIn,
   Lock,
 } from 'lucide-react';
+// Mengimpor tipe User dari public gateway domain auth
 import type { User } from '@/features/auth';
+// Mengimpor utilitas penggabungan class Tailwind, penyamaran nomor telepon, dan penguncian scroll body
 import { cn, maskPhoneNumber, acquireBodyScrollLock } from '@/lib/utils';
 
+/**
+ * Properti (props) untuk komponen MobileNavDrawer.
+ */
 interface MobileNavDrawerProps {
+  /** Status buka/tutup drawer navigasi mobile */
   isOpen: boolean;
+  /** Callback untuk menutup drawer */
   onClose: () => void;
+  /** Data pengguna terautentikasi saat ini (null/undefined jika tamu) */
   currentUser?: User | null;
+  /** Jumlah tiket aktif (properti legacy sebagai fallback badge) */
   activeTicketCount?: number;
+  /** Total jumlah tiket dan sewa film aktif yang ditampilkan pada lencana menu */
   totalActiveCount?: number;
+  /** Path URL rute yang sedang aktif saat ini */
   currentPath?: string;
+  /** Callback navigasi rute SPA */
   onNavigate?: (path: string) => void;
+  /** Callback untuk membuka modal autentikasi Google Sign-In */
   onOpenAuthModal: () => void;
+  /** Callback opsional pembuka drawer profil */
   onOpenProfileDrawer?: () => void;
+  /** Callback untuk keluar dari sesi akun (logout) */
   onLogout?: () => void;
 }
 
+/**
+ * Komponen panel navigasi slide-over kanan untuk perangkat seluler.
+ */
 export function MobileNavDrawer({
   isOpen,
   onClose,
@@ -40,15 +67,19 @@ export function MobileNavDrawer({
   onOpenAuthModal,
   onLogout,
 }: MobileNavDrawerProps): React.JSX.Element | null {
+  // Menghitung jumlah badge notifikasi aktif (memprioritaskan totalActiveCount)
   const badgeCount = totalActiveCount ?? activeTicketCount;
-  // Prevent body scroll when drawer is open
+
+  // Mengunci scroll body halaman utama selama drawer mobile terbuka
   useEffect(() => {
     if (!isOpen) return;
     return acquireBodyScrollLock();
   }, [isOpen]);
 
+  // Tidak merender elemen DOM apa pun bila drawer dalam kondisi tertutup
   if (!isOpen) return null;
 
+  // Daftar tautan navigasi publik utama yang ditampilkan pada drawer
   const navLinks = [
     { label: 'Home', path: '/', icon: Home },
     { label: 'Streaming Film', path: '/movies', icon: Clapperboard },
@@ -56,19 +87,22 @@ export function MobileNavDrawer({
   ];
 
   return (
+    // Overlay backdrop gelap layar penuh khusus mobile (< md) yang menutup drawer saat diklik
     <div
       role="dialog"
       aria-modal="true"
       className="animate-in fade-in fixed inset-0 z-50 bg-black/80 backdrop-blur-sm duration-200 md:hidden"
       onClick={onClose}
     >
+      {/* Panel Drawer Kanan dengan scroll internal terisolasi dari Lenis */}
       <div
         data-lenis-prevent
         className="animate-in slide-in-from-right fixed inset-y-0 right-0 flex w-4/5 max-w-sm flex-col justify-between overflow-y-auto border-l border-neutral-800 bg-neutral-950 p-6 shadow-2xl duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header Drawer */}
+        {/* Bagian Atas Drawer: Header Logo, Kartu Profil/Login, dan Daftar Tautan */}
         <div className="space-y-6">
+          {/* Header Drawer dengan Logo Sinemus dan Tombol Tutup */}
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <img src="/sinemus-logo.png" alt="Sinemus Logo" className="h-8 w-8 object-contain" />
@@ -84,7 +118,7 @@ export function MobileNavDrawer({
             </button>
           </div>
 
-          {/* User Profile Card / Login Banner */}
+          {/* Kartu Profil Pengguna (jika sudah login) atau Banner Ajakan Sign In (jika tamu) */}
           {currentUser ? (
             <div
               onClick={() => {
@@ -119,6 +153,7 @@ export function MobileNavDrawer({
                 </div>
               </div>
 
+              {/* Badge nomor WhatsApp tersamar jika status nomor sudah terkunci permanen */}
               {currentUser.is_phone_locked && (
                 <div className="inline-flex items-center gap-1 rounded border border-neutral-700 bg-neutral-800/60 px-2 py-0.5 text-[10px] font-medium text-neutral-400">
                   <Lock className="h-2.5 w-2.5" />
@@ -145,7 +180,7 @@ export function MobileNavDrawer({
             </div>
           )}
 
-          {/* Navigation Links */}
+          {/* Daftar Tautan Navigasi Utama dan Menu Akun Terautentikasi */}
           <nav className="space-y-1 pt-2">
             {navLinks.map((link) => {
               const Icon = link.icon;
@@ -173,11 +208,12 @@ export function MobileNavDrawer({
               );
             })}
 
+            {/* Menu Tambahan Khusus Pengguna yang Sudah Masuk */}
             {currentUser && (
               <>
                 <div className="my-2 border-t border-neutral-900" />
 
-                {/* 1. Profil Saya */}
+                {/* 1. Menu Profil Saya */}
                 <button
                   type="button"
                   onClick={() => {
@@ -200,7 +236,7 @@ export function MobileNavDrawer({
                   <span>My Profile</span>
                 </button>
 
-                {/* 2. Tiket & Film Saya */}
+                {/* 2. Menu Tiket & Film Saya beserta Lencana Jumlah Aktif */}
                 <button
                   type="button"
                   onClick={() => {
@@ -228,7 +264,7 @@ export function MobileNavDrawer({
                   )}
                 </button>
 
-                {/* 3. Admin Studio (Khusus Super Admin) */}
+                {/* 3. Menu Admin Studio (Hanya tampil jika role pengguna adalah super_admin) */}
                 {currentUser.role === 'super_admin' && (
                   <button
                     type="button"
@@ -252,7 +288,7 @@ export function MobileNavDrawer({
           </nav>
         </div>
 
-        {/* Footer Drawer / Logout Button */}
+        {/* Bagian Bawah Drawer: Tombol Log Out Khusus Pengguna Terautentikasi */}
         {currentUser && (
           <div className="border-t border-neutral-900 pt-4">
             <button

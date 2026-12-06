@@ -1,6 +1,17 @@
+/**
+ * Custom Hook Cooldown Rate Limit (`useRateLimitCooldown.ts`)
+ * Mengelola hitung mundur masa tunggu saat API mengembalikan status HTTP 429 (Too Many Requests),
+ * membaca durasi `retryAfter` dari `ApiError`, dan menonaktifkan aksi sementara hingga cooldown habis.
+ */
+
+// Hook inti React untuk state hitung mundur, interval timer, callback, dan ref callback
 import { useState, useEffect, useCallback, useRef } from 'react';
+// Kelas error standar API untuk memeriksa status 429 dan header `retryAfter`
 import { ApiError } from '@/lib/api-client';
 
+/**
+ * Opsi konfigurasi untuk hook `useRateLimitCooldown`.
+ */
 export interface UseRateLimitCooldownOptions {
   /**
    * Durasi fallback (detik) jika respons 429 tidak menyertakan Retry-After.
@@ -13,6 +24,9 @@ export interface UseRateLimitCooldownOptions {
   onFinish?: () => void;
 }
 
+/**
+ * Struktur state dan fungsi kontrol yang dikembalikan oleh `useRateLimitCooldown`.
+ */
 export interface UseRateLimitCooldownReturn {
   /**
    * Sisa detik waktu tunggu cooldown.
@@ -39,15 +53,20 @@ export interface UseRateLimitCooldownReturn {
 export function useRateLimitCooldown(
   options?: UseRateLimitCooldownOptions
 ): UseRateLimitCooldownReturn {
+  // State jumlah detik tersisa sebelum aksi dapat dicoba kembali
   const [cooldownSeconds, setCooldownSeconds] = useState<number>(0);
+  // Referensi stabil ke callback `onFinish` agar interval tidak perlu di-reset saat callback berubah
   const onFinishRef = useRef(options?.onFinish);
 
+  // Sinkronkan ref callback `onFinish` terbaru
   useEffect(() => {
     onFinishRef.current = options?.onFinish;
   }, [options?.onFinish]);
 
+  // Flag penanda apakah timer hitung mundur sedang berjalan
   const isCooldownActive = cooldownSeconds > 0;
 
+  // Jalankan interval 1 detik untuk mengurangi `cooldownSeconds` hingga mencapai 0
   useEffect(() => {
     if (!isCooldownActive) return;
 
@@ -65,6 +84,9 @@ export function useRateLimitCooldown(
     return () => clearInterval(timer);
   }, [isCooldownActive]);
 
+  /**
+   * Memulai masa cooldown berdasarkan angka detik langsung atau properti `retryAfter` pada `ApiError`.
+   */
   const triggerCooldown = useCallback(
     (secondsOrError: number | unknown) => {
       if (typeof secondsOrError === 'number') {
@@ -85,6 +107,7 @@ export function useRateLimitCooldown(
     [options?.defaultSeconds]
   );
 
+  /** Menghentikan dan mereset sisa waktu cooldown menjadi 0 secara manual */
   const resetCooldown = useCallback(() => {
     setCooldownSeconds(0);
   }, []);

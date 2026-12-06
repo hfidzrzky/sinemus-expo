@@ -1,21 +1,37 @@
+/**
+ * Komponen pratinjau langsung (Live Preview) untuk mensimulasikan tampilan slide banner pada sisi penonton.
+ */
+
+// Impor React dan hook useState untuk mengatur tab mode pratinjau
 import React, { useState } from 'react';
+// Impor ikon dari lucide-react untuk header, tab mode, lencana, dan tombol CTA
 import { Eye, Film, Monitor, Sparkles, ArrowRight, ExternalLink } from 'lucide-react';
+// Impor helper pemformatan durasi film dalam jam dan menit
 import { formatMovieDuration } from '@/features/events';
+// Impor tipe data banner admin dan payload pembuatan banner
 import type { AdminBannerItem, CreateBannerPayload } from '../../types';
 
+/**
+ * Properti komponen BannerLivePreview untuk menerima data banner yang sedang disunting.
+ */
 export interface BannerLivePreviewProps {
   banner: Partial<AdminBannerItem> | Partial<CreateBannerPayload>;
   targetTitle?: string;
   className?: string;
 }
 
+/**
+ * Komponen pratinjau interaktif yang menampilkan simulasi Hero Showcase 16:9 dan Mobile Feed Card.
+ */
 export function BannerLivePreview({
   banner,
   targetTitle,
   className = '',
 }: BannerLivePreviewProps): React.JSX.Element {
+  // State untuk memilih mode pratinjau antara hero desktop 16:9 atau kartu feed mobile
   const [previewMode, setPreviewMode] = useState<'hero' | 'card'>('hero');
 
+  // Penentuan mode tampilan slide banner (image_only, rich_content, atau spotlight)
   const isImageOnly = banner.display_mode === 'image_only';
   const isRichContent = banner.display_mode === 'rich_content';
   const isSpotlight = banner.display_mode === 'spotlight' || (!isImageOnly && !isRichContent);
@@ -23,6 +39,7 @@ export function BannerLivePreview({
   const imageUrl = banner.image_url?.trim() || '';
   const isActive = banner.is_active ?? true;
 
+  // Label teks lencana mode tampilan untuk badge informasi admin
   const modeBadgeText = isSpotlight ? 'Sorotan' : isRichContent ? 'Rich Content' : 'Image Only';
 
   return (
@@ -164,16 +181,19 @@ export function BannerLivePreview({
                     )}
                   </div>
 
+                  {/* Judul utama slide banner */}
                   <h3 className="line-clamp-2 font-display text-sm font-extrabold tracking-tight text-white sm:text-base">
                     {banner.title || 'Judul Banner Promosi'}
                   </h3>
 
+                  {/* Subjudul atau sinopsis singkat jika tersedia */}
                   {banner.subtitle && (
                     <p className="mt-0.5 line-clamp-2 text-[10px] text-neutral-300 sm:text-xs">
                       {banner.subtitle}
                     </p>
                   )}
 
+                  {/* Tombol Call-To-Action (CTA) simulasi */}
                   <div className="mt-2.5">
                     <span className="inline-flex items-center gap-1.5 rounded-lg bg-sinemus-blue px-3 py-1.5 text-[10px] font-semibold text-white shadow-vercel-card">
                       <span>{banner.button_text || 'Jelajahi Sekarang'}</span>
@@ -258,6 +278,7 @@ export function BannerLivePreview({
               )}
             </div>
 
+            {/* Judul dan metadata sinematik kartu mobile */}
             <h4 className="line-clamp-1 font-display text-sm font-extrabold text-white">
               {banner.title || 'Judul Banner Promosi'}
             </h4>

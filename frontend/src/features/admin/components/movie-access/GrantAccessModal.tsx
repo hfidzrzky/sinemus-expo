@@ -1,10 +1,22 @@
+/**
+ * Komponen modal dialog untuk memberikan hak akses tonton film VoD secara manual oleh admin kepada pengguna.
+ */
+
+// Hook inti React untuk state lokal, memoization, referensi DOM, dan efek samping
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+// Portal React untuk merender modal langsung ke document.body agar terbebas dari overflow parent
 import { createPortal } from 'react-dom';
+// Ikon antarmuka dari Lucide untuk tombol tutup, kunci akses, durasi, info, pencarian, dan spinner
 import { X, KeyRound, Clock, Info, Search, Loader2 } from 'lucide-react';
+// Utilitas notifikasi toast untuk umpan balik aksi sukses/gagal
 import { toast } from 'sonner';
+// Helper Axios untuk mendeteksi error HTTP terstruktur dari respons API
 import { isAxiosError } from 'axios';
+// Utilitas penggabungan kelas CSS/Tailwind secara kondisional
 import { cn } from '@/lib/utils';
+// Hook pencarian dengan debounce untuk mencegah spam request ke backend
 import { useDebouncedSearch } from '@/hooks';
+// Hook API admin, tipe data pengguna, serta pengaturan publik platform dari barrel fitur admin
 import {
   useGrantMovieAccessMutation,
   useAdminMoviesQuery,
@@ -13,16 +25,26 @@ import {
   type AdminUserListItem,
 } from '@/features/admin';
 
+/**
+ * Properti komponen GrantAccessModal.
+ */
 export interface GrantAccessModalProps {
+  /** Menentukan apakah modal sedang ditampilkan atau disembunyikan. */
   isOpen: boolean;
+  /** Callback yang dipanggil saat modal ditutup. */
   onClose: () => void;
 }
 
+/**
+ * Modal untuk memberikan hak akses streaming VoD manual tanpa transaksi pembayaran.
+ */
 export function GrantAccessModal({
   isOpen,
   onClose,
 }: GrantAccessModalProps): React.JSX.Element | null {
+  // Mengambil pengaturan publik platform untuk mendapatkan durasi sewa standar bawaan
   const { data: publicSettings } = usePublicSettingsQuery();
+  // Durasi default akses VoD dalam jam (fallback ke 48 jam jika pengaturan belum tersedia)
   const defaultRentalDuration = publicSettings?.business_policies.vod_rental_duration_hours ?? 48;
 
   // Headless Debounced Search Hook (300ms, min 2 chars, anti-OOM)
@@ -43,19 +65,28 @@ export function GrantAccessModal({
     isOpen
   );
 
+  // Daftar pengguna hasil query yang dimemoisasi agar tidak memicu re-render berlebih
   const users = useMemo(() => usersData?.users || [], [usersData]);
 
-  // Selected User State (Combobox Architecture)
+  // State pengguna terpilih pada combobox autocomplete
   const [selectedUser, setSelectedUser] = useState<AdminUserListItem | null>(null);
+  // State visibilitas daftar dropdown hasil pencarian pengguna
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  // Referensi elemen container dropdown untuk mendeteksi klik di luar area combobox
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // State ID film yang dipilih admin (kosong berarti memakai item pertama yang tersedia)
   const [selectedMovieId, setSelectedMovieId] = useState<number | ''>('');
+  // State durasi kustom dalam jam (null berarti mengikuti defaultRentalDuration)
   const [customDurationHours, setCustomDurationHours] = useState<number | null>(null);
+  // Nilai durasi efektif yang akan dikirim ke backend
   const durationHours = customDurationHours ?? defaultRentalDuration;
+  // State catatan alasan pemberian akses oleh admin
   const [adminNotes, setAdminNotes] = useState<string>('Pemberian Hak Tonton Promo');
 
+  // Mengambil daftar film dari server untuk pilihan dropdown film sewa
   const { data: movies = [] } = useAdminMoviesQuery();
+  // Mutasi API untuk mengeksekusi pemberian hak akses film manual
   const grantMutation = useGrantMovieAccessMutation();
 
   // Hanya tampilkan film berbayar (rental/sewa) karena film gratis dapat ditonton langsung oleh publik
@@ -64,10 +95,12 @@ export function GrantAccessModal({
     [movies]
   );
 
+  // ID film efektif yang terpilih pada select input
   const effectiveMovieId = selectedMovieId !== '' ? selectedMovieId : (rentableMovies[0]?.id ?? '');
 
-  // Close dropdown when clicking outside
+  // Efek untuk menutup dropdown pencarian pengguna saat user mengklik di luar area combobox
   useEffect(() => {
+    // Handler pengecekan target klik apakah berada di luar dropdownRef
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
@@ -81,6 +114,7 @@ export function GrantAccessModal({
     };
   }, [isDropdownOpen]);
 
+  // Mereset seluruh state formulir modal lalu memanggil callback onClose
   const handleModalClose = () => {
     setSelectedUser(null);
     setSelectedMovieId('');
@@ -90,8 +124,10 @@ export function GrantAccessModal({
     onClose();
   };
 
+  // Tidak merender apa pun apabila modal dalam keadaan tertutup
   if (!isOpen) return null;
 
+  // Handler submit formulir pemberian hak akses manual dengan validasi input dan penanganan error API
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -124,18 +160,19 @@ export function GrantAccessModal({
     }
   };
 
+  // Merender modal melalui React Portal ke document.body
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Full Backdrop */}
+      {/* Lapisan backdrop gelap dengan efek blur di belakang dialog */}
       <div
         className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity"
         onClick={handleModalClose}
         aria-hidden="true"
       />
 
-      {/* Modal Dialog Content */}
+      {/* Kontainer utama dialog modal */}
       <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-2xl">
-        {/* Header */}
+        {/* Bagian header modal dengan ikon, judul, deskripsi, dan tombol tutup */}
         <div className="flex items-center justify-between border-b border-neutral-800 px-6 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-300">
@@ -160,9 +197,9 @@ export function GrantAccessModal({
           </button>
         </div>
 
-        {/* Form Body */}
+        {/* Bagian formulir pemberian hak akses tonton manual */}
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
-          {/* User Combobox / Searchable Autocomplete */}
+          {/* Blok pemilihan pengguna penonton dengan combobox autocomplete */}
           <div>
             <div className="flex items-center justify-between">
               <label className="block text-xs font-semibold text-neutral-300">
@@ -174,7 +211,7 @@ export function GrantAccessModal({
             </div>
 
             {selectedUser ? (
-              /* Selected User Card (Clean & Focused) */
+              /* Kartu ringkasan pengguna terpilih dengan tombol ganti */
               <div className="mt-1.5 flex items-center justify-between rounded-xl border border-blue-500/30 bg-blue-500/5 p-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-xs font-bold uppercase text-blue-400">
@@ -212,7 +249,7 @@ export function GrantAccessModal({
                 </button>
               </div>
             ) : (
-              /* Searchable Input + Popover List */
+              /* Input pencarian pengguna beserta daftar popover hasil pencarian */
               <div ref={dropdownRef} className="relative mt-1.5">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-neutral-500" />
@@ -240,7 +277,7 @@ export function GrantAccessModal({
                   ) : null}
                 </div>
 
-                {/* Dropdown Options */}
+                {/* Daftar opsi pengguna hasil pencarian ter-debounce */}
                 {isDropdownOpen && (
                   <div className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-neutral-800 bg-vercel-elevated p-1.5 shadow-2xl backdrop-blur-lg">
                     {users.length === 0 ? (
@@ -297,7 +334,7 @@ export function GrantAccessModal({
             )}
           </div>
 
-          {/* Movie Select */}
+          {/* Blok pemilihan film VoD berbayar */}
           <div>
             <div className="flex items-center justify-between">
               <label className="block text-xs font-semibold text-neutral-300">
@@ -330,7 +367,7 @@ export function GrantAccessModal({
             </div>
           </div>
 
-          {/* Duration */}
+          {/* Blok input durasi masa berlaku akses dalam satuan jam */}
           <div>
             <label className="block text-xs font-semibold text-neutral-300">
               Masa Berlaku Akses (Jam) <span className="text-red-400">*</span>
@@ -353,7 +390,7 @@ export function GrantAccessModal({
             </span>
           </div>
 
-          {/* Admin Notes */}
+          {/* Blok input catatan alasan pemberian akses oleh admin */}
           <div>
             <label className="block text-xs font-semibold text-neutral-300">
               Catatan Alasan Admin
@@ -367,7 +404,7 @@ export function GrantAccessModal({
             />
           </div>
 
-          {/* Buttons */}
+          {/* Baris tombol aksi batal dan simpan pemberian akses */}
           <div className="flex items-center justify-end gap-2 border-t border-neutral-800/80 pt-4">
             <button
               type="button"

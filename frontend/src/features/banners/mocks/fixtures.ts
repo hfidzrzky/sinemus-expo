@@ -1,5 +1,12 @@
+/**
+ * Data fixture mock untuk domain Banners.
+ * Menyediakan data contoh banner promosi premiere dan streaming VoD untuk simulasi MSW.
+ */
+
+// Mengimpor tipe BannerItem untuk memastikan struktur data mock sesuai kontrak
 import type { BannerItem } from '../types';
 
+// Mengekspor daftar data dummy banner aktif sebagai respons simulasi endpoint /banners
 export const MOCK_BANNERS: BannerItem[] = [
   {
     id: 1,

@@ -1,25 +1,44 @@
+/**
+ * Komponen widget leaderboard peringkat karya film VoD dan event bioskop dengan omzet penjualan tertinggi.
+ */
+
+// Impor React dan useState untuk manajemen tab filter aktif dan fallback gambar error
 import React, { useState } from 'react';
+// Impor ikon kategori, tren pertumbuhan, mahkota peringkat, dan empty state dari lucide-react
 import { Film, Ticket, Layers, TrendingUp, TrendingDown, Crown, Sparkles } from 'lucide-react';
+// Impor tipe data item top performer dari kontrak admin
 import type { TopPerformerItem } from '../../types';
 
+/**
+ * Tipe opsi filter kategori pada widget Top Performers.
+ */
 export type TopPerformersFilterType = 'all' | 'event' | 'movie';
 
+/**
+ * Properti komponen TopPerformersWidget untuk daftar item berkinerja terbaik dan status loading.
+ */
 export interface TopPerformersWidgetProps {
   performers?: TopPerformerItem[];
   isLoading?: boolean;
 }
 
+/**
+ * Widget leaderboard maksimal 5 peringkat teratas dengan filter kategori Semua/Event/Film serta indikator okupansi & pertumbuhan.
+ */
 export function TopPerformersWidget({
   performers = [],
   isLoading = false,
 }: TopPerformersWidgetProps): React.JSX.Element {
+  // State tab filter kategori aktif dan map gambar poster yang gagal dimuat
   const [activeTab, setActiveTab] = useState<TopPerformersFilterType>('all');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
+  // Menandai URL poster tertentu sebagai gagal dimuat agar tampil ikon fallback
   const handleImageError = (key: string) => {
     setFailedImages((prev) => ({ ...prev, [key]: true }));
   };
 
+  // Menyaring daftar performers sesuai tab kategori yang dipilih admin
   const filteredPerformers = performers.filter((item) => {
     if (activeTab === 'all') return true;
     return item.type === activeTab;

@@ -1,4 +1,13 @@
+/**
+ * Halaman editor voucher & diskon langsung admin (AdminVoucherEditorPage).
+ * Mendukung dua mode promosi (Kupon Voucher berkode vs Diskon Langsung / Coret Harga),
+ * pengaturan potongan persentase/nominal, cakupan target produk, pembatasan kuota total & per pengguna,
+ * masa berlaku 24 jam, serta panel pratinjau & simulasi harga akhir secara real-time.
+ */
+
+// React hooks untuk ref kontainer dan state form promosi
 import React, { useRef, useState } from 'react';
+// Ikon antarmuka untuk navigasi, voucher, film, kalender, diskon, pengguna, dan info
 import {
   ArrowLeft,
   Tag,
@@ -17,7 +26,9 @@ import {
   Ticket,
   Tv,
 } from 'lucide-react';
+// Notifikasi toast untuk validasi dan hasil simpan voucher
 import { toast } from 'sonner';
+// Query daftar voucher, film, event, mutasi create/update voucher, komponen pemilih waktu 24 jam, dan tipe payload
 import {
   useAdminVouchersQuery,
   useCreateVoucherMutation,
@@ -30,25 +41,34 @@ import {
   type AdminEventItem,
   type CreateVoucherPayload,
 } from '@/features/admin';
+// Hook animasi scroll reveal
 import { useScrollReveal } from '@/hooks';
 
+// Kontrak properti komponen AdminVoucherEditorPage
 export interface AdminVoucherEditorPageProps {
+  /** ID voucher yang disunting (opsional: jika tidak tersedia maka masuk mode buat baru) */
   voucherId?: number;
+  /** Callback navigasi internal SPA kembali ke manajemen voucher */
   onNavigate: (path: string) => void;
 }
 
+// Tipe cakupan produk yang berhak menggunakan voucher atau diskon langsung
 export type VoucherScopeType = 'all' | 'event' | 'movie' | 'tickets_only' | 'vod_only';
 
+// Komponen pembungkus halaman AdminVoucherEditorPage yang mengambil data voucher, film, dan event
 export function AdminVoucherEditorPage({
   voucherId,
   onNavigate,
 }: AdminVoucherEditorPageProps): React.JSX.Element {
+  // Penanda apakah halaman berada pada mode edit voucher eksisting
   const isEditing = Boolean(voucherId);
 
+  // Mengambil daftar voucher, film VoD, dan event untuk kebutuhan edit & simulasi harga
   const { data: vouchers = [], isLoading: isLoadingVouchers } = useAdminVouchersQuery();
   const { data: movies = [], isLoading: isLoadingMovies } = useAdminMoviesQuery();
   const { data: events = [], isLoading: isLoadingEvents } = useAdminEventsQuery();
 
+  // Mencari data voucher yang sedang disunting berdasarkan voucherId
   const voucherToEdit = isEditing ? vouchers.find((v) => v.id === voucherId) || null : null;
 
   return (
@@ -66,17 +86,27 @@ export function AdminVoucherEditorPage({
   );
 }
 
+// Kontrak properti komponen form internal AdminVoucherEditorForm
 interface AdminVoucherEditorFormProps {
+  /** Data voucher eksisting atau null pada mode buat baru */
   voucherToEdit: AdminVoucherItem | null;
+  /** Penanda mode edit */
   isEditing: boolean;
+  /** Penanda data voucher masih dimuat */
   isLoadingVoucher: boolean;
+  /** Daftar film VoD untuk dropdown target dan simulasi harga */
   movies: AdminMovieItem[];
+  /** Daftar event bioskop untuk dropdown target dan simulasi harga */
   events: AdminEventItem[];
+  /** Status loading daftar film */
   isLoadingMovies: boolean;
+  /** Status loading daftar event */
   isLoadingEvents: boolean;
+  /** Callback navigasi internal SPA */
   onNavigate: (path: string) => void;
 }
 
+// Komponen form editor multi-opsi dan kartu simulasi harga produk secara langsung
 function AdminVoucherEditorForm({
   voucherToEdit,
   isEditing,
@@ -89,8 +119,10 @@ function AdminVoucherEditorForm({
 }: AdminVoucherEditorFormProps): React.JSX.Element {
   // Tab Modul Promosi: 'voucher_code' (Kupon Voucher) vs 'direct_discount' (Diskon Langsung Coret Harga)
   const pageRef = useRef<HTMLDivElement>(null);
+  // Memicu animasi scroll reveal setelah data voucher dimuat
   useScrollReveal(pageRef, [isLoadingVoucher]);
 
+  // State tab jenis modul promosi aktif
   const [promoType, setPromoType] = useState<'voucher_code' | 'direct_discount'>(() => {
     if (!voucherToEdit) return 'voucher_code';
     if (
@@ -122,6 +154,7 @@ function AdminVoucherEditorForm({
     }
   );
 
+  // State nilai besaran diskon (persen atau rupiah)
   const [discountValue, setDiscountValue] = useState<number>(() => {
     if (!voucherToEdit) return 20;
     return voucherToEdit.discount_value ?? 20;
@@ -133,6 +166,7 @@ function AdminVoucherEditorForm({
     const minVal = voucherToEdit.min_transaction_amount ?? voucherToEdit.min_purchase;
     return minVal != null && Number(minVal) > 0;
   });
+  // State nominal minimal belanja transaksi (Rp)
   const [minTransactionAmount, setMinTransactionAmount] = useState<number>(() => {
     if (!voucherToEdit) return 20000;
     return voucherToEdit.min_transaction_amount ?? voucherToEdit.min_purchase ?? 20000;
@@ -144,6 +178,7 @@ function AdminVoucherEditorForm({
     const maxVal = voucherToEdit.max_discount_amount ?? voucherToEdit.max_discount;
     return maxVal != null && Number(maxVal) > 0;
   });
+  // State nominal batas maksimal diskon dalam string input numerik
   const [maxDiscountAmount, setMaxDiscountAmount] = useState<string>(() => {
     if (!voucherToEdit) return '';
     const maxVal = voucherToEdit.max_discount_amount ?? voucherToEdit.max_discount;
@@ -156,6 +191,7 @@ function AdminVoucherEditorForm({
     const q = voucherToEdit.quota ?? voucherToEdit.quota_total;
     return q != null && q > 0 && q < 999999;
   });
+  // State batas jumlah total klaim kuota voucher
   const [quota, setQuota] = useState<number>(() => {
     if (!voucherToEdit) return 100;
     return voucherToEdit.quota ?? voucherToEdit.quota_total ?? 100;
@@ -165,6 +201,7 @@ function AdminVoucherEditorForm({
   const [isUserLimitEnabled, setIsUserLimitEnabled] = useState<boolean>(() => {
     return Boolean(voucherToEdit?.max_uses_per_user && voucherToEdit.max_uses_per_user > 0);
   });
+  // State batas maksimal pemakaian voucher per satu akun pengguna
   const [maxUsesPerUser, setMaxUsesPerUser] = useState<number>(() => {
     return voucherToEdit?.max_uses_per_user ?? 1;
   });
@@ -183,15 +220,18 @@ function AdminVoucherEditorForm({
     return 'all';
   });
 
+  // State ID event terpilih bila scopeType === 'event'
   const [selectedEventId, setSelectedEventId] = useState<number | ''>(() => {
     return voucherToEdit && voucherToEdit.event_id ? voucherToEdit.event_id : '';
   });
 
+  // State ID film terpilih bila scopeType === 'movie'
   const [selectedMovieId, setSelectedMovieId] = useState<number | ''>(() => {
     return voucherToEdit && voucherToEdit.movie_id ? voucherToEdit.movie_id : '';
   });
 
   // Periode Validitas
+  // State waktu mulai berlaku promo (format YYYY-MM-DDTHH:mm)
   const [validFrom, setValidFrom] = useState(() => {
     if (voucherToEdit && voucherToEdit.valid_from) {
       return voucherToEdit.valid_from.substring(0, 16);
@@ -199,6 +239,7 @@ function AdminVoucherEditorForm({
     return new Date().toISOString().substring(0, 16);
   });
 
+  // State waktu berakhir/kedaluwarsa promo (default +1 bulan dari sekarang)
   const [validUntil, setValidUntil] = useState(() => {
     if (voucherToEdit && voucherToEdit.valid_until) {
       return voucherToEdit.valid_until.substring(0, 16);
@@ -208,8 +249,10 @@ function AdminVoucherEditorForm({
     return inOneMonth.toISOString().substring(0, 16);
   });
 
+  // State status aktif promosi setelah disimpan
   const [isActive, setIsActive] = useState(voucherToEdit ? voucherToEdit.is_active : true);
 
+  // Mutasi untuk menerbitkan promo baru atau menyimpan pembaruan promo
   const createMutation = useCreateVoucherMutation();
   const updateMutation = useUpdateVoucherMutation();
 
@@ -229,6 +272,7 @@ function AdminVoucherEditorForm({
     }
   };
 
+  // Validasi aturan modul promosi, kuota, periode berlaku, dan pengiriman payload ke API
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -348,6 +392,7 @@ function AdminVoucherEditorForm({
     }
   };
 
+  // Status proses pengiriman mutasi create/update sedang berlangsung
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   // Selected items from the left form inputs
@@ -361,6 +406,7 @@ function AdminVoucherEditorForm({
   const [simulationMovieId, setSimulationMovieId] = useState<number | ''>(() => {
     return movies[0]?.id ?? '';
   });
+  // Tab produk simulasi saat cakupan diset ke 'all'
   const [simulationScopeTab, setSimulationScopeTab] = useState<'event' | 'movie'>('event');
 
   // Determine base price of products for discount preview calculation
@@ -372,6 +418,7 @@ function AdminVoucherEditorForm({
     return 0;
   };
 
+  // Mengambil harga sewa film VoD sebagai dasar perhitungan simulasi diskon
   const getMoviePrice = (mov?: AdminMovieItem | null): number => {
     if (!mov) return 0;
     if (mov.rental_price && mov.rental_price > 0) return mov.rental_price;
@@ -387,6 +434,7 @@ function AdminVoucherEditorForm({
     isFromDirectSelection: boolean;
   }
 
+  // Produk aktif yang disimulasikan pada kartu pratinjau harga di kolom kanan
   let activeProduct: ActiveProductPreview | null = null;
 
   if (scopeType === 'event') {
@@ -506,6 +554,7 @@ function AdminVoucherEditorForm({
     }
   }
 
+  // Tampilan loading saat data voucher yang disunting belum selesai diambil
   if (isLoadingVoucher) {
     return (
       <div className="flex h-64 items-center justify-center">

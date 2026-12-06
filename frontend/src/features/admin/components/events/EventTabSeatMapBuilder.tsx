@@ -1,8 +1,19 @@
+/**
+ * Komponen Tab 3 formulir event (Interactive Seat Map Studio) untuk merancang denah kursi Reguler, VIP, dan Gang per studio bioskop.
+ */
+
+// Impor React untuk komponen fungsional dan hooks bawaan
 import React from 'react';
+// Impor ikon kontrol dimensi, studio, kunci read-only, dan kursi terjual dari lucide-react
 import { Sliders, Film, Lock, X } from 'lucide-react';
+// Impor custom hook headless useSeatMapEditor untuk mengelola state matriks kursi dan toggle gang
 import { useSeatMapEditor } from '../../hooks/useSeatMapEditor';
+// Impor tipe data input venue dan konfigurasi denah kursi studio
 import type { EventVenueFormInput, StudioSeatMapConfig } from '../../types';
 
+/**
+ * Properti komponen EventTabSeatMapBuilder untuk pemilihan studio target dan sinkronisasi konfigurasi denah.
+ */
 export interface EventTabSeatMapBuilderProps {
   venues?: EventVenueFormInput[];
   selectedStudioKey?: string;
@@ -12,6 +23,9 @@ export interface EventTabSeatMapBuilderProps {
   onSeatConfigChange?: (studioKey: string, config: StudioSeatMapConfig) => void;
 }
 
+/**
+ * Properti komponen internal editor grid kursi untuk satu studio tertentu.
+ */
 interface StudioSeatGridEditorProps {
   studioKey: string;
   initialConfig?: StudioSeatMapConfig;
@@ -19,15 +33,20 @@ interface StudioSeatGridEditorProps {
   onApplyToAllStudios?: (capacity: number, config: StudioSeatMapConfig) => void;
 }
 
+/**
+ * Editor grid denah kursi terisolasi untuk satu studio (mendukung mode terkunci jika sudah ada tiket terjual).
+ */
 function StudioSeatGridEditor({
   studioKey: _studioKey,
   initialConfig,
   onSaveConfig,
   onApplyToAllStudios,
 }: StudioSeatGridEditorProps): React.JSX.Element {
+  // Status kunci denah dan daftar kode kursi yang sudah terjual lunas (tidak dapat diubah)
   const isLocked = Boolean(initialConfig?.isLocked);
   const paidSeatCodes = initialConfig?.paidSeatCodes || [];
 
+  // Inisialisasi state editor denah kursi melalui custom hook useSeatMapEditor
   const {
     rows,
     setRows,
@@ -508,6 +527,9 @@ function StudioSeatGridEditor({
   );
 }
 
+/**
+ * Komponen utama Tab 3 pembuat denah kursi dengan bilah pemilih target venue & studio.
+ */
 export function EventTabSeatMapBuilder({
   venues,
   selectedStudioKey,
@@ -551,6 +573,7 @@ export function EventTabSeatMapBuilder({
     return list;
   }, [venues]);
 
+  // Kunci studio aktif yang sedang disunting pada grid editor
   const activeStudioKey =
     selectedStudioKey && studioTargets.some((t) => t.key === selectedStudioKey)
       ? selectedStudioKey

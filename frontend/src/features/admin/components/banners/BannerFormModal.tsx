@@ -1,17 +1,32 @@
+/**
+ * Komponen modal formulir untuk membuat atau menyunting slide banner carousel beranda admin.
+ */
+
+// Impor React serta hook useEffect dan useState untuk manajemen state dan siklus hidup modal
 import React, { useEffect, useState } from 'react';
+// Impor ikon X, ImageIcon, dan Loader2 dari lucide-react untuk antarmuka modal dan tombol aksi
 import { X, Image as ImageIcon, Loader2 } from 'lucide-react';
+// Impor toast dari sonner untuk menampilkan notifikasi validasi dan hasil mutasi
 import { toast } from 'sonner';
+// Impor utilitas pengunci scroll body dan sanitasi URL eksternal yang aman
 import { acquireBodyScrollLock, getSafeExternalUrl } from '@/lib/utils';
+// Impor hook query dan mutasi React Query untuk data banner, daftar film, dan daftar event admin
 import {
   useCreateBannerMutation,
   useUpdateBannerMutation,
   useAdminMoviesQuery,
   useAdminEventsQuery,
 } from '../../api';
+// Impor komponen unggah gambar Cloudflare untuk upload visual banner 16:9
 import { CloudflareImageUpload } from '../common/CloudflareImageUpload';
+// Impor komponen pratinjau langsung banner untuk simulasi tampilan penonton secara real-time
 import { BannerLivePreview } from './BannerLivePreview';
+// Impor tipe TypeScript untuk item banner admin, mode tampilan, dan payload pembuatan banner
 import type { AdminBannerItem, AdminBannerDisplayMode, CreateBannerPayload } from '../../types';
 
+/**
+ * Properti komponen publik BannerFormModal untuk kontrol buka/tutup dan data banner yang diedit.
+ */
 export interface BannerFormModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -19,22 +34,31 @@ export interface BannerFormModalProps {
   totalExistingBanners?: number;
 }
 
+/**
+ * Properti komponen internal konten modal formulir banner.
+ */
 interface BannerFormModalContentProps {
   onClose: () => void;
   bannerToEdit?: AdminBannerItem | null;
   totalExistingBanners?: number;
 }
 
+/**
+ * Komponen internal konten modal yang mengelola state formulir, sinkronisasi target, validasi, dan submit banner.
+ */
 function BannerFormModalContent({
   onClose,
   bannerToEdit,
   totalExistingBanners = 1,
 }: BannerFormModalContentProps): React.JSX.Element {
+  // Penanda apakah modal sedang dalam mode penyuntingan banner yang sudah ada
   const isEditing = Boolean(bannerToEdit);
 
+  // Query daftar film dan event dari API admin untuk opsi tautan target dan auto-fill
   const { data: movies = [] } = useAdminMoviesQuery();
   const { data: events = [] } = useAdminEventsQuery();
 
+  // State nilai input teks dan metadata sinematik pada formulir banner
   const [title, setTitle] = useState(bannerToEdit ? bannerToEdit.title : '');
   const [subtitle, setSubtitle] = useState(bannerToEdit ? bannerToEdit.subtitle : '');
   const [badgeText, setBadgeText] = useState<string>(bannerToEdit?.badge_text || 'PROMO SPESIAL');
@@ -48,6 +72,7 @@ function BannerFormModalContent({
   const [durationMinutes, setDurationMinutes] = useState<string | number>(
     bannerToEdit && bannerToEdit.duration_minutes ? bannerToEdit.duration_minutes : ''
   );
+  // State URL gambar banner, mode tampilan slide, dan tipe/target tautan tujuan
   const [imageUrl, setImageUrl] = useState(bannerToEdit ? bannerToEdit.image_url : '');
   const [displayMode, setDisplayMode] = useState<AdminBannerDisplayMode>(
     bannerToEdit ? bannerToEdit.display_mode : 'spotlight'
@@ -64,6 +89,7 @@ function BannerFormModalContent({
   const [targetUrl, setTargetUrl] = useState(
     bannerToEdit ? bannerToEdit.target_url || bannerToEdit.target_identifier || '' : ''
   );
+  // State label tombol CTA, prioritas urutan slide, dan status aktif publikasi
   const [buttonText, setButtonText] = useState(
     bannerToEdit ? bannerToEdit.button_text : 'Pesan Tiket Sekarang'
   );
@@ -72,6 +98,7 @@ function BannerFormModalContent({
   );
   const [isActive, setIsActive] = useState(bannerToEdit ? bannerToEdit.is_active : true);
 
+  // Mutasi untuk membuat banner baru dan memperbarui banner yang ada
   const createMutation = useCreateBannerMutation();
   const updateMutation = useUpdateBannerMutation();
 
@@ -156,6 +183,7 @@ function BannerFormModalContent({
     }
   };
 
+  // Efek untuk mengunci scroll body dan menutup modal saat tombol Escape ditekan
   useEffect(() => {
     const releaseLock = acquireBodyScrollLock();
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -170,11 +198,13 @@ function BannerFormModalContent({
     };
   }, [onClose]);
 
+  // Flag turunan untuk menentukan mode tampilan yang sedang aktif dan ketersediaan overlay teks
   const isSpotlight =
     displayMode === 'spotlight' || displayMode === 'movie_spotlight' || displayMode === 'sorotan';
   const isImageOnly = displayMode === 'image_only';
   const hasOverlay = !isImageOnly;
 
+  // Handler pergantian mode tampilan slide; mode sorotan otomatis mengalihkan link URL ke event
   const handleDisplayModeSelect = (mode: AdminBannerDisplayMode) => {
     setDisplayMode(mode);
     const willBeSpotlight =
@@ -184,6 +214,7 @@ function BannerFormModalContent({
     }
   };
 
+  // Handler validasi input, pembentukan payload, dan pengiriman data banner ke API
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -218,6 +249,7 @@ function BannerFormModalContent({
       }
     }
 
+    // Ambil fallback judul dan subjudul dari data event atau film yang ditautkan
     const foundTargetEvent =
       linkType === 'event' && eventId ? events.find((e) => e.id === Number(eventId)) : null;
     const foundTargetMovie =
@@ -228,6 +260,7 @@ function BannerFormModalContent({
       (foundTargetMovie as unknown as { synopsis?: string })?.synopsis ||
       '';
 
+    // Resolusi judul akhir berdasarkan mode tampilan yang dipilih
     const resolvedTitle = isSpotlight
       ? title.trim() || fallbackTitle || 'Sorotan Karya'
       : displayMode === 'rich_content'
@@ -239,6 +272,7 @@ function BannerFormModalContent({
       return;
     }
 
+    // Resolusi subjudul, badge promosi, dan teks tombol CTA sesuai mode tampilan
     const resolvedSubtitle = isSpotlight
       ? subtitle.trim() || fallbackSubtitle
       : displayMode === 'rich_content'
@@ -262,6 +296,7 @@ function BannerFormModalContent({
 
     const resolvedButtonText = hasOverlay ? buttonText.trim() || defaultButtonText : '';
 
+    // Susun payload final sesuai kontrak CreateBannerPayload
     const payload: CreateBannerPayload = {
       title: resolvedTitle,
       subtitle: resolvedSubtitle,
@@ -299,8 +334,10 @@ function BannerFormModalContent({
     }
   };
 
+  // Status loading gabungan dari mutasi buat maupun ubah banner
   const isPending = createMutation.isPending || updateMutation.isPending;
 
+  // Data target event/film untuk melengkapi informasi pada komponen live preview
   const foundTargetEventForPreview =
     linkType === 'event' && eventId ? events.find((e) => e.id === Number(eventId)) : null;
   const foundTargetMovieForPreview =
@@ -310,6 +347,7 @@ function BannerFormModalContent({
     (foundTargetMovieForPreview as unknown as { synopsis?: string })?.synopsis ||
     '';
 
+  // Memoisasi judul target tautan yang sedang dipilih pada dropdown atau input URL
   const selectedTargetTitle = React.useMemo(() => {
     if (linkType === 'event') {
       const foundEvent = events.find((e) => e.id === Number(eventId));
@@ -322,6 +360,7 @@ function BannerFormModalContent({
     return targetUrl;
   }, [linkType, eventId, movieId, targetUrl, events, movies]);
 
+  // Nilai teks pratinjau yang ditampilkan di panel BannerLivePreview sebelah kanan
   const resolvedPreviewTitle = isSpotlight
     ? title || selectedTargetTitle || 'Pilih Karya Terkait'
     : hasOverlay
@@ -338,6 +377,7 @@ function BannerFormModalContent({
 
   const resolvedPreviewBadge = isSpotlight ? '' : hasOverlay ? badgeText : '';
 
+  // Objek payload sementara yang dikirimkan ke BannerLivePreview
   const currentPayload: CreateBannerPayload = {
     title: resolvedPreviewTitle,
     subtitle: resolvedPreviewSubtitle,
@@ -706,6 +746,10 @@ function BannerFormModalContent({
   );
 }
 
+/**
+ * Wrapper komponen BannerFormModal yang merender isi modal hanya saat isOpen bernilai true.
+ * Key berdasarkan ID banner memastikan state formulir di-reset bersih setiap pergantian item.
+ */
 export function BannerFormModal(props: BannerFormModalProps): React.JSX.Element | null {
   if (!props.isOpen) return null;
   return <BannerFormModalContent key={props.bannerToEdit?.id ?? 'new'} {...props} />;

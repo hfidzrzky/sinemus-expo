@@ -1,8 +1,18 @@
+/**
+ * Komponen pemilih jumlah tiket untuk acara bertipe General Admission (tanpa penomoran kursi).
+ * Menampilkan kuota tersisa, progress bar kapasitas, tombol stepper jumlah tiket, dan subtotal instan.
+ */
+
+// Impor React untuk definisi komponen fungsional
 import React from 'react';
+// Impor ikon kurang, tambah, dan ikon pengguna dari lucide-react
 import { Minus, Plus, Users } from 'lucide-react';
+// Impor utilitas penggabung class Tailwind (cn)
 import { cn } from '@/lib/utils';
+// Impor tipe data item jadwal acara
 import type { ScheduleItem } from '../types';
 
+// Antarmuka properti untuk komponen GeneralAdmissionSelector
 interface GeneralAdmissionSelectorProps {
   schedule: ScheduleItem;
   quantity: number;
@@ -11,6 +21,9 @@ interface GeneralAdmissionSelectorProps {
   className?: string;
 }
 
+/**
+ * Komponen pemilih kuantitas tiket bebas duduk (general admission) untuk satu jadwal penayangan.
+ */
 export const GeneralAdmissionSelector: React.FC<GeneralAdmissionSelectorProps> = ({
   schedule,
   quantity,
@@ -18,22 +31,26 @@ export const GeneralAdmissionSelector: React.FC<GeneralAdmissionSelectorProps> =
   maxTickets = 6,
   className,
 }) => {
+  // Hitung sisa kuota tiket tersedia, batas maksimum efektif, dan status habis terjual
   const availableQuota = schedule.available_seats_count;
   const effectiveMax = Math.min(maxTickets, availableQuota);
   const isSoldOut = availableQuota <= 0;
 
+  // Handler untuk mengurangi jumlah tiket hingga minimum 1
   const handleDecrement = () => {
     if (quantity > 1) {
       onQuantityChange(quantity - 1);
     }
   };
 
+  // Handler untuk menambah jumlah tiket hingga batas maksimum efektif
   const handleIncrement = () => {
     if (quantity < effectiveMax) {
       onQuantityChange(quantity + 1);
     }
   };
 
+  // Hitung subtotal harga dan persentase okupansi kuota venue
   const subtotal = quantity * schedule.ticket_price;
   const quotaPercentage = Math.round(
     ((schedule.total_seats - availableQuota) / (schedule.total_seats || 1)) * 100
@@ -110,6 +127,7 @@ export const GeneralAdmissionSelector: React.FC<GeneralAdmissionSelectorProps> =
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold text-neutral-400">Jumlah Tiket:</span>
           <div className="flex items-center gap-2 rounded-xl border border-neutral-800 bg-neutral-950 p-1">
+            {/* Tombol kurangi kuantitas tiket */}
             <button
               type="button"
               onClick={handleDecrement}
@@ -120,10 +138,12 @@ export const GeneralAdmissionSelector: React.FC<GeneralAdmissionSelectorProps> =
               <Minus className="h-4 w-4" />
             </button>
 
+            {/* Tampilan angka kuantitas terpilih */}
             <span className="w-8 text-center font-mono text-sm font-bold text-white">
               {quantity}
             </span>
 
+            {/* Tombol tambah kuantitas tiket */}
             <button
               type="button"
               onClick={handleIncrement}

@@ -1,9 +1,22 @@
+/**
+ * Halaman editor pembuatan & penyuntingan film VoD admin (AdminMovieEditorPage).
+ * Mengelola form multi-tab (Metadata & Sinopsis, Skema & Tarif Sewa, Video & Streaming Cloudflare,
+ * dan Galeri Looks Film), penyimpanan draf ke sessionStorage, modal uji putar stream, serta pratinjau kartu 2:3.
+ */
+
+// React hooks untuk state, efek samping, dan ref elemen form
 import React, { useState, useEffect, useRef } from 'react';
+// Ikon navigasi kembali, simpan, pratinjau kartu, dan placeholder gambar
 import { ArrowLeft, Save, Eye, Image as ImageIcon } from 'lucide-react';
+// Notifikasi toast untuk validasi dan status simpan film
 import { toast } from 'sonner';
+// Helper pendeteksi error respons Axios
 import { isAxiosError } from 'axios';
+// Kelas error terstruktur API client
 import { ApiError } from '@/lib/api-client';
+// Tipe respons error validasi dari backend Laravel
 import type { ApiErrorResponse } from '@/types/api';
+// Query detail film, mutasi create/update, komponen tab, modal test stream, uploader media, hook tab, pengaturan publik, dan tipe payload
 import {
   useAdminMovieDetailQuery,
   useCreateMovieMutation,
@@ -19,14 +32,20 @@ import {
   type CreateMoviePayload,
   type MovieFormTab,
 } from '@/features/admin';
+// Helper format durasi film dalam jam & menit
 import { formatMovieDuration } from '@/features/movies';
+// Hook animasi scroll reveal
 import { useScrollReveal } from '@/hooks';
 
+// Kontrak properti komponen AdminMovieEditorPage
 export interface AdminMovieEditorPageProps {
+  /** ID film yang disunting (opsional: jika tidak tersedia maka masuk mode buat baru) */
   movieId?: number;
+  /** Callback navigasi internal SPA kembali ke katalog film admin */
   onNavigate: (path: string) => void;
 }
 
+// Nilai awal formulir standar untuk film VoD baru
 const DEFAULT_MOVIE_FORM: CreateMoviePayload = {
   title: '',
   slug: '',
@@ -51,6 +70,7 @@ const DEFAULT_MOVIE_FORM: CreateMoviePayload = {
   is_featured: false,
 };
 
+// Daftar definisi tab formulir editor film VoD
 const TABS: Array<{ id: MovieFormTab; label: string }> = [
   { id: 'metadata', label: '1. Metadata & Sinopsis' },
   { id: 'pricing', label: '2. Skema & Tarif Sewa' },
@@ -58,22 +78,31 @@ const TABS: Array<{ id: MovieFormTab; label: string }> = [
   { id: 'looks', label: '4. Looks Film' },
 ];
 
+// Kontrak properti komponen internal MovieEditorForm
 interface MovieEditorFormProps {
+  /** Data awal formulir film */
   initialData: CreateMoviePayload;
+  /** ID film jika dalam mode edit */
   movieId?: number;
+  /** Callback navigasi internal SPA */
   onNavigate: (path: string) => void;
 }
 
+// Kunci penyimpanan draf sementara formulir film baru di sessionStorage
 const MOVIE_DRAFT_STORAGE_KEY = 'sinemus_admin_movie_form_draft';
 
+// Komponen internal form multi-tab beserta upload studio dan pratinjau kartu film
 function MovieEditorForm({
   initialData,
   movieId,
   onNavigate,
 }: MovieEditorFormProps): React.JSX.Element {
+  // Penanda apakah editor berada dalam mode penyuntingan film eksisting
   const isEditMode = Boolean(movieId);
+  // Referensi elemen <form> untuk animasi scroll reveal
   const formRef = useRef<HTMLFormElement>(null);
 
+  // Memicu animasi scroll reveal sesuai mode editor
   useScrollReveal(formRef, [isEditMode]);
 
   // Inisialisasi form: Jika create mode dan ada draf di sessionStorage, pulihkan draf tersebut
@@ -103,12 +132,15 @@ function MovieEditorForm({
     }
   }, [formData, isEditMode]);
 
+  // State buka/tutup modal uji putar stream Cloudflare
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
+  // State UID dan judul video yang akan diuji putar di AdminStreamTestModal
   const [testStreamConfig, setTestStreamConfig] = useState<{ uid: string; title: string }>({
     uid: '',
     title: '',
   });
 
+  // Membuka modal uji putar stream HLS untuk video utama atau trailer
   const handleOpenTestModal = (uid?: string, title?: string) => {
     setTestStreamConfig({
       uid: uid || formData.cloudflare_video_uid,
@@ -117,18 +149,23 @@ function MovieEditorForm({
     setIsTestModalOpen(true);
   };
 
+  // Hook navigasi tab formulir
   const { activeTab, setActiveTab, goToNextTab, goToPreviousTab, hasNext, hasPrevious } =
     useMultiTabForm(TABS, 'metadata');
 
+  // Mutasi untuk membuat film baru atau memperbarui film yang ada
   const createMutation = useCreateMovieMutation();
   const updateMutation = useUpdateMovieMutation(movieId);
 
+  // Penanda proses penyimpanan ke server sedang berlangsung
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
+  // Memperbarui field tertentu pada state formData
   const handleUpdateField = (updates: Partial<CreateMoviePayload>) => {
     setFormData((prev) => ({ ...prev, ...updates }));
   };
 
+  // Validasi lengkap seluruh tab (metadata, pricing, stream UID, aset gambar) dan submit ke API
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -379,14 +416,17 @@ function MovieEditorForm({
               className="rounded-2xl border border-neutral-800 bg-vercel-card p-4 sm:p-6"
             >
               {activeTab === 'metadata' && (
+                /* Tab 1: Judul, sutradara, pemain, genre, rating usia, dan sinopsis */
                 <MovieTabMetadata formData={formData} onChange={handleUpdateField} />
               )}
 
               {activeTab === 'pricing' && (
+                /* Tab 2: Model akses gratis/sewa, harga, dan durasi sewa jam */
                 <MovieTabPricing formData={formData} onChange={handleUpdateField} />
               )}
 
               {activeTab === 'stream' && (
+                /* Tab 3: Konfigurasi Cloudflare Stream Video UID & Trailer UID */
                 <MovieTabStreamConfig
                   formData={formData}
                   onChange={handleUpdateField}
@@ -395,6 +435,7 @@ function MovieEditorForm({
               )}
 
               {activeTab === 'looks' && (
+                /* Tab 4: Pengunggah galeri foto adegan film (16:9) */
                 <div className="space-y-6">
                   <div>
                     <h3 className="font-display text-sm font-bold text-white">
@@ -583,19 +624,24 @@ function MovieEditorForm({
   );
 }
 
+// Komponen pembungkus halaman AdminMovieEditorPage yang mengambil detail film saat mode edit
 export function AdminMovieEditorPage({
   movieId,
   onNavigate,
 }: AdminMovieEditorPageProps): React.JSX.Element {
+  // Penanda mode edit berdasarkan ketersediaan prop movieId
   const isEditMode = Boolean(movieId);
 
+  // Mengambil detail film VoD eksisting ketika dalam mode edit
   const { data: existingMovie, isLoading: isFetchingMovie } = useAdminMovieDetailQuery(
     movieId,
     isEditMode
   );
+  // Mengambil pengaturan publik untuk durasi sewa default (fallback 48 jam)
   const { data: publicSettings } = usePublicSettingsQuery();
   const defaultRentalDuration = publicSettings?.business_policies.vod_rental_duration_hours ?? 48;
 
+  // Tampilan loading saat data film sedang diambil dari server
   if (isEditMode && isFetchingMovie) {
     return (
       <div className="py-20 text-center text-xs text-neutral-400">
@@ -605,6 +651,7 @@ export function AdminMovieEditorPage({
     );
   }
 
+  // Data awal formulir yang dipetakan dari existingMovie atau DEFAULT_MOVIE_FORM
   const initialData: CreateMoviePayload = existingMovie
     ? {
         title: existingMovie.title,
@@ -641,4 +688,5 @@ export function AdminMovieEditorPage({
   );
 }
 
+// Ekspor default AdminMovieEditorPage untuk kompatibilitas impor default
 export default AdminMovieEditorPage;

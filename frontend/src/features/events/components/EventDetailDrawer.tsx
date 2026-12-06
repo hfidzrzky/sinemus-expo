@@ -1,9 +1,20 @@
+/**
+ * Komponen panel geser samping (drawer) untuk menampilkan detail lengkap informasi karya film,
+ * sinopsis, lokasi venue penayangan (mendukung multi-venue), dan daftar pemeran acara.
+ */
+
+// Impor React beserta hook useEffect, useState, dan useMemo
 import React, { useEffect, useState, useMemo } from 'react';
+// Impor ikon penutup, buku sinopsis, film, pengguna, pin lokasi, tautan eksternal, dan centang
 import { X, BookOpen, Film, Users, MapPin, ExternalLink, Check } from 'lucide-react';
+// Impor utilitas pengunci scroll body dan sanitasi URL eksternal yang aman
 import { acquireBodyScrollLock, getSafeExternalUrl } from '@/lib/utils';
+// Impor tipe data detail acara dan lokasi venue
 import type { EventDetail, EventVenueItem } from '../types';
+// Impor utilitas pemformat durasi film dan normalisasi data pemeran
 import { formatMovieDuration, normalizeCastMember } from '../utils/formatters';
 
+// Antarmuka properti untuk komponen EventDetailDrawer
 export interface EventDetailDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -12,6 +23,9 @@ export interface EventDetailDrawerProps {
   onSelectVenue?: (venue: EventVenueItem) => void;
 }
 
+/**
+ * Komponen modal drawer samping kiri yang menampilkan detail informasi acara screening.
+ */
 export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
   isOpen,
   onClose,
@@ -66,9 +80,11 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
     };
   }, [isOpen, onClose]);
 
+  // Jangan render apapun ke DOM jika drawer dalam keadaan tertutup
   if (!isOpen) return null;
 
   return (
+    /* Backdrop overlay penutup layar yang menutup drawer saat diklik */
     <div
       role="dialog"
       aria-modal="true"
@@ -76,6 +92,7 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
       className="animate-in fade-in fixed inset-0 z-50 flex justify-start bg-black/80 backdrop-blur-sm transition-opacity duration-200"
       onClick={onClose}
     >
+      {/* Kontainer utama panel drawer kiri */}
       <div
         className="animate-in slide-in-from-left flex h-full w-full max-w-xl flex-col overflow-hidden border-r border-neutral-900 bg-neutral-950 text-white shadow-2xl transition-transform duration-300"
         onClick={(e) => e.stopPropagation()}
@@ -86,6 +103,7 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
             Detail Informasi Karya
           </span>
 
+          {/* Tombol tutup drawer */}
           <button
             type="button"
             onClick={onClose}
@@ -261,6 +279,7 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
                     </span>
                   </div>
                 )}
+                {/* Validasi keamanan URL Google Maps sebelum merender tautan */}
                 {(() => {
                   const safeMapsUrl = getSafeExternalUrl(currentVenue.google_maps_url);
                   if (!safeMapsUrl) return null;
@@ -316,6 +335,7 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
                 })}
               </div>
             ) : (
+              /* Pesan fallback apabila data pemeran belum tersedia */
               <div className="rounded-xl border border-neutral-900 bg-neutral-900/50 p-3.5 text-xs text-neutral-400">
                 Informasi cast dan pemeran akan segera diperbarui.
               </div>
@@ -327,4 +347,5 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
   );
 };
 
+// Ekspor alias EventRulesDrawer untuk menjaga kompatibilitas impor lama
 export const EventRulesDrawer = EventDetailDrawer;

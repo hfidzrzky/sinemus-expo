@@ -1,11 +1,24 @@
+/**
+ * Komponen MovieHeroBanner
+ * Menampilkan hero banner sinematik full-screen dengan efek bayangan dinamis saat scroll, poster, harga, tombol aksi, dan sinopsis.
+ */
+
+// Pustaka React beserta hook useState dan useEffect untuk memantau posisi scroll dan fallback gambar
 import React, { useState, useEffect } from 'react';
+// Ikon pemutar, peringatan, durasi, dan trailer dari Lucide React
 import { Play, AlertTriangle, Clock, Film } from 'lucide-react';
+// Hook query pengaturan publik platform untuk memeriksa pembekuan VoD darurat
 import { usePublicSettingsQuery } from '@/features/admin';
+// Hook autentikasi untuk menentukan label tombol masuk atau langsung tonton
 import { useAuth } from '@/features/auth';
+// Utilitas penggabungan kelas CSS/Tailwind secara kondisional
 import { cn } from '@/lib/utils';
+// Helper pemformat durasi menit ke format ringkas
 import { formatMovieDuration } from '../utils/formatters';
+// Tipe data detail lengkap film VoD
 import type { MovieDetail } from '../types';
 
+// Properti komponen MovieHeroBanner
 export interface MovieHeroBannerProps {
   movie: MovieDetail;
   onOpenRentalModal: () => void;
@@ -15,6 +28,7 @@ export interface MovieHeroBannerProps {
   className?: string;
 }
 
+// Ekspor komponen hero banner halaman detail film
 export const MovieHeroBanner: React.FC<MovieHeroBannerProps> = ({
   movie,
   onOpenRentalModal,
@@ -23,13 +37,17 @@ export const MovieHeroBanner: React.FC<MovieHeroBannerProps> = ({
   onWatchClick,
   className = '',
 }) => {
+  // Ambil pengaturan publik platform untuk mengetahui status freeze VoD
   const { data: publicSettings } = usePublicSettingsQuery();
+  // Ambil status login pengguna saat ini
   const { isAuthenticated } = useAuth();
+  // State penyimpan URL backdrop yang gagal dimuat agar beralih ke fallback poster
   const [failedBackdropUrl, setFailedBackdropUrl] = useState<string | null>(null);
 
-  // Scroll listener untuk memunculkan shadow dinamis pada banner yang stay di background
+  // State posisi scroll vertikal jendela untuk menghitung opasitas bayangan banner
   const [scrollY, setScrollY] = useState(0);
 
+  // Efek pendaftaran listener scroll dengan requestAnimationFrame agar animasi bayangan tetap ringan
   useEffect(() => {
     let ticking = false;
 
@@ -55,10 +73,10 @@ export const MovieHeroBanner: React.FC<MovieHeroBannerProps> = ({
   const hasBackdropError = Boolean(movie.backdrop_url && failedBackdropUrl === movie.backdrop_url);
   const heroImage = (!hasBackdropError && movie.backdrop_url) || movie.poster_url;
 
-  // 1. Emergency Freeze VoD Guard
+  // 1. Penanda pembekuan penyewaan VoD darurat dari administrator
   const isVodFrozen = Boolean(publicSettings?.emergency_controls?.freeze_vod_rentals);
 
-  // 2. Format harga sewa sesuai standar Sinemus
+  // 2. Format harga sewa ke mata uang Rupiah sesuai standar Sinemus
   const formattedPrice =
     movie.formatted_price ||
     new Intl.NumberFormat('id-ID', {
@@ -68,6 +86,7 @@ export const MovieHeroBanner: React.FC<MovieHeroBannerProps> = ({
       maximumFractionDigits: 0,
     }).format(movie.price);
 
+  // Pilih handler trailer yang tersedia dari props
   const handleTrailer = onTrailerClick || onOpenTrailerModal;
 
   return (
@@ -77,6 +96,7 @@ export const MovieHeroBanner: React.FC<MovieHeroBannerProps> = ({
         className="pointer-events-none fixed inset-x-0 top-0 z-0 h-screen w-full overflow-hidden"
         aria-hidden="true"
       >
+        {/* Gambar Latar Belakang atau Gradien Fallback */}
         {heroImage ? (
           <img
             src={heroImage}
@@ -111,7 +131,7 @@ export const MovieHeroBanner: React.FC<MovieHeroBannerProps> = ({
         />
       </div>
 
-      {/* 2. Hero Detail Content Frame (Sits in relative z-20 above fixed backdrop, scrolls naturally) */}
+      {/* 2. Frame Konten Detail Hero (Berada di z-20 di atas backdrop tetap, ikut ter-scroll secara alami) */}
       <div className="relative z-20 flex h-[70vh] max-h-[820px] min-h-[560px] w-full flex-col justify-end px-4 pb-5 sm:h-[75vh] sm:px-8 sm:pb-8 lg:h-[80vh] lg:px-12 lg:pb-10 xl:max-h-[880px] xl:px-16">
         <div
           data-reveal="heading"
@@ -244,7 +264,7 @@ export const MovieHeroBanner: React.FC<MovieHeroBannerProps> = ({
                 </button>
               )}
 
-              {/* Button Trailer */}
+              {/* Tombol Trailer (hanya tampil jika trailer tersedia) */}
               {movie.cloudflare_trailer_uid && handleTrailer && (
                 <button
                   type="button"
@@ -257,7 +277,7 @@ export const MovieHeroBanner: React.FC<MovieHeroBannerProps> = ({
               )}
             </div>
 
-            {/* Emergency Freeze Notice Banner */}
+            {/* Banner Pemberitahuan Pembekuan Darurat VoD */}
             {isVodFrozen && (
               <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-300 sm:p-2.5">
                 <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />

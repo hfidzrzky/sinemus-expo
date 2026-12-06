@@ -1,5 +1,5 @@
 /**
- * Utility formater untuk metadata karya film dan event screening.
+ * Berkas fungsi utilitas pemformatan (formatter) untuk metadata karya film dan event screening.
  */
 
 /**
@@ -11,7 +11,9 @@
  * - 0 / undefined -> ""
  */
 export function formatMovieDuration(minutes?: number | null): string {
+  // Kembalikan string kosong jika durasi tidak valid atau bernilai nol/negatif
   if (!minutes || minutes <= 0) return '';
+  // Hitung total jam bulat dan sisa menit
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
 
@@ -24,6 +26,7 @@ export function formatMovieDuration(minutes?: number | null): string {
   return `${remainingMinutes}m`;
 }
 
+// Antarmuka hasil normalisasi satu data pemeran film
 export interface NormalizedCastMember {
   actor: string;
   role: string | null;
@@ -33,9 +36,11 @@ export interface NormalizedCastMember {
  * Normalisasi item cast dari format legacy string maupun objek terstruktur.
  */
 export function normalizeCastMember(item: unknown): NormalizedCastMember {
+  // Tangani format string langsung (format lama)
   if (typeof item === 'string') {
     return { actor: item.trim(), role: null };
   }
+  // Tangani format objek dengan fallback properti actor/name dan role/character
   if (item && typeof item === 'object') {
     const obj = item as Record<string, unknown>;
     const actor = String(obj.actor ?? obj.name ?? '').trim();
@@ -51,7 +56,9 @@ export function normalizeCastMember(item: unknown): NormalizedCastMember {
  * Contoh: "Reza Rahadian (Habibie), Laura Basuki (Susi Susanti)"
  */
 export function formatCastSummary(cast?: unknown[] | null): string {
+  // Kembalikan tanda hubung jika daftar pemeran kosong atau bukan array
   if (!Array.isArray(cast) || cast.length === 0) return '-';
+  // Petakan tiap elemen pemeran menjadi teks terformat lalu buang entri kosong
   const formatted = cast
     .map((c) => {
       const { actor, role } = normalizeCastMember(c);

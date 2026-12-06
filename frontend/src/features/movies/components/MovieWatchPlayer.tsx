@@ -1,12 +1,26 @@
+/**
+ * Komponen MovieWatchPlayer
+ * Mengelola pemutaran film streaming penuh terenkripsi beserta status loading, error, hitung mundur masa sewa, dan overlay kedaluwarsa.
+ */
+
+// Pustaka React dan useState untuk melacak status berakhirnya masa sewa secara manual
 import React, { useState } from 'react';
+// Ikon status error, loading, kunci, muat ulang, dan kembali dari Lucide React
 import { AlertCircle, Loader2, Lock, RefreshCw, RotateCcw, ArrowLeft } from 'lucide-react';
+// Hook autentikasi untuk menghasilkan teks watermark identitas penonton
 import { useAuth } from '@/features/auth';
+// Komponen pemutar video sinematik berbasis Shaka Player untuk manifest Cloudflare Stream
 import { SinemusCinemaPlayer } from '@/components/common';
+// Utilitas penggabungan kelas CSS/Tailwind secara kondisional
 import { cn } from '@/lib/utils';
+// Hook query sesi akses streaming untuk mengambil playback URL dan signed token
 import { useMovieStreamQuery } from '../api/useMovieStreamQuery';
+// Hook hitung mundur sisa waktu sewa berbasis server_time
 import { useMovieRentalCountdown } from '../hooks/useMovieRentalCountdown';
+// Tipe data detail lengkap film VoD
 import type { MovieDetail } from '../types';
 
+// Properti komponen MovieWatchPlayer
 export interface MovieWatchPlayerProps {
   movie: MovieDetail;
   onBack?: () => void;
@@ -15,6 +29,7 @@ export interface MovieWatchPlayerProps {
   autoPlay?: boolean;
 }
 
+// Ekspor komponen pemutar video streaming film VoD
 export const MovieWatchPlayer: React.FC<MovieWatchPlayerProps> = ({
   movie,
   onBack,
@@ -22,9 +37,12 @@ export const MovieWatchPlayer: React.FC<MovieWatchPlayerProps> = ({
   className = '',
   autoPlay = true,
 }) => {
+  // Data pengguna aktif untuk teks watermark anti-pembajakan
   const { currentUser } = useAuth();
+  // State penanda apakah masa sewa baru saja habis selama pemutaran berlangsung
   const [isManuallyExpired, setIsManuallyExpired] = useState<boolean>(false);
 
+  // Penanda apakah film memiliki model akses gratis tanpa batas sewa
   const isFreeAccess = movie.access_model === 'free';
 
   // 1. Ambil Token Sesi Streaming & Manifest HLS dari Backend
@@ -38,6 +56,7 @@ export const MovieWatchPlayer: React.FC<MovieWatchPlayerProps> = ({
   // 2. Countdown Sisa Waktu Sewa (SSOT Server Time)
   const effectiveExpiresAt = streamData?.rental_expires_at || movie.rental_expires_at;
 
+  // Jalankan hook hitung mundur sewa dan kunci pemutar otomatis ketika waktu habis
   const {
     formattedTime,
     isExpired: isCountdownExpired,
@@ -64,9 +83,11 @@ export const MovieWatchPlayer: React.FC<MovieWatchPlayerProps> = ({
     Boolean(effectiveExpiresAt) &&
     (isManuallyExpired || isCountdownExpired);
 
+  // Teks watermark dinamis berdasarkan email atau ID pengguna aktif
   const watermarkText =
     currentUser?.email || (currentUser?.id ? `USER-${currentUser.id}` : 'SINEMUS-SECURE-STREAM');
 
+  // Badge pojok kanan atas pemutar untuk menampilkan sisa waktu sewa atau label akses gratis
   const countdownBadge = !isFreeAccess ? (
     <span
       className={cn(

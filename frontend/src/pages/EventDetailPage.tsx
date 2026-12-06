@@ -1,5 +1,14 @@
+/**
+ * Halaman detail event screening & studio pemesanan tiket bioskop (EventDetailPage).
+ * Mengelola pemilihan venue, tanggal, sesi jadwal, kursi studio (assigned seating) atau jumlah
+ * tiket (general admission), pemutar teaser Cloudflare Stream, laci informasi detail, serta checkout Midtrans.
+ */
+
+// Hook React untuk state lokal, memoization, efek samping, dan ref
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+// Klien TanStack Query untuk melakukan invalidasi cache denah kursi dan detail event setelah pembayaran berhasil
 import { useQueryClient } from '@tanstack/react-query';
+// Ikon antarmuka untuk pemutar teaser, detail informasi, tiket, kursi, jam, dan status terkunci
 import {
   Play,
   Info,
@@ -12,9 +21,13 @@ import {
   Clock,
   Lock,
 } from 'lucide-react';
+// Notifikasi toast untuk umpan balik validasi pemilihan kursi dan status penjualan
 import { toast } from 'sonner';
+// Utilitas penggabung class CSS dan pengunci scroll body saat modal terbuka
 import { cn, acquireBodyScrollLock } from '@/lib/utils';
+// Hook animasi scroll reveal pada elemen halaman
 import { useScrollReveal } from '@/hooks';
+// Hook query detail event, denah kursi, komponen pemilih jadwal/kursi/GA, status penjualan, dan tipe domain events
 import {
   useEventDetailQuery,
   useScheduleSeatsQuery,
@@ -30,28 +43,43 @@ import {
   type SeatItem,
   type EventVenueItem,
 } from '@/features/events';
+// Hook autentikasi pengguna untuk mengecek status login dan melengkapi nomor WhatsApp
 import { useAuth } from '@/features/auth';
+// Modal checkout pemesanan tiket bioskop
 import { EventCheckoutModal } from '@/features/checkout';
+// Hook query pengaturan publik (batas maksimal tiket & pembekuan penjualan darurat)
 import { usePublicSettingsQuery } from '@/features/admin';
+// Komponen pemutar video HLS/DASH berbasis Shaka Player untuk teaser screening
 import { SinemusCinemaPlayer } from '@/components/common';
 
+// Kontrak properti halaman detail event
 interface EventDetailPageProps {
+  /** Slug unik event screening yang diambil dari parameter URL */
   slug: string;
+  /** Callback navigasi internal SPA ke rute lain */
   onNavigate?: (path: string) => void;
 }
 
+// Komponen halaman detail event dan studio pemesanan kursi bioskop
 export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNavigate }) => {
+  // Referensi elemen root halaman untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
+  // Mengambil detail lengkap event beserta daftar venue dan jadwal tayangnya
   const { data: event, isLoading: isEventLoading, isError } = useEventDetailQuery(slug);
+  // Mengambil kebijakan publik dan kontrol darurat dari pengaturan admin
   const { data: publicSettings } = usePublicSettingsQuery();
 
+  // Batas maksimal tiket per satu kali transaksi order
   const maxTicketsPerOrder = publicSettings?.business_policies?.max_tickets_per_order ?? 8;
+  // Status pembekuan darurat penjualan tiket bioskop
   const isTicketSalesFrozen =
     publicSettings?.emergency_controls?.freeze_cinema_ticket_sales ?? false;
 
   // Multi-venue & Schedule selection state machine
   const [selectedVenueId, setSelectedVenueId] = useState<number | null>(null);
+  // State tanggal tayang yang dipilih pengguna pada ScheduleSelector
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  // State ID jadwal sesi tayang yang sedang dipilih pengguna
   const [selectedScheduleId, setSelectedScheduleId] = useState<number | null>(null);
 
   // Consolidated Venues list (SSOT)
@@ -77,6 +105,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
     return venues[0] || null;
   }, [event, venues, selectedVenueId]);
 
+  // Penanda timestamp saat render awal untuk memilih jadwal mendatang secara deterministik
   const [currentTimeMs] = useState<number>(() => Date.now());
 
   // Derived effective schedule without cascading renders
@@ -110,11 +139,16 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
   const [gaQuantity, setGaQuantity] = useState<number>(1);
 
   // Modals & Drawers state
+  // State buka/tutup laci informasi detail event dan lokasi venue
   const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
+  // State buka/tutup modal pemutar video teaser Cloudflare Stream
   const [isTeaserModalOpen, setIsTeaserModalOpen] = useState(false);
+  // State buka/tutup modal checkout pemesanan dan pembayaran tiket
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
 
+  // Instance QueryClient untuk menyegarkan cache kursi dan event pasca transaksi
   const queryClient = useQueryClient();
+  // Konteks autentikasi pengguna dan trigger modal login / pelengkapan WhatsApp
   const { isAuthenticated, openAuthModal, openPhoneCompletionModal, currentUser } = useAuth();
 
   // Reset selected seats when switching schedule
@@ -126,13 +160,16 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
 
   // Fetch seat map for assigned seating
   const isAssignedSeating = event?.seating_type === 'assigned_seating';
+  // Mengambil denah kursi studio untuk jadwal yang sedang dipilih jika bertipe assigned_seating
   const { data: seatMap, isLoading: isSeatsLoading } = useScheduleSeatsQuery(
     selectedSchedule?.id,
     Boolean(isAssignedSeating && selectedSchedule?.id)
   );
 
+  // Mengaktifkan animasi scroll reveal setelah data event siap ditampilkan
   useScrollReveal(pageRef, [slug, isEventLoading, isError, Boolean(event)]);
 
+  // Mengunci scroll body dan mendengarkan tombol Escape saat modal teaser terbuka
   useEffect(() => {
     if (!isTeaserModalOpen) return;
     const releaseLock = acquireBodyScrollLock();
@@ -178,12 +215,15 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
   // Calculate totals (Dynamic Pricing: Reguler vs VIP per-seat)
   const ticketCount = isAssignedSeating ? selectedSeats.length : gaQuantity;
 
+  // Jumlah kursi VIP yang sedang dipilih oleh pengguna
   const vipSeatsCount = useMemo(() => {
     return isAssignedSeating ? selectedSeats.filter((s) => s.seat_type === 'vip').length : 0;
   }, [isAssignedSeating, selectedSeats]);
 
+  // Jumlah kursi reguler yang sedang dipilih oleh pengguna
   const regularSeatsCount = isAssignedSeating ? ticketCount - vipSeatsCount : ticketCount;
 
+  // Total harga kalkulasi real-time berdasarkan jenis kursi (Reguler vs VIP) atau kuantitas GA
   const totalPrice = useMemo(() => {
     if (!isAssignedSeating) {
       return gaQuantity * (selectedSchedule?.ticket_price || 0);
@@ -201,11 +241,16 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
 
   // Real-time sales status gatekeeper (SSOT for Sales Window & Auto-Draft)
   const concludesAt = event?.event_concludes_at;
+  // Status periode penjualan tiket (upcoming, open, closed) berbasis server time
   const salesStatus = useEventSalesStatus(event?.sales_start_at, event?.sales_end_at, concludesAt);
+  // Penanda apakah penjualan sedang tidak menerima pemesanan
   const isSalesClosed = salesStatus ? !salesStatus.canBook : false;
+  // Penanda apakah periode penjualan belum dimulai
   const isSalesUpcoming = salesStatus?.phase === 'upcoming';
+  // Penanda apakah periode penjualan sudah berakhir
   const isSalesEnded = isSalesClosed && !isSalesUpcoming;
 
+  // Memformat string ISO-8601 menjadi format tanggal-jam ringkas zona waktu WIB
   const formatDateShort = (isoStr: string) => {
     try {
       const d = new Date(isoStr);
@@ -221,6 +266,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
     }
   };
 
+  // Validasi prasyarat booking (window penjualan, login, pilihan kursi/tiket, kelengkapan WA) sebelum membuka checkout
   const handleProceedBooking = () => {
     if (salesStatus && !salesStatus.canBook) {
       toast.warning(salesStatus.label);
@@ -275,6 +321,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
     };
   }, [isAuthenticated, ticketCount, selectedSchedule, currentUser, openPhoneCompletionModal]);
 
+  // Tampilan loading saat data detail event dan denah studio masih diambil
   if (isEventLoading) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center space-y-4">
@@ -284,6 +331,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
     );
   }
 
+  // Tampilan fallback apabila event tidak ditemukan atau gagal dimuat
   if (isError || !event) {
     return (
       <div className="mx-auto max-w-xl space-y-4 px-4 py-20 text-center">
@@ -507,11 +555,13 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
               {/* Mode 1: Assigned Seating Grid */}
               {isAssignedSeating ? (
                 isSeatsLoading ? (
+                  /* Indikator loading saat denah kursi studio diambil */
                   <div className="flex flex-col items-center justify-center space-y-3 py-20">
                     <Loader2 className="h-6 w-6 animate-spin text-white" />
                     <p className="text-xs text-neutral-400">Mengambil denah kursi studio...</p>
                   </div>
                 ) : seatMap && seatMap.seats && seatMap.seats.length > 0 ? (
+                  /* Denah kursi interaktif studio */
                   <SeatGrid
                     seatMap={seatMap}
                     selectedSeats={selectedSeats}
@@ -525,6 +575,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
                     }
                   />
                 ) : (
+                  /* Status kosong jika denah kursi studio belum tersedia */
                   <div className="flex flex-col items-center justify-center space-y-3 py-16 text-center">
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-neutral-900 text-neutral-500">
                       <Armchair className="h-6 w-6" />
@@ -712,6 +763,7 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({ slug, onNaviga
       </div>
 
       {/* 4. MODALS & DRAWERS */}
+      {/* Laci slide-over informasi sinopsis, lokasi venue, dan syarat & ketentuan event */}
       <EventDetailDrawer
         isOpen={isDetailDrawerOpen}
         onClose={() => setIsDetailDrawerOpen(false)}

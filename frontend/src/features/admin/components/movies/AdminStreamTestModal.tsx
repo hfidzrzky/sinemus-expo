@@ -1,17 +1,37 @@
+/**
+ * Komponen modal uji putar video Cloudflare Stream bagi admin, mendukung penerbitan Signed Token RS256 sementara.
+ */
+
+// Hook React untuk state token bertanda tangan (signed token)
 import React, { useState } from 'react';
+// Ikon Lucide untuk tombol tutup, ikon film, kunci token, dan spinner loading
 import { X, Film, Key, Loader2 } from 'lucide-react';
+// Komponen pemutar video Cloudflare Stream terenkripsi
 import { CloudflareStreamPlayer } from '@/components/common';
+// Hook mutasi API untuk menerbitkan token pratinjau stream berdurasi 1 jam
 import { useGenerateStreamPreviewTokenMutation } from '../../api';
+// Utilitas toast untuk umpan balik penerbitan token
 import { toast } from 'sonner';
 
+/**
+ * Properti komponen AdminStreamTestModal.
+ */
 export interface AdminStreamTestModalProps {
+  /** Status apakah modal pratinjau sedang terbuka. */
   isOpen: boolean;
+  /** Callback untuk menutup modal pratinjau. */
   onClose: () => void;
+  /** Judul film yang ditampilkan pada header modal dan metadata pemutar. */
   title: string;
+  /** UID video pada Cloudflare Stream yang akan diuji. */
   streamUid: string;
+  /** Signed playback token awal apabila sudah tersedia. */
   signedToken?: string | null;
 }
 
+/**
+ * Modal dialog untuk menguji pemutaran stream Cloudflare beserta tombol generator Signed Token.
+ */
 export function AdminStreamTestModal({
   isOpen,
   onClose,
@@ -19,11 +39,15 @@ export function AdminStreamTestModal({
   streamUid,
   signedToken: initialSignedToken,
 }: AdminStreamTestModalProps): React.JSX.Element | null {
+  // State menyimpan JWT signed token aktif untuk pemutaran video privat
   const [signedToken, setSignedToken] = useState<string | null>(initialSignedToken || null);
+  // Mutasi API untuk meminta signed token RS256 sementara ke server
   const tokenMutation = useGenerateStreamPreviewTokenMutation();
 
+  // Jangan merender modal jika tidak dalam keadaan terbuka
   if (!isOpen) return null;
 
+  // Handler untuk meminta dan menerapkan Signed Token RS256 berdurasi 1 jam dari backend
   const handleGenerateToken = async () => {
     try {
       const res = await tokenMutation.mutateAsync(streamUid);
@@ -36,10 +60,12 @@ export function AdminStreamTestModal({
     }
   };
 
+  // Merender overlay modal pratinjau video
   return (
     <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+      {/* Kontainer utama modal */}
       <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-neutral-800 bg-vercel-card shadow-2xl">
-        {/* Header */}
+        {/* Bagian header modal: judul film, UID video, tombol signed token, dan tombol tutup */}
         <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900 text-neutral-300">
@@ -83,7 +109,7 @@ export function AdminStreamTestModal({
           </div>
         </div>
 
-        {/* Video Player Canvas */}
+        {/* Bagian kanvas pemutar video Cloudflare Stream */}
         <div className="relative w-full bg-black">
           <CloudflareStreamPlayer
             videoUid={streamUid}
@@ -95,7 +121,7 @@ export function AdminStreamTestModal({
           />
         </div>
 
-        {/* Footer info */}
+        {/* Bagian footer modal berisi status mode signed token dan tombol tutup */}
         <div className="flex items-center justify-between bg-vercel-elevated px-5 py-3 text-xs text-neutral-400">
           <div className="flex items-center gap-2">
             <span>Pemutaran dialirkan aman via Cloudflare Stream CDN.</span>

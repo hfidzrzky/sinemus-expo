@@ -1,4 +1,12 @@
+/**
+ * Halaman pengelolaan entitlement hak tonton film VoD (AdminMovieAccessPage).
+ * Digunakan admin untuk memberikan akses tonton manual (media partner, kurasi, kompensasi),
+ * memantau sisa waktu aktif berdasarkan server_time, memfilter status akses, serta mencabut akses.
+ */
+
+// React hooks untuk ref kontainer dan state pencarian, status filter, pagination, dan modal
 import React, { useRef, useState } from 'react';
+// Ikon antarmuka untuk aksi pemberian akses, pencarian, status akses, film, pengguna, dan pagination
 import {
   Plus,
   Search,
@@ -14,7 +22,9 @@ import {
   AlertCircle,
   Loader2,
 } from 'lucide-react';
+// Hook pencarian debounced dan animasi scroll reveal
 import { useDebouncedSearch, useScrollReveal } from '@/hooks';
+// Query daftar entitlement akses film, modal beri akses, modal cabut akses, dan tipe item
 import {
   useAdminMovieAccessQuery,
   GrantAccessModal,
@@ -22,16 +32,20 @@ import {
   type AdminMovieAccessItem,
 } from '@/features/admin';
 
+// Kontrak properti komponen AdminMovieAccessPage
 export interface AdminMovieAccessPageProps {
+  /** Callback navigasi opsional antar rute admin */
   onNavigate: (path: string) => void;
 }
 
+// Formatter tanggal kedaluwarsa akses film dalam format Indonesia ringkas
 const expirationDateFormatter = new Intl.DateTimeFormat('id-ID', {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
 });
 
+// Helper penentu badge status entitlement (Dicabut, Kedaluwarsa, atau Aktif) berbasis serverTime
 function getStatusBadge(
   status: AdminMovieAccessItem['access_status'],
   expiresAt: string,
@@ -65,6 +79,7 @@ function getStatusBadge(
   );
 }
 
+// Menghitung sisa durasi masa akses streaming dari selisih expiresAt terhadap serverTime
 function formatRemainingTime(expiresAt: string, now: number): string {
   const diff = new Date(expiresAt).getTime() - now;
   if (diff <= 0) return 'Telah Berakhir';
@@ -74,10 +89,14 @@ function formatRemainingTime(expiresAt: string, now: number): string {
   return `${hours} Jam`;
 }
 
+// Komponen halaman manajemen entitlement hak tonton film VoD
 export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.JSX.Element {
+  // State halaman aktif pada pagination tabel entitlement
   const [currentPage, setCurrentPage] = useState(1);
+  // Batas jumlah baris data per halaman
   const perPage = 20;
 
+  // Hook pencarian debounced (delay 350ms, minimal 2 karakter)
   const {
     inputValue: searchTerm,
     debouncedQuery,
@@ -87,12 +106,16 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
     hasQuery,
   } = useDebouncedSearch({ delay: 350, minChars: 2 });
 
+  // State filter status entitlement ('all', 'active', 'revoked', 'expired')
   const [selectedStatus, setSelectedStatus] = useState<'all' | 'active' | 'revoked' | 'expired'>(
     'all'
   );
+  // State buka/tutup modal pemberian akses manual baru
   const [isGrantModalOpen, setIsGrantModalOpen] = useState(false);
+  // Item entitlement yang dipilih untuk dicabut aksesnya pada RevokeAccessModal
   const [revokingItem, setRevokingItem] = useState<AdminMovieAccessItem | null>(null);
 
+  // Mengambil daftar entitlement hak tonton film beserta metadata dan server_time
   const { data, isLoading, isError, refetch } = useAdminMovieAccessQuery({
     search: debouncedQuery,
     status: selectedStatus,
@@ -100,7 +123,9 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
     per_page: perPage,
   });
 
+  // Daftar entitlement pada halaman aktif
   const entitlements = data?.items ?? [];
+  // Metadata pagination dengan nilai fallback aman
   const meta = data?.meta ?? {
     current_page: 1,
     from: 0,
@@ -110,6 +135,7 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
     total: 0,
   };
 
+  // Ringkasan jumlah entitlement per status dari backend atau fallback lokal
   const summary = data?.meta?.summary ?? {
     total: meta.total,
     active: entitlements.filter((e) => e.access_status === 'active').length,
@@ -117,22 +143,29 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
     revoked: entitlements.filter((e) => e.access_status === 'revoked').length,
   };
 
+  // Snapshot waktu fallback jika server_time belum diterima
   const [fallbackTime] = useState(() => Date.now());
+  // Waktu acuan server (SSOT) untuk mengevaluasi sisa masa sewa aktif
   const serverTime = data?.server_time ? new Date(data.server_time).getTime() : fallbackTime;
+  // Referensi kontainer halaman untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
 
+  // Memicu animasi scroll reveal setelah pemuatan data selesai
   useScrollReveal(pageRef, [isLoading, isError]);
 
+  // Mengubah filter status dan mereset halaman kembali ke 1
   const handleStatusChange = (status: typeof selectedStatus) => {
     setSelectedStatus(status);
     setCurrentPage(1);
   };
 
+  // Mengubah teks pencarian dan mereset halaman kembali ke 1
   const handleSearchChange = (val: string) => {
     setSearchTerm(val);
     setCurrentPage(1);
   };
 
+  // Mengosongkan input pencarian dan mereset halaman ke 1
   const handleClearSearch = () => {
     clearSearch();
     setCurrentPage(1);
@@ -307,6 +340,7 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
             </thead>
             <tbody className="divide-y divide-neutral-800/80 text-neutral-300">
               {isLoading && (
+                /* Status loading daftar entitlement */
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-xs text-neutral-500">
                     <div className="flex items-center justify-center gap-2">
@@ -318,6 +352,7 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
               )}
 
               {isError && !isLoading && (
+                /* Status error gagal memuat daftar entitlement */
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center text-rose-400">
                     <div className="flex flex-col items-center justify-center gap-2">
@@ -338,6 +373,7 @@ export function AdminMovieAccessPage(_props: AdminMovieAccessPageProps): React.J
               )}
 
               {!isLoading && !isError && entitlements.length === 0 && (
+                /* Status kosong ketika belum ada data atau tidak cocok dengan filter */
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-xs text-neutral-500">
                     Tidak ada catatan entitlement hak akses film yang cocok.

@@ -1,5 +1,14 @@
+/**
+ * Halaman pengaturan sistem dan tata kelola platform admin (AdminSettingsPage).
+ * Mengatur tiga sub-bagian utama melalui navigasi tab: Kebijakan Bisnis (tiket war & durasi VoD),
+ * Saluran Bantuan Publik (kontak WhatsApp/email), dan Kontrol Darurat (maintenance mode & pembekuan penjualan).
+ */
+
+// React hooks untuk ref kontainer dan state tab pengaturan aktif
 import React, { useRef, useState } from 'react';
+// Ikon pengaturan, peringatan error, spinner loading, dan muat ulang
 import { Settings, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
+// Query pengaturan admin, mutasi per tab, komponen navigasi & form tab, serta tipe konfigurasi
 import {
   useAdminSettingsQuery,
   useUpdateBusinessPoliciesMutation,
@@ -14,36 +23,49 @@ import {
   type PublicContactConfig,
   type EmergencyControlsConfig,
 } from '@/features/admin';
+// Hook animasi scroll reveal
 import { useScrollReveal } from '@/hooks';
 
+// Kontrak properti komponen AdminSettingsPage
 export interface AdminSettingsPageProps {
+  /** Callback navigasi opsional antar halaman admin */
   onNavigate?: (path: string) => void;
 }
 
+// Komponen halaman pusat pengaturan sistem Sinemus
 export function AdminSettingsPage(_props: AdminSettingsPageProps): React.JSX.Element {
+  // State tab pengaturan yang sedang aktif ('business', 'support', atau 'emergency')
   const [activeTab, setActiveTab] = useState<SettingsActiveTab>('business');
+  // Referensi elemen root untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
 
+  // Mengambil seluruh konfigurasi sistem beserta metadata audit dari backend
   const { data: settingsData, isLoading, isError, error, refetch } = useAdminSettingsQuery();
 
+  // Memicu animasi scroll reveal saat pemuatan data atau tab aktif berubah
   useScrollReveal(pageRef, [isLoading, isError, activeTab]);
 
+  // Mutasi penyimpanan untuk masing-masing domain pengaturan
   const updateBusinessMutation = useUpdateBusinessPoliciesMutation();
   const updateContactMutation = useUpdatePublicContactMutation();
   const updateEmergencyMutation = useUpdateEmergencyControlsMutation();
 
+  // Handler penyimpanan kebijakan bisnis (maksimal tiket per transaksi, lock kursi, durasi VoD)
   const handleSaveBusiness = async (payload: BusinessPoliciesConfig) => {
     await updateBusinessMutation.mutateAsync(payload);
   };
 
+  // Handler penyimpanan informasi kontak layanan bantuan publik
   const handleSaveContact = async (payload: PublicContactConfig) => {
     await updateContactMutation.mutateAsync(payload);
   };
 
+  // Handler penyimpanan sakelar kontrol darurat (maintenance mode & pembekuan transaksi)
   const handleSaveEmergency = async (payload: EmergencyControlsConfig) => {
     await updateEmergencyMutation.mutateAsync(payload);
   };
 
+  // Tampilan loading saat konfigurasi awal diambil dari server
   if (isLoading) {
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-3">
@@ -55,6 +77,7 @@ export function AdminSettingsPage(_props: AdminSettingsPageProps): React.JSX.Ele
     );
   }
 
+  // Tampilan error dengan tombol muat ulang jika pengambilan pengaturan gagal
   if (isError || !settingsData) {
     return (
       <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-red-500/20 bg-red-950/10 p-8 text-center">
@@ -75,6 +98,7 @@ export function AdminSettingsPage(_props: AdminSettingsPageProps): React.JSX.Ele
     );
   }
 
+  // Penanda apakah mode pemeliharaan sistem sedang aktif
   const isMaintenanceActive = settingsData.emergency_controls.is_maintenance_mode;
 
   return (
@@ -118,6 +142,7 @@ export function AdminSettingsPage(_props: AdminSettingsPageProps): React.JSX.Ele
       {/* Active Tab Content */}
       <div data-reveal className="pt-2">
         {activeTab === 'business' && (
+          /* Tab 1: Kebijakan batas tiket, durasi kunci kursi, dan masa sewa VoD */
           <SettingsBusinessTab
             initialData={settingsData.business_policies}
             onSave={handleSaveBusiness}
@@ -126,6 +151,7 @@ export function AdminSettingsPage(_props: AdminSettingsPageProps): React.JSX.Ele
         )}
 
         {activeTab === 'support' && (
+          /* Tab 2: Informasi kontak bantuan publik & WhatsApp layanan penonton */
           <SettingsSupportTab
             initialData={settingsData.public_contact}
             onSave={handleSaveContact}
@@ -134,6 +160,7 @@ export function AdminSettingsPage(_props: AdminSettingsPageProps): React.JSX.Ele
         )}
 
         {activeTab === 'emergency' && (
+          /* Tab 3: Kontrol darurat (maintenance mode & pembekuan penjualan) beserta audit meta */
           <SettingsEmergencyTab
             initialData={settingsData.emergency_controls}
             auditMeta={settingsData.audit_meta}

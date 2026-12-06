@@ -1,7 +1,17 @@
+/**
+ * Komponen Route Guard otorisasi admin (RBAC) yang memastikan hanya pengguna dengan peran super_admin yang dapat mengakses konsol admin.
+ */
+
+// Impor React untuk komponen fungsional
 import React from 'react';
+// Impor ikon indikator keamanan, navigasi, dan loading dari lucide-react
 import { ShieldAlert, ArrowLeft, Lock, LogIn, LogOut, Loader2 } from 'lucide-react';
+// Impor hook autentikasi useAuth dari public gateway fitur auth
 import { useAuth } from '@/features/auth';
 
+/**
+ * Properti komponen AdminRouteGuard untuk membungkus halaman admin serta handler navigasi, modal login, dan logout.
+ */
 export interface AdminRouteGuardProps {
   children: React.ReactNode;
   currentPath: string;
@@ -27,8 +37,10 @@ export function AdminRouteGuard({
   onOpenAuthModal,
   onLogout,
 }: AdminRouteGuardProps): React.JSX.Element {
+  // Ambil state autentikasi, peran pengguna, dan aksi login/logout dari context auth
   const { currentUser, isAuthenticated, isLoading, openAuthModal, logout } = useAuth();
 
+  // Handler untuk membuka modal login Google OAuth
   const handleLogin = () => {
     if (onOpenAuthModal) {
       onOpenAuthModal();
@@ -37,6 +49,7 @@ export function AdminRouteGuard({
     }
   };
 
+  // Handler untuk keluar dari akun non-admin saat ini lalu membuka modal login akun lain
   const handleSwitchAccount = () => {
     if (onLogout) {
       onLogout();
@@ -90,6 +103,7 @@ export function AdminRouteGuard({
             menggunakan akun Google resmi yang terdaftar sebagai Super Admin.
           </p>
 
+          {/* Tombol aksi masuk Google atau kembali ke beranda publik */}
           <div className="mt-6 flex flex-col gap-3">
             <button
               type="button"
@@ -154,6 +168,7 @@ export function AdminRouteGuard({
             </div>
           </div>
 
+          {/* Tombol aksi ganti akun admin atau kembali ke beranda publik */}
           <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row">
             <button
               type="button"

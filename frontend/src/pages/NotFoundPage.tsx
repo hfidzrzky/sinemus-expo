@@ -1,25 +1,44 @@
+/**
+ * Halaman fallback 404 (NotFoundPage).
+ * Menampilkan pesan error rute tidak ditemukan dengan dukungan dua konteks:
+ * tampilan portal admin (scope='admin') dan tampilan publik/customer (scope='customer').
+ */
+
+// Hook React dan ref untuk referensi kontainer halaman
 import React, { useRef } from 'react';
+// Ikon dekoratif dan navigasi untuk tampilan 404 admin dan customer
 import { Film, Home, Calendar, LayoutDashboard, SearchX } from 'lucide-react';
+// Hook animasi scroll reveal pada elemen halaman
 import { useScrollReveal } from '@/hooks';
 
+// Kontrak properti komponen NotFoundPage
 export interface NotFoundPageProps {
+  /** Path URL saat ini yang tidak cocok dengan rute terdaftar */
   currentPath: string;
+  /** Callback navigasi internal SPA ke rute lain */
   onNavigate: (path: string) => void;
+  /** Konteks tampilan halaman 404: 'customer' (publik) atau 'admin' (dashboard) */
   scope?: 'customer' | 'admin';
 }
 
+// Komponen halaman 404 yang menyesuaikan tampilan untuk admin maupun customer
 export const NotFoundPage: React.FC<NotFoundPageProps> = ({
   currentPath,
   onNavigate,
   scope = 'customer',
 }) => {
+  // Referensi elemen <main> untuk target animasi scroll reveal
   const pageRef = useRef<HTMLElement>(null);
+  // Penanda apakah halaman 404 sedang dirender di dalam scope admin
   const isAdmin = scope === 'admin';
+  // Nilai path yang ditampilkan ke pengguna, fallback ke window.location.pathname jika kosong
   const displayPath =
     currentPath || (typeof window !== 'undefined' ? window.location.pathname : '/');
 
+  // Memicu animasi scroll reveal ulang saat scope atau currentPath berubah
   useScrollReveal(pageRef, [scope, currentPath]);
 
+  // Tampilan khusus 404 untuk sub-halaman admin yang tidak ditemukan
   if (isAdmin) {
     return (
       <main
@@ -27,6 +46,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
         data-reveal-stagger
         className="flex min-h-[60vh] flex-col items-center justify-center px-4 py-16 text-center"
       >
+        {/* Ikon indikator rute admin tidak ditemukan */}
         <div
           data-reveal-item
           className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-neutral-800 bg-vercel-card text-amber-400"
@@ -34,6 +54,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
           <SearchX className="h-7 w-7" />
         </div>
 
+        {/* Informasi kode error 404 dan detail path admin yang tidak terdaftar */}
         <div data-reveal-item className="mt-6 space-y-2">
           <span className="inline-flex items-center rounded-md border border-amber-500/20 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-400">
             404 — Admin Menu Not Found
@@ -50,6 +71,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
           </p>
         </div>
 
+        {/* Tombol aksi navigasi cepat kembali ke dashboard atau manajemen screening */}
         <div data-reveal-item className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
@@ -71,12 +93,14 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
     );
   }
 
+  // Tampilan 404 untuk halaman publik / customer
   return (
     <main
       ref={pageRef}
       data-reveal-stagger
       className="mx-auto flex min-h-[65vh] max-w-4xl flex-col items-center justify-center px-4 py-20 text-center"
     >
+      {/* Ikon film dengan badge angka 404 */}
       <div
         data-reveal-item
         className="relative mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-neutral-800 bg-vercel-card text-sinemus-blue shadow-vercel-card"
@@ -87,6 +111,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
         </span>
       </div>
 
+      {/* Judul dan keterangan rute publik yang tidak ditemukan */}
       <div data-reveal-item className="space-y-3">
         <span className="inline-flex items-center rounded-md border border-sinemus-blue/25 bg-sinemus-blue/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-sinemus-blue-light">
           Halaman Tidak Ditemukan
@@ -103,6 +128,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
         </p>
       </div>
 
+      {/* Tombol navigasi pemulihan ke beranda, jadwal event, atau katalog film */}
       <div data-reveal-item className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
@@ -133,4 +159,5 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
   );
 };
 
+// Ekspor default NotFoundPage untuk kompatibilitas lazy import atau default import
 export default NotFoundPage;

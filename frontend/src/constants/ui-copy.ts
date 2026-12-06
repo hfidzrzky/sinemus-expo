@@ -1,12 +1,18 @@
 /**
- * Static UI Copy Constants (SSOT)
- * Acuan baku seluruh teks tampilan statis, label tombol, panduan, disclaimer, dan alert.
+ * Konstanta Teks Antarmuka Statis (`ui-copy.ts`)
+ * Static UI Copy Constants (SSOT):
+ * Acuan baku seluruh teks tampilan statis, label tombol, panduan, disclaimer, dan alert
+ * agar konsisten di seluruh domain fitur aplikasi Sinemus.
  */
 
+/**
+ * Objek konstanta read-only berisi kamus salinan teks UI yang dikelompokkan per domain fitur.
+ */
 export const UI_COPY = {
   // ==========================================
   // 1. AUTENTIKASI & PROFIL PENGGUNA
   // ==========================================
+  /** Teks modal masuk Google, pemberitahuan penguncian WhatsApp, dan kelengkapan profil */
   AUTH: {
     LOGIN_MODAL_TITLE: 'Masuk ke Sinemus',
     LOGIN_MODAL_SUBTITLE:
@@ -24,6 +30,7 @@ export const UI_COPY = {
   // ==========================================
   // 2. DENAH KURSI & SEAT MAP (EVENTS)
   // ==========================================
+  /** Label layar auditorium, legenda status kursi, dan pesan batas maksimal pilihan kursi */
   SEAT_MAP: {
     SCREEN_LABEL: 'LAYAR BIOSKOP / AUDITORIUM',
     LEGEND_AVAILABLE: 'Tersedia',
@@ -38,6 +45,7 @@ export const UI_COPY = {
   // ==========================================
   // 3. CHECKOUT, PROMO, & PEMBAYARAN MIDTRANS
   // ==========================================
+  /** Teks ringkasan pembayaran, timer kunci transaksi, voucher promo, dan gateway Midtrans */
   CHECKOUT: {
     MODAL_TITLE: 'Ringkasan Pembayaran',
     COUNTDOWN_LABEL: 'Selesaikan pembayaran dalam:',
@@ -52,6 +60,7 @@ export const UI_COPY = {
   // ==========================================
   // 5. TIKET SAYA & VOD STREAMING
   // ==========================================
+  /** Teks tab tiket, status check-in/kedaluwarsa, modal QR e-tiket, dan empty state */
   TICKETS: {
     TAB_UPCOMING: 'Tiket Mendatang',
     TAB_PAST: 'Riwayat Tiket',
@@ -88,6 +97,7 @@ export const UI_COPY = {
     EMPTY_STATE_BTN_VIEW_UPCOMING: 'Lihat Tiket Mendatang',
   },
 
+  /** Teks khusus fitur sewa dan akses pemutaran film Video-on-Demand (VoD) */
   VOD: {
     TAB_MY_MOVIES: 'Film Saya',
     RENT_BUTTON: 'Akses Film',
@@ -99,6 +109,7 @@ export const UI_COPY = {
   // ==========================================
   // 6. PESAN UMUM & FEEDBACK SISTEM
   // ==========================================
+  /** Teks tombol aksi umum, notifikasi salin, status memuat, dan fallback error generik */
   COMMON: {
     BUTTON_CLOSE: 'Tutup',
     BUTTON_BACK: 'Kembali',

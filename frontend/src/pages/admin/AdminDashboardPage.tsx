@@ -1,5 +1,14 @@
+/**
+ * Halaman Executive Control Dashboard untuk Super Admin (AdminDashboardPage).
+ * Menampilkan kartu KPI utama, grafik tren omzet/penjualan, leaderboard top performers,
+ * daftar pesanan terbaru, serta filter rentang tanggal dan preset periode.
+ */
+
+// React dan hook useRef serta useState untuk state filter periode dan tanggal
 import React, { useRef, useState } from 'react';
+// Ikon tombol aksi cepat dan ikon kalender filter tanggal
 import { Film, RefreshCw, Plus, Calendar } from 'lucide-react';
+// Query statistik dashboard, query order terbaru, komponen widget dashboard, dan tipe analitik admin
 import {
   useDashboardStatsQuery,
   useAdminOrdersQuery,
@@ -12,12 +21,16 @@ import {
   type AdminDashboardStats,
   type AdminOrderItem,
 } from '@/features/admin';
+// Hook animasi scroll reveal pada blok konten dashboard
 import { useScrollReveal } from '@/hooks';
 
+// Kontrak properti komponen AdminDashboardPage
 export interface AdminDashboardPageProps {
+  /** Callback navigasi internal SPA ke sub-halaman admin */
   onNavigate: (path: string) => void;
 }
 
+// Struktur data statistik kosong sebagai fallback aman saat loading atau error
 const EMPTY_STATS: AdminDashboardStats = {
   total_revenue: 0,
   formatted_total_revenue: 'Rp 0',
@@ -30,6 +43,7 @@ const EMPTY_STATS: AdminDashboardStats = {
   top_performers: [],
 };
 
+// Daftar opsi preset periode waktu untuk filter cepat analitik dashboard
 const PERIOD_OPTIONS: Array<{ label: string; value: DashboardPeriod }> = [
   { label: 'Hari Ini', value: 'today' },
   { label: '7 Hari', value: '7d' },
@@ -37,6 +51,7 @@ const PERIOD_OPTIONS: Array<{ label: string; value: DashboardPeriod }> = [
   { label: 'Tahun Ini', value: 'year' },
 ];
 
+// Menghitung rentang tanggal awal dan akhir (format YYYY-MM-DD) berdasarkan preset periode yang dipilih
 function calculatePresetDates(period: DashboardPeriod): { start: string; end: string } {
   const end = new Date();
   const start = new Date();
@@ -59,13 +74,20 @@ function calculatePresetDates(period: DashboardPeriod): { start: string; end: st
   };
 }
 
+// Komponen halaman utama dashboard kontrol admin
 export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): React.JSX.Element {
+  // Rentang tanggal awal default 7 hari terakhir
   const initialDates = calculatePresetDates('7d');
+  // State preset periode analitik yang sedang aktif
   const [selectedPeriod, setSelectedPeriod] = useState<DashboardPeriod>('7d');
+  // State tanggal mulai filter kustom/preset
   const [startDate, setStartDate] = useState<string>(initialDates.start);
+  // State tanggal akhir filter kustom/preset
   const [endDate, setEndDate] = useState<string>(initialDates.end);
+  // State metrik grafik yang sedang disorot ('revenue', dll.)
   const [activeMetric, setActiveMetric] = useState<DashboardMetricType>('revenue');
 
+  // Mengambil ringkasan KPI dan tren statistik dari backend sesuai periode & rentang tanggal
   const {
     data: stats,
     isLoading,
@@ -78,15 +100,20 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
     endDate,
   });
 
+  // Nilai statistik aktif dengan fallback ke EMPTY_STATS bila belum termuat
   const currentStats = stats || EMPTY_STATS;
 
+  // Mengambil 5 transaksi terbaru untuk widget RecentOrdersWidget
   const { data: recentOrdersData, isLoading: isLoadingOrders } = useAdminOrdersQuery({
     per_page: 5,
   });
+  // Referensi elemen root dashboard untuk animasi scroll reveal
   const pageRef = useRef<HTMLDivElement>(null);
 
+  // Memicu animasi scroll reveal setelah data statistik dan order terbaru selesai dimuat
   useScrollReveal(pageRef, [isLoading, isLoadingOrders]);
 
+  // Mengubah preset periode sekaligus menyelaraskan input tanggal mulai & akhir
   const handlePeriodChange = (period: DashboardPeriod) => {
     setSelectedPeriod(period);
     if (period !== 'custom') {
@@ -96,11 +123,13 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
     }
   };
 
+  // Mengubah tanggal mulai secara manual dan memindahkan mode periode ke 'custom'
   const handleStartDateChange = (val: string) => {
     setStartDate(val);
     setSelectedPeriod('custom');
   };
 
+  // Mengubah tanggal akhir secara manual dan memindahkan mode periode ke 'custom'
   const handleEndDateChange = (val: string) => {
     setEndDate(val);
     setSelectedPeriod('custom');
@@ -237,6 +266,7 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
         {/* Left 2 Cols: 3 KPI Cards aligned with Chart below */}
         <div className="space-y-5 sm:space-y-6 lg:col-span-2">
           {isLoading ? (
+            /* Skeleton 3 kartu KPI saat statistik awal dimuat */
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4">
               {[1, 2, 3].map((i) => (
                 <div
@@ -246,6 +276,7 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
               ))}
             </div>
           ) : (
+            /* Kartu ringkasan metrik KPI utama */
             <DashboardKpiCards
               stats={currentStats}
               activeMetric={activeMetric}
@@ -253,6 +284,7 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps): Rea
             />
           )}
 
+          {/* Grafik tren pendapatan dan volume penjualan */}
           <div data-reveal>
             <RevenueTrendChart
               trends={currentStats.revenue_trends}

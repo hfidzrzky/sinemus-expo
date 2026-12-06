@@ -1,5 +1,12 @@
+/**
+ * Data fixture mock untuk domain Auth.
+ * Menyediakan data contoh pengguna customer dan super_admin untuk keperluan MSW dan unit/integration test.
+ */
+
+// Mengimpor tipe User agar objek fixture memenuhi kontrak struktur pengguna
 import type { User } from '../types';
 
+// Mengekspor data pengguna dummy default dengan peran customer dan profil sudah lengkap
 export const initialMockUser: User = {
   id: 1,
   name: 'Penonton Sinemus',
@@ -13,6 +20,7 @@ export const initialMockUser: User = {
   created_at: new Date('2026-01-01T00:00:00.000Z').toISOString(),
 };
 
+// Mengekspor data pengguna dummy dengan peran super_admin untuk simulasi akses panel admin
 export const mockAdminUser: User = {
   id: 99,
   name: 'Admin Sinemus',

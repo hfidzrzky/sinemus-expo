@@ -1,4 +1,10 @@
+/**
+ * Komponen daftar tabel banner admin dengan fitur pengurutan prioritas (drag-and-drop dan tombol naik/turun) serta aksi edit/hapus.
+ */
+
+// Impor React dan hook useState untuk manajemen state urutan lokal dan interaksi drag-and-drop
 import React, { useState } from 'react';
+// Impor ikon navigasi urutan, aksi edit/hapus, dan status dari lucide-react
 import {
   ChevronUp,
   ChevronDown,
@@ -11,40 +17,60 @@ import {
   Loader2,
   Layers,
 } from 'lucide-react';
+// Impor toast dari sonner untuk notifikasi sukses/gagal mutasi urutan dan penghapusan
 import { toast } from 'sonner';
+// Impor helper pemformatan durasi film dalam jam dan menit
 import { formatMovieDuration } from '@/features/events';
+// Impor hook mutasi untuk menyimpan urutan banner dan menghapus banner
 import { useReorderBannersMutation, useDeleteBannerMutation } from '../../api';
+// Impor modal konfirmasi admin untuk konfirmasi penghapusan banner
 import { AdminConfirmModal } from '../common';
+// Impor tipe data item banner admin
 import type { AdminBannerItem } from '../../types';
 
+/**
+ * Properti komponen BannerReorderList untuk menerima daftar banner dan callback edit.
+ */
 export interface BannerReorderListProps {
   banners: AdminBannerItem[];
   onEditBanner: (banner: AdminBannerItem) => void;
 }
 
+/**
+ * Komponen tabel interaktif untuk mengatur urutan tampil slide banner carousel serta mengedit atau menghapus banner.
+ */
 export function BannerReorderList({
   banners,
   onEditBanner,
 }: BannerReorderListProps): React.JSX.Element {
+  // State referensi daftar banner sebelumnya untuk sinkronisasi saat prop banners berubah
   const [prevBanners, setPrevBanners] = useState(banners);
+  // State daftar banner lokal yang sudah diurutkan berdasarkan order_priority
   const [orderedBanners, setOrderedBanners] = useState<AdminBannerItem[]>(() =>
     [...banners].sort((a, b) => a.order_priority - b.order_priority)
   );
+  // Penanda apakah ada perubahan urutan yang belum disimpan ke server
   const [hasChanges, setHasChanges] = useState(false);
+  // ID banner yang sedang dalam proses penghapusan untuk menonaktifkan tombol terkait
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  // Objek banner yang dipilih untuk ditampilkan pada modal konfirmasi hapus
   const [bannerToDelete, setBannerToDelete] = useState<AdminBannerItem | null>(null);
+  // State indeks baris yang sedang di-drag dan baris target hover saat drag-and-drop
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
+  // Sinkronkan daftar urutan lokal apabila prop banners dari server diperbarui
   if (prevBanners !== banners) {
     setPrevBanners(banners);
     setOrderedBanners([...banners].sort((a, b) => a.order_priority - b.order_priority));
     setHasChanges(false);
   }
 
+  // Hook mutasi penyimpanan urutan baru dan penghapusan slide banner
   const reorderMutation = useReorderBannersMutation();
   const deleteMutation = useDeleteBannerMutation();
 
+  // Memindahkan item satu posisi ke atas atau ke bawah dan memperbarui nomor prioritas
   const moveItem = (index: number, direction: 'up' | 'down') => {
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= orderedBanners.length) return;
@@ -63,12 +89,14 @@ export function BannerReorderList({
     setHasChanges(true);
   };
 
+  // Handler saat baris mulai ditarik (drag start)
   const handleDragStart = (e: React.DragEvent<HTMLTableRowElement>, index: number) => {
     setDraggedIndex(index);
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', String(index));
   };
 
+  // Handler saat baris melintasi baris lain selama proses drag
   const handleDragOver = (e: React.DragEvent<HTMLTableRowElement>, index: number) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
@@ -77,10 +105,12 @@ export function BannerReorderList({
     }
   };
 
+  // Handler saat kursor drag meninggalkan baris tabel
   const handleDragLeave = (e: React.DragEvent<HTMLTableRowElement>) => {
     e.preventDefault();
   };
 
+  // Handler saat baris dilepaskan (drop) untuk menyusun ulang posisi dan prioritas slide
   const handleDrop = (e: React.DragEvent<HTMLTableRowElement>, targetIndex: number) => {
     e.preventDefault();
     if (draggedIndex === null || draggedIndex === targetIndex) {
@@ -104,11 +134,13 @@ export function BannerReorderList({
     setDragOverIndex(null);
   };
 
+  // Handler pembersihan state drag setelah operasi drag berakhir
   const handleDragEnd = () => {
     setDraggedIndex(null);
     setDragOverIndex(null);
   };
 
+  // Menyimpan urutan prioritas terbaru seluruh banner ke backend
   const handleSaveOrder = async () => {
     try {
       const items = orderedBanners.map((b, idx) => ({
@@ -127,10 +159,12 @@ export function BannerReorderList({
     }
   };
 
+  // Membuka modal konfirmasi penghapusan untuk banner yang dipilih
   const handleDelete = (banner: AdminBannerItem) => {
     setBannerToDelete(banner);
   };
 
+  // Mengeksekusi penghapusan banner setelah admin mengonfirmasi pada modal
   const handleConfirmDelete = async () => {
     if (!bannerToDelete) return;
 

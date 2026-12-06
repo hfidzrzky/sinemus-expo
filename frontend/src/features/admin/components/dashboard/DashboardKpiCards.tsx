@@ -1,8 +1,19 @@
+/**
+ * Komponen kumpulan kartu metrik KPI utama pada dasbor admin (Omzet, Tiket Event, dan Tiket Film) yang dapat diklik untuk mengganti grafik tren.
+ */
+
+// Impor React dan useRef untuk referensi DOM animasi hover kartu
 import React, { useRef } from 'react';
+// Impor ikon indikator metrik dari lucide-react
 import { TrendingUp, Ticket, Film, BarChart2 } from 'lucide-react';
+// Impor custom hook useCardHover untuk efek animasi mikro saat kartu di-hover
 import { useCardHover } from '@/hooks';
+// Impor tipe data statistik dasbor dan jenis metrik grafik aktif
 import type { AdminDashboardStats, DashboardMetricType } from '../../types';
 
+/**
+ * Properti komponen DashboardKpiCards untuk data statistik, navigasi opsional, dan kontrol metrik aktif.
+ */
 export interface DashboardKpiCardsProps {
   stats: AdminDashboardStats;
   onNavigate?: (path: string) => void;
@@ -10,6 +21,9 @@ export interface DashboardKpiCardsProps {
   onSelectMetric?: (metric: DashboardMetricType) => void;
 }
 
+/**
+ * Properti internal untuk merender satu kartu KPI individual.
+ */
 interface KpiCardItemProps {
   title: string;
   tooltip: string;
@@ -21,6 +35,9 @@ interface KpiCardItemProps {
   onSelect: () => void;
 }
 
+/**
+ * Komponen internal satu kartu KPI yang interaktif (mendukung klik dan keyboard Enter/Spasi).
+ */
 function KpiCardItem({
   title,
   tooltip,
@@ -31,6 +48,7 @@ function KpiCardItem({
   isActive,
   onSelect,
 }: KpiCardItemProps): React.JSX.Element {
+  // Referensi elemen kartu untuk mengaplikasikan animasi hover GSAP/CSS via useCardHover
   const cardRef = useRef<HTMLDivElement>(null);
   useCardHover(cardRef, { yOffset: -3, scale: 1.01 });
 
@@ -54,6 +72,7 @@ function KpiCardItem({
       }`}
       title={tooltip}
     >
+      {/* Baris atas kartu: label metrik dan kotak ikon */}
       <div className="flex items-center justify-between">
         <span className="truncate text-[11px] font-semibold text-neutral-400 sm:text-xs">
           {title}
@@ -66,6 +85,7 @@ function KpiCardItem({
           {icon}
         </div>
       </div>
+      {/* Nilai utama KPI dan indikator status grafik aktif */}
       <div className="mt-2 sm:mt-3">
         <h3 className="truncate font-display text-base font-bold tabular-nums text-white sm:text-2xl">
           {value}
@@ -88,6 +108,9 @@ function KpiCardItem({
   );
 }
 
+/**
+ * Komponen grid 3 kartu KPI utama (Total Omzet, Tiket Event Terjual, Tiket Film Terjual).
+ */
 export function DashboardKpiCards({
   stats,
   activeMetric = 'revenue',
@@ -95,6 +118,7 @@ export function DashboardKpiCards({
 }: DashboardKpiCardsProps): React.JSX.Element {
   return (
     <div data-reveal-stagger className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4">
+      {/* Kartu 1: Total Omzet */}
       <KpiCardItem
         title="Total Omzet"
         tooltip="Klik untuk melihat grafik total omzet"
@@ -111,6 +135,7 @@ export function DashboardKpiCards({
         }
       />
 
+      {/* Kartu 2: Tiket Event Terjual */}
       <KpiCardItem
         title="Tiket Event Terjual"
         tooltip="Klik untuk melihat grafik tiket event terjual"
@@ -126,6 +151,7 @@ export function DashboardKpiCards({
         }
       />
 
+      {/* Kartu 3: Tiket Film VoD Terjual */}
       <KpiCardItem
         title="Tiket Film Terjual"
         tooltip="Klik untuk melihat grafik tiket film terjual"

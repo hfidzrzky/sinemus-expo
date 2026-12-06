@@ -1,36 +1,65 @@
+/**
+ * Komponen pengunggah galeri foto adegan film (Look Films) ke Cloudflare Images dengan fitur ganti, hapus, dan urutkan drag-and-drop.
+ */
+
+// Hook React untuk state unggahan, drag-and-drop, referensi input file, dan memoization callback
 import React, { useState, useRef, useCallback } from 'react';
+// Klien HTTP Axios untuk mengunggah FormData langsung ke Cloudflare Direct Upload URL dan memeriksa error
 import axios from 'axios';
+// Ikon Lucide untuk tombol tambah foto, spinner, hapus, handle drag, ganti foto, dan header galeri
 import { ImagePlus, Loader2, Trash2, GripVertical, RefreshCw, Layers } from 'lucide-react';
+// Utilitas notifikasi toast untuk status unggah, hapus, dan pengurutan ulang
 import { toast } from 'sonner';
+// Hook mutasi API untuk membuat sesi direct upload dan menghapus gambar dari Cloudflare Images
 import { useCreateImageDirectUploadMutation, useDeleteCloudflareImageMutation } from '../../api';
 
+/**
+ * Properti komponen MovieLookFilmsUploader.
+ */
 export interface MovieLookFilmsUploaderProps {
+  /** Daftar URL gambar still foto adegan yang sudah tersimpan. */
   lookFilms: string[];
+  /** Callback pembaruan daftar URL setelah unggah, ganti, hapus, atau ubah urutan. */
   onChange: (lookFilms: string[]) => void;
+  /** Batas maksimal jumlah foto look film yang diperbolehkan (default: 10). */
   maxCount?: number;
 }
 
+/**
+ * Pengelola galeri foto adegan film (rasio 16:9) terintegrasi langsung dengan Cloudflare Images.
+ */
 export function MovieLookFilmsUploader({
   lookFilms = [],
   onChange,
   maxCount = 10,
 }: MovieLookFilmsUploaderProps): React.JSX.Element {
+  // State status proses unggahan yang sedang berjalan
   const [isUploading, setIsUploading] = useState(false);
+  // State persentase progres unggahan (0-100)
   const [uploadProgress, setUploadProgress] = useState(0);
+  // State indeks kartu foto yang sedang diseret (drag)
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  // State indeks kartu foto yang sedang menjadi target drop
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  // Referensi input file tersembunyi untuk menambah foto baru (multi-select)
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // Referensi input file tersembunyi untuk mengganti foto pada indeks tertentu
   const replaceInputRef = useRef<HTMLInputElement>(null);
+  // State indeks foto yang sedang dipilih untuk diganti
   const [replaceIndex, setReplaceIndex] = useState<number | null>(null);
 
+  // Mutasi API untuk memperoleh URL direct upload Cloudflare Images
   const createUploadMutation = useCreateImageDirectUploadMutation();
+  // Mutasi API untuk menghapus aset gambar lama di Cloudflare Images
   const deleteMutation = useDeleteCloudflareImageMutation();
 
+  // Helper mengekstrak Cloudflare Image ID dari URL delivery imagedelivery.net
   const extractImageId = (url: string): string | null => {
     const match = url.match(/imagedelivery\.net\/[^/]+\/([^/]+)/);
     return match ? match[1] : null;
   };
 
+  // Helper mengekstrak pesan error yang informatif dari AxiosError atau Error standar
   const extractErrorMessage = (err: unknown, fallback: string): string => {
     if (axios.isAxiosError(err)) {
       const data = err.response?.data as
@@ -49,7 +78,7 @@ export function MovieLookFilmsUploader({
     return err instanceof Error ? err.message : fallback;
   };
 
-  // Upload single file directly to Cloudflare
+  // Mengunggah satu berkas gambar langsung ke Cloudflare Direct Upload URL dengan validasi ukuran 5 MB
   const uploadFile = async (file: File): Promise<string> => {
     if (file.size > 5 * 1024 * 1024) {
       throw new Error(`Ukuran file "${file.name}" melebihi batas 5 MB.`);
@@ -74,7 +103,7 @@ export function MovieLookFilmsUploader({
     return session.delivery_url;
   };
 
-  // Process selected or dropped image files
+  // Memvalidasi dan memproses sekumpulan berkas gambar yang dipilih atau di-drop
   const processSelectedFiles = async (files: File[]) => {
     const validImageFiles = files.filter((f) => f.type.startsWith('image/'));
     if (validImageFiles.length === 0) {
@@ -110,7 +139,7 @@ export function MovieLookFilmsUploader({
     }
   };
 
-  // Add new still files
+  // Handler perubahan input file untuk menambahkan satu atau beberapa still foto baru
   const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length > 0) {
@@ -118,7 +147,7 @@ export function MovieLookFilmsUploader({
     }
   };
 
-  // Replace existing still file
+  // Handler penggantian still foto yang sudah ada sekaligus menghapus foto lama dari Cloudflare
   const handleReplaceSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || replaceIndex === null) return;
@@ -130,7 +159,7 @@ export function MovieLookFilmsUploader({
       const oldUrl = lookFilms[replaceIndex];
       const newUrl = await uploadFile(file);
 
-      // Delete old image if cloudflare
+      // Hapus gambar lama dari Cloudflare Images apabila berasal dari CDN tersebut
       const oldId = extractImageId(oldUrl);
       if (oldId) {
         deleteMutation.mutate(oldId);
@@ -151,7 +180,7 @@ export function MovieLookFilmsUploader({
     }
   };
 
-  // Delete still
+  // Handler penghapusan still foto dari daftar serta pembersihan aset di Cloudflare Images
   const handleDelete = useCallback(
     (index: number) => {
       const urlToRemove = lookFilms[index];
@@ -166,11 +195,12 @@ export function MovieLookFilmsUploader({
     [lookFilms, onChange, deleteMutation]
   );
 
-  // Drag and drop reordering handlers
+  // Handler memulai drag pada indeks foto tertentu
   const handleDragStart = (index: number) => {
     setDraggedIndex(index);
   };
 
+  // Handler saat elemen yang diseret melintasi kartu target
   const handleDragOver = (e: React.DragEvent, index: number) => {
     e.preventDefault();
     if (dragOverIndex !== index) {
@@ -178,6 +208,7 @@ export function MovieLookFilmsUploader({
     }
   };
 
+  // Handler pelepasan kartu untuk menyusun ulang urutan array lookFilms
   const handleDrop = (index: number) => {
     if (draggedIndex === null || draggedIndex === index) {
       setDraggedIndex(null);
@@ -195,14 +226,16 @@ export function MovieLookFilmsUploader({
     toast.success('Urutan galeri look film diperbarui.');
   };
 
+  // Handler reset state drag-and-drop ketika operasi drag selesai atau dibatalkan
   const handleDragEnd = () => {
     setDraggedIndex(null);
     setDragOverIndex(null);
   };
 
+  // Merender kontainer pengunggah galeri Look Films
   return (
     <div className="space-y-4 rounded-2xl border border-neutral-800 bg-vercel-elevated p-5">
-      {/* Header */}
+      {/* Bagian header galeri: judul, deskripsi, penghitung kuota, dan tombol tambah foto */}
       <div className="flex flex-col gap-2 border-b border-neutral-800/80 pb-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h4 className="flex items-center gap-2 text-xs font-bold text-white">
@@ -235,7 +268,7 @@ export function MovieLookFilmsUploader({
         </div>
       </div>
 
-      {/* Hidden File Inputs */}
+      {/* Input berkas gambar tersembunyi untuk unggah multi-file dan penggantian file satuan */}
       <input
         ref={fileInputRef}
         type="file"
@@ -252,7 +285,7 @@ export function MovieLookFilmsUploader({
         className="hidden"
       />
 
-      {/* Uploading Progress Bar */}
+      {/* Indikator bilah progres saat unggahan ke Cloudflare Images sedang berlangsung */}
       {isUploading && (
         <div className="space-y-1.5 rounded-xl border border-blue-500/30 bg-blue-500/10 p-3">
           <div className="flex items-center justify-between text-xs text-blue-300">
@@ -271,7 +304,7 @@ export function MovieLookFilmsUploader({
         </div>
       )}
 
-      {/* Gallery Grid with Drag and Drop */}
+      {/* Grid galeri foto yang mendukung penyusunan ulang via drag-and-drop */}
       {lookFilms.length > 0 ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
           {lookFilms.map((url, idx) => {
@@ -290,7 +323,7 @@ export function MovieLookFilmsUploader({
                   isDragging ? 'scale-95 border-blue-500 opacity-30' : ''
                 } ${isOver ? 'scale-[1.02] border-blue-400 ring-2 ring-blue-500/50' : 'border-neutral-800 hover:border-neutral-700'}`}
               >
-                {/* Image View */}
+                {/* Tampilan gambar still adegan */}
                 <img
                   src={url}
                   alt={`Look Film #${idx + 1}`}
@@ -298,16 +331,16 @@ export function MovieLookFilmsUploader({
                   loading="lazy"
                 />
 
-                {/* Gradient Shadow Overlay */}
+                {/* Lapisan overlay gradien untuk menjaga keterbacaan kontrol aksi */}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 transition group-hover:opacity-100" />
 
-                {/* Badge Number & Drag Handle */}
+                {/* Lencana nomor urut dan ikon handle seret */}
                 <div className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
                   <GripVertical className="h-3 w-3 text-neutral-400" />
                   <span>#{idx + 1}</span>
                 </div>
 
-                {/* Hover Action Buttons */}
+                {/* Tombol aksi ganti foto dan hapus foto pada kartu */}
                 <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-90 transition-opacity group-hover:opacity-100">
                   <button
                     type="button"
@@ -335,7 +368,7 @@ export function MovieLookFilmsUploader({
           })}
         </div>
       ) : (
-        /* Empty State / Dropzone */
+        /* Tampilan kosong (empty state) sekaligus area dropzone drag-and-drop berkas */
         <div
           onClick={() => fileInputRef.current?.click()}
           onDragOver={(e) => {

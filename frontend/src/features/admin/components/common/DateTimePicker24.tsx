@@ -1,6 +1,15 @@
+/**
+ * Komponen pemilih tanggal dan waktu format 24 jam dengan zona waktu baku Asia/Jakarta (WIB, +07:00).
+ */
+
+// Impor React untuk komponen fungsional dan tipe ReactNode
 import React from 'react';
+// Impor ikon X dari lucide-react untuk tombol reset waktu
 import { X } from 'lucide-react';
 
+/**
+ * Properti komponen DateTimePicker24 untuk kontrol nilai ISO-8601, batas tanggal, dan tampilan label.
+ */
 export interface DateTimePicker24Props {
   value?: string | null;
   onChange: (val: string | null) => void;
@@ -138,6 +147,9 @@ const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, 
 // Generate daftar opsi menit (00 - 59)
 const MINUTE_OPTIONS = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
 
+/**
+ * Komponen pemilih tanggal (input date) dan jam 24 jam (dropdown HH:mm WIB) beserta pratinjau teks Indonesia.
+ */
 export function DateTimePicker24({
   value,
   onChange,
@@ -151,12 +163,15 @@ export function DateTimePicker24({
   defaultTime = '00:00',
   className = '',
 }: DateTimePicker24Props): React.JSX.Element {
+  // Pecah waktu bawaan dan ekstrak bagian tanggal, jam, serta menit dari nilai saat ini
   const [defaultHour, defaultMinute] = (defaultTime || '00:00').split(':');
   const { date: dateVal, hour: hourVal, minute: minuteVal } = parseDateTimeParts(value);
 
+  // Jam dan menit aktif yang ditampilkan pada dropdown
   const currentHour = value ? hourVal : defaultHour || '00';
   const currentMinute = value ? minuteVal : defaultMinute || '00';
 
+  // Handler perubahan tanggal sambil mempertahankan jam dan menit aktif dalam format +07:00
   const handleDateChange = (newDate: string) => {
     if (!newDate) {
       onChange(null);
@@ -165,20 +180,24 @@ export function DateTimePicker24({
     onChange(`${newDate}T${currentHour}:${currentMinute}:00+07:00`);
   };
 
+  // Handler perubahan jam dengan fallback tanggal hari ini jika tanggal belum dipilih
   const handleHourChange = (newHour: string) => {
     const activeDate = dateVal || getTodayDateStr();
     onChange(`${activeDate}T${newHour}:${currentMinute}:00+07:00`);
   };
 
+  // Handler perubahan menit dengan fallback tanggal hari ini jika tanggal belum dipilih
   const handleMinuteChange = (newMinute: string) => {
     const activeDate = dateVal || getTodayDateStr();
     onChange(`${activeDate}T${currentHour}:${newMinute}:00+07:00`);
   };
 
+  // Handler untuk menghapus nilai tanggal dan waktu terpilih
   const handleClear = () => {
     onChange(null);
   };
 
+  // String pratinjau tanggal-waktu bahasa Indonesia untuk ditampilkan di bawah input
   const formattedPreview = dateVal
     ? formatIndonesianDateTime(dateVal, currentHour, currentMinute)
     : '';
@@ -274,6 +293,9 @@ export function DateTimePicker24({
   );
 }
 
+/**
+ * Mengembalikan tanggal hari ini dalam format string YYYY-MM-DD sesuai waktu lokal.
+ */
 function getTodayDateStr(): string {
   const today = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');

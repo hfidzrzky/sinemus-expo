@@ -1,4 +1,10 @@
+/**
+ * Komponen tab pengaturan kontrol darurat dan keamanan sistem (Mode Pemeliharaan, pembekuan transaksi, banner pengumuman, dan metadata audit).
+ */
+
+// Hook React untuk state formulir kontrol darurat dan pesan umpan balik
 import React, { useState } from 'react';
+// Ikon Lucide untuk simpan, status sukses/error, peringatan darurat, pembekuan, banner info, dan metadata audit sistem
 import {
   Save,
   CheckCircle2,
@@ -11,27 +17,41 @@ import {
   Server,
   UserCheck,
 } from 'lucide-react';
+// Tipe konfigurasi kontrol darurat dan metadata audit sistem admin
 import type { EmergencyControlsConfig, SystemSettingsAuditMeta } from '../../types';
 
+/**
+ * Properti komponen SettingsEmergencyTab.
+ */
 export interface SettingsEmergencyTabProps {
+  /** Data awal konfigurasi kontrol darurat dari server. */
   initialData: EmergencyControlsConfig;
+  /** Metadata informasi sistem dan jejak audit pembaruan terakhir. */
   auditMeta: SystemSettingsAuditMeta;
+  /** Callback async untuk menyimpan pembaruan kontrol darurat. */
   onSave: (data: EmergencyControlsConfig) => Promise<void>;
+  /** Status apakah proses penyimpanan sedang berjalan. */
   isSaving: boolean;
 }
 
+/**
+ * Formulir kontrol darurat operasional platform beserta tampilan jejak audit sistem.
+ */
 export function SettingsEmergencyTab({
   initialData,
   auditMeta,
   onSave,
   isSaving,
 }: SettingsEmergencyTabProps): React.JSX.Element {
+  // State lokal isi formulir kontrol darurat
   const [formData, setFormData] = useState<EmergencyControlsConfig>(initialData);
+  // State pesan notifikasi sukses atau error validasi
   const [statusMessage, setStatusMessage] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
 
+  // Handler validasi pesan maintenance dan penyimpanan pengaturan kontrol darurat
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
@@ -56,8 +76,10 @@ export function SettingsEmergencyTab({
     }
   };
 
+  // Merender formulir kontrol darurat dalam 4 blok bagian
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Alert status hasil validasi atau penyimpanan */}
       {statusMessage && (
         <div
           role="alert"
@@ -140,7 +162,7 @@ export function SettingsEmergencyTab({
 
       {/* Bagian 2: Sakelar Pembekuan Transaksi Khusus (Selective Freeze) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* Freeze Cinema Tickets */}
+        {/* Sakelar pembekuan penjualan tiket bioskop */}
         <div className="flex items-start justify-between gap-4 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-start gap-3">
             <div
@@ -175,7 +197,7 @@ export function SettingsEmergencyTab({
           </label>
         </div>
 
-        {/* Freeze VoD Rentals */}
+        {/* Sakelar pembekuan transaksi sewa film VoD baru */}
         <div className="flex items-start justify-between gap-4 rounded-2xl border border-neutral-800 bg-vercel-card p-5">
           <div className="flex items-start gap-3">
             <div
@@ -335,7 +357,7 @@ export function SettingsEmergencyTab({
         </div>
       </div>
 
-      {/* Submit Button Bar */}
+      {/* Baris tombol simpan perubahan kontrol darurat */}
       <div className="flex justify-end pt-2">
         <button
           type="submit"

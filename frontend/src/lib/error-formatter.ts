@@ -1,3 +1,10 @@
+/**
+ * Utilitas Pemformatan Error API & Jaringan (`error-formatter.ts`)
+ * Menyediakan fungsi ekstraksi header rate-limit (`Retry-After`) serta konversi
+ * error teknis Axios/JavaScript menjadi pesan Bahasa Indonesia yang aman dan ramah pengguna.
+ */
+
+// Type guard Axios untuk mendeteksi apakah error berasal dari HTTP client Axios
 import { isAxiosError } from 'axios';
 
 /**

@@ -1,19 +1,41 @@
+/**
+ * Komponen viewport kamera pemindai QR Code e-tiket beserta overlay bingkai bidik, status kamera, senter, dan pengalih kamera.
+ */
+
+// Pustaka inti React
 import React from 'react';
+// Ikon Lucide untuk kamera standby, ganti kamera, senter aktif/nonaktif, dan error akses kamera
 import { Camera, SwitchCamera, Zap, ZapOff, AlertCircle } from 'lucide-react';
 
+/**
+ * Properti komponen ScannerViewport.
+ */
 export interface ScannerViewportProps {
+  /** ID elemen DOM tempat pustaka html5-qrcode memasang stream video kamera. */
   viewportElementId: string;
+  /** Status apakah kamera sedang aktif memindai. */
   isScanning: boolean;
+  /** Menandakan pemindai sedang dalam masa jeda cooldown setelah memindai QR. */
   isCooldown: boolean;
+  /** Pesan error jika izin kamera ditolak atau perangkat tidak ditemukan. */
   cameraError: string | null;
+  /** Menandakan apakah perangkat kamera mendukung lampu kilat/senter (torch). */
   hasTorch: boolean;
+  /** Status apakah lampu senter sedang menyala. */
   isTorchOn: boolean;
+  /** Menandakan apakah tersedia lebih dari satu kamera untuk dialihkan. */
   canSwitchCamera: boolean;
+  /** Callback untuk menyalakan atau mematikan lampu senter kamera. */
   onToggleTorch: () => void;
+  /** Callback untuk beralih antara kamera depan dan belakang. */
   onSwitchCamera: () => void;
+  /** Callback untuk memulai atau mencoba kembali menyalakan pemindai kamera. */
   onStartScanner: () => void;
 }
 
+/**
+ * Area viewport kotak kamera pemindai QR dengan kontrol overlay minimalis.
+ */
 export function ScannerViewport({
   viewportElementId,
   isScanning,
@@ -26,15 +48,16 @@ export function ScannerViewport({
   onSwitchCamera,
   onStartScanner,
 }: ScannerViewportProps): React.JSX.Element {
+  // Merender kotak viewport kamera beserta seluruh lapisan overlay status dan kontrol
   return (
     <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-2xl border border-neutral-800 bg-black">
-      {/* HTML5 QR Container */}
+      {/* Elemen mount point untuk video stream dari HTML5 QR Scanner */}
       <div
         id={viewportElementId}
         className="h-full w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover"
       />
 
-      {/* Camera Off / Error State Overlay */}
+      {/* Lapisan overlay ketika kamera mati (standby) atau mengalami error izin/perangkat */}
       {(!isScanning || cameraError) && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-neutral-950 p-6 text-center">
           {cameraError ? (
@@ -73,7 +96,7 @@ export function ScannerViewport({
         </div>
       )}
 
-      {/* Minimalist Target Framing Overlay */}
+      {/* Lapisan overlay bingkai target bidik QR dan indikator jeda cooldown */}
       {isScanning && !cameraError && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center">
           <div className="relative flex h-52 w-52 items-center justify-center">
@@ -97,7 +120,7 @@ export function ScannerViewport({
         </div>
       )}
 
-      {/* Minimalist Controls Overlay (Top) */}
+      {/* Lapisan kontrol atas: lencana LIVE, tombol lampu senter, dan tombol ganti kamera */}
       {isScanning && !cameraError && (
         <div className="absolute left-3 right-3 top-3 z-20 flex items-center justify-between">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800 bg-neutral-950/85 px-2.5 py-1 font-mono text-[10px] text-neutral-300">

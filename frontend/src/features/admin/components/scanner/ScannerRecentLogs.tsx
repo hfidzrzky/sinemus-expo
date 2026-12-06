@@ -1,11 +1,23 @@
+/**
+ * Komponen akordion daftar riwayat check-in tiket terbaru pada sesi pemindaian gerbang yang sedang aktif.
+ */
+
+// Hook React untuk state buka/tutup panel riwayat
 import React, { useState } from 'react';
+// Ikon Lucide untuk riwayat, panah akordion, dan ikon pengguna
 import { History, ChevronDown, ChevronUp, User } from 'lucide-react';
+// Tipe item log riwayat check-in terbaru dari modul scanner
 import type { ScannerRecentCheckinItem } from '../../types';
 
+/**
+ * Properti komponen ScannerRecentLogs.
+ */
 export interface ScannerRecentLogsProps {
+  /** Daftar catatan check-in terbaru pada sesi gerbang saat ini. */
   logs: ScannerRecentCheckinItem[];
 }
 
+// Helper memformat timestamp ISO menjadi jam:menit:detik lokal Indonesia
 const formatWibTime = (isoString: string): string => {
   try {
     const d = new Date(isoString);
@@ -19,13 +31,20 @@ const formatWibTime = (isoString: string): string => {
   }
 };
 
+/**
+ * Panel akordion ringkas untuk melihat daftar penonton yang baru saja berhasil check-in di gerbang.
+ */
 export function ScannerRecentLogs({ logs }: ScannerRecentLogsProps): React.JSX.Element | null {
+  // State keterbukaan daftar riwayat check-in (default tertutup agar layar tetap ringkas)
   const [isOpen, setIsOpen] = useState(false);
 
+  // Tidak merender komponen jika belum ada riwayat check-in pada sesi ini
   if (logs.length === 0) return null;
 
+  // Merender kartu akordion riwayat check-in
   return (
     <div className="mx-auto w-full max-w-sm rounded-2xl border border-neutral-800 bg-vercel-card p-3 transition-all">
+      {/* Tombol toggle akordion riwayat masuk sesi */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -42,6 +61,7 @@ export function ScannerRecentLogs({ logs }: ScannerRecentLogsProps): React.JSX.E
         )}
       </button>
 
+      {/* Daftar item log check-in saat akordion dibuka */}
       {isOpen && (
         <div className="mt-2.5 divide-y divide-neutral-900 border-t border-neutral-900 pt-1">
           {logs.map((log) => (

@@ -1,29 +1,53 @@
+/**
+ * Halaman pemutar video sinema (WatchPage) untuk film VoD dan trailer resmi.
+ * Menangani pemutaran trailer publik via Cloudflare Stream, proteksi autentikasi untuk film penuh,
+ * pengecekan status akses sewa aktif/kedaluwarsa, serta modal penyewaan film.
+ */
+
+// React dan hook state serta ref kontainer
 import React, { useState, useRef } from 'react';
+// Ikon antarmuka untuk status error, kembali, loading, segarkan, kunci akses, dan tombol putar
 import { AlertCircle, ArrowLeft, Loader2, RefreshCw, Lock, Play } from 'lucide-react';
+// Hook animasi scroll reveal pada tampilan fallback/state
 import { useScrollReveal } from '@/hooks';
+// Hook autentikasi pengguna untuk verifikasi login Google
 import { useAuth } from '@/features/auth';
+// Query detail film, pemutar film penuh (signed token), dan modal sewa VoD
 import { useMovieDetailQuery, MovieWatchPlayer, MovieRentalModal } from '@/features/movies';
+// Komponen pemutar sinema umum untuk memutar trailer HLS Cloudflare Stream
 import { SinemusCinemaPlayer } from '@/components/common';
 
+// Kontrak properti halaman WatchPage
 export interface WatchPageProps {
+  /** Slug unik film yang diputar */
   slug: string;
+  /** Callback navigasi internal SPA kembali ke detail film atau katalog */
   onNavigate?: (path: string) => void;
 }
 
+// Komponen halaman pemutaran film VoD dan trailer
 export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
+  // Referensi elemen root untuk animasi scroll reveal pada state non-player
   const pageRef = useRef<HTMLDivElement>(null);
+  // Status autentikasi pengguna, fungsi modal login, dan profil pengguna (untuk watermark)
   const { isAuthenticated, openAuthModal, currentUser } = useAuth();
+  // Mengambil detail film dan status kepemilikan akses sewa dari server
   const { data: movie, isLoading, isError, error, refetch } = useMovieDetailQuery(slug);
+  // State buka/tutup modal penyewaan film VoD
   const [isRentalModalOpen, setIsRentalModalOpen] = useState<boolean>(false);
 
+  // Penanda mode trailer berdasarkan parameter query URL (`?mode=trailer` atau `?trailer=true`)
   const isTrailerMode =
     typeof window !== 'undefined' &&
     (new URLSearchParams(window.location.search).get('mode') === 'trailer' ||
       new URLSearchParams(window.location.search).get('trailer') === 'true');
 
+  // Penanda apakah film bertipe akses gratis
   const isFreeAccess = movie?.access_model === 'free';
+  // Penanda apakah pengguna berhak memutar film penuh (gratis atau sewa masih aktif)
   const hasAccess = isFreeAccess || movie?.access_status === 'active';
 
+  // Memicu animasi scroll reveal ulang saat state akses atau mode pemutaran berubah
   useScrollReveal(pageRef, [slug, isLoading, isError, isTrailerMode, isAuthenticated, hasAccess]);
 
   // 1. Loading State (Cinematic Intermission)
@@ -114,6 +138,7 @@ export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
       );
     }
 
+    // Tombol CTA di sudut kanan atas pemutar trailer untuk beralih ke film penuh atau menyewa film
     const trailerTopRightBadge = hasAccess ? (
       <button
         type="button"
@@ -142,6 +167,7 @@ export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
 
     return (
       <div className="relative h-screen min-h-[100dvh] w-full overflow-hidden bg-black">
+        {/* Pemutar trailer fullscreen berbasis Cloudflare Stream HLS */}
         <SinemusCinemaPlayer
           manifestUrl={`https://videodelivery.net/${encodeURIComponent(movie.cloudflare_trailer_uid)}/manifest/video.m3u8`}
           videoUid={movie.cloudflare_trailer_uid}
@@ -154,6 +180,7 @@ export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
           className="h-full w-full"
         />
 
+        {/* Modal penyewaan film apabila pengguna menekan tombol sewa dari layar trailer */}
         <MovieRentalModal
           isOpen={isRentalModalOpen}
           onClose={() => setIsRentalModalOpen(false)}
@@ -266,6 +293,7 @@ export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
           </button>
         </div>
 
+        {/* Modal checkout sewa film untuk membuka akses streaming */}
         <MovieRentalModal
           isOpen={isRentalModalOpen}
           onClose={() => setIsRentalModalOpen(false)}
@@ -282,6 +310,7 @@ export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
   // 5. Active Cinema Mode (Full Viewport Theater Experience)
   return (
     <div className="relative h-screen min-h-[100dvh] w-full overflow-hidden bg-black">
+      {/* Pemutar film penuh ber-token JWT dengan watermark identitas penonton */}
       <MovieWatchPlayer
         movie={movie}
         autoPlay={true}
@@ -290,6 +319,7 @@ export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
         className="h-full w-full"
       />
 
+      {/* Modal perpanjangan sewa film apabila masa akses habis saat menonton */}
       <MovieRentalModal
         isOpen={isRentalModalOpen}
         onClose={() => setIsRentalModalOpen(false)}
@@ -303,4 +333,5 @@ export const WatchPage: React.FC<WatchPageProps> = ({ slug, onNavigate }) => {
   );
 };
 
+// Ekspor default WatchPage untuk kemudahan impor rute pemutaran
 export default WatchPage;

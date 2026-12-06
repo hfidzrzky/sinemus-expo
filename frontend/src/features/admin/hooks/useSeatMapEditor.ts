@@ -1,7 +1,16 @@
+/**
+ * Custom headless hook untuk mengelola konfigurasi dan penyuntingan peta kursi (seat map) studio bioskop.
+ * Mengelola dimensi baris/kolom, kursi VIP, jalur gang (aisle), penomoran kursi fisik otomatis,
+ * serta kalkulasi kapasitas tersedia ketika editor belum terkunci oleh transaksi berbayar.
+ */
+
+// Impor hooks React untuk state dimensi/kursi, kalkulasi matriks memoized, dan memoized handler
 import { useState, useMemo, useCallback } from 'react';
 
+/** Tipe sel pada editor peta kursi studio: kursi standar, VIP, atau area gang kosong. */
 export type SeatMapSeatType = 'standard' | 'vip' | 'aisle';
 
+/** Representasi satu sel koordinat grid pada matriks denah kursi studio. */
 export interface SeatMapCell {
   rowLabel: string;
   gridColumn: number;
@@ -11,6 +20,7 @@ export interface SeatMapCell {
   type: SeatMapSeatType;
 }
 
+/** Opsi nilai awal dan status penguncian untuk menginisialisasi hook useSeatMapEditor. */
 export interface UseSeatMapEditorOptions {
   initialRows?: number;
   initialColumns?: number;
@@ -22,6 +32,7 @@ export interface UseSeatMapEditorOptions {
   isLocked?: boolean;
 }
 
+/** Hook pengelola state interaktif editor peta kursi studio bioskop pada form jadwal event. */
 export function useSeatMapEditor({
   initialRows = 8,
   initialColumns = 10,
@@ -32,18 +43,21 @@ export function useSeatMapEditor({
   initialVipPriceSurcharge = 20000,
   isLocked = false,
 }: UseSeatMapEditorOptions = {}) {
+  // State jumlah baris, jumlah kolom, himpunan kursi VIP, dan biaya tambahan kursi VIP
   const [rows, setRows] = useState(initialRows);
   const [columns, setColumns] = useState(initialColumns);
   const [vipSeats, setVipSeats] = useState<Set<string>>(() => new Set(initialVipSeats));
   const [vipPriceSurcharge, setVipPriceSurcharge] = useState<number>(initialVipPriceSurcharge);
 
   // Convert row index (0 -> A, 1 -> B, ...)
+  /** Mengonversi indeks baris berbasis nol menjadi label huruf alfabet (0 -> A, 1 -> B, dst.). */
   const getRowLetter = useCallback((index: number): string => {
     return String.fromCharCode(65 + index);
   }, []);
 
   // Single Source of Truth for empty/aisle seats
   // Normalizes initial aisle seats, legacy disabled seats, and initial column aisles
+  // State himpunan sel gang/kosong hasil normalisasi aisleSeats, disabledSeats lama, dan aisleColumns
   const [aisleSeats, setAisleSeats] = useState<Set<string>>(() => {
     const initialAisles = new Set<string>([...initialAisleSeats, ...initialDisabledSeats]);
     if (initialAisleColumns && initialAisleColumns.length > 0) {
@@ -57,6 +71,7 @@ export function useSeatMapEditor({
   });
 
   // Check if a full column is currently an aisle
+  /** Memeriksa apakah seluruh baris pada suatu nomor kolom saat ini berstatus gang (aisle). */
   const isAisleColumn = useCallback(
     (colNumber: number): boolean => {
       if (rows === 0) return false;
@@ -72,6 +87,7 @@ export function useSeatMapEditor({
   );
 
   // Dynamically derived list of columns that are full aisles
+  // Daftar nomor kolom yang seluruh selnya berstatus gang (diturunkan secara dinamis)
   const aisleColumns = useMemo<number[]>(() => {
     const cols: number[] = [];
     for (let c = 1; c <= columns; c++) {
@@ -83,6 +99,7 @@ export function useSeatMapEditor({
   }, [columns, isAisleColumn]);
 
   // 3-Way Natural Cycle: Reguler (standard) -> VIP -> Gang (aisle) -> Reguler (standard)
+  /** Mengubah tipe satu sel secara siklik: Reguler -> VIP -> Gang -> Reguler (jika editor tidak terkunci). */
   const cycleSeatStatus = useCallback(
     (seatCode: string) => {
       if (isLocked) return;
@@ -130,6 +147,7 @@ export function useSeatMapEditor({
     [isLocked, vipSeats, aisleSeats]
   );
 
+  /** Menyalakan atau mematikan status VIP pada suatu kode sel kursi dan menghapus status gang jika ada. */
   const toggleVipSeat = useCallback(
     (seatCode: string) => {
       if (isLocked) return;
@@ -151,6 +169,7 @@ export function useSeatMapEditor({
     [isLocked]
   );
 
+  /** Mengubah seluruh sel dalam satu kolom menjadi gang (aisle) atau mengembalikannya ke kursi reguler. */
   const toggleAisleColumn = useCallback(
     (colNumber: number) => {
       if (isLocked) return;
@@ -184,6 +203,7 @@ export function useSeatMapEditor({
     [isLocked, rows, isAisleColumn, getRowLetter]
   );
 
+  /** Mereset seluruh state konfigurasi peta kursi ke nilai opsi baru yang diberikan. */
   const resetConfig = useCallback((newConfig: UseSeatMapEditorOptions) => {
     const rCount = newConfig.initialRows ?? 6;
     const cCount = newConfig.initialColumns ?? 10;
@@ -207,6 +227,7 @@ export function useSeatMapEditor({
   }, []);
 
   // Generate 2D Matrix of seats
+  // Matriks 2D sel kursi beserta penomoran kursi fisik berurutan yang melewati sel gang
   const seatMatrix = useMemo<SeatMapCell[][]>(() => {
     const matrix: SeatMapCell[][] = [];
 
@@ -250,8 +271,10 @@ export function useSeatMapEditor({
     return matrix;
   }, [rows, columns, vipSeats, aisleSeats, getRowLetter]);
 
+  // Total sel grid mentah (baris x kolom) sebelum dikurangi area gang
   const totalSeats = rows * columns;
 
+  // Jumlah kursi bertipe reguler (standard) pada matriks saat ini
   const standardSeatsCount = useMemo(() => {
     return seatMatrix.reduce(
       (acc, row) => acc + row.filter((c) => c.type === 'standard').length,
@@ -259,19 +282,24 @@ export function useSeatMapEditor({
     );
   }, [seatMatrix]);
 
+  // Jumlah kursi bertipe VIP pada matriks saat ini
   const vipSeatsCount = useMemo(() => {
     return seatMatrix.reduce((acc, row) => acc + row.filter((c) => c.type === 'vip').length, 0);
   }, [seatMatrix]);
 
+  // Jumlah sel bertipe gang/kosong (aisle) pada matriks saat ini
   const aisleSeatsCount = useMemo(() => {
     return seatMatrix.reduce((acc, row) => acc + row.filter((c) => c.type === 'aisle').length, 0);
   }, [seatMatrix]);
 
+  // Total kapasitas kursi fisik yang dapat dijual (reguler + VIP)
   const availableSeatsCount = standardSeatsCount + vipSeatsCount;
 
+  // Konversi Set ke array agar mudah diserialisasi ke payload API dan form state
   const vipSeatsList = useMemo(() => Array.from(vipSeats), [vipSeats]);
   const aisleSeatsList = useMemo(() => Array.from(aisleSeats), [aisleSeats]);
 
+  // Kembalikan state konfigurasi, metrik kapasitas, matriks 2D, dan seluruh handler mutasi editor
   return {
     rows,
     setRows,

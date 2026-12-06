@@ -1,4 +1,10 @@
+/**
+ * Komponen kartu umpan balik hasil pemindaian QR e-tiket (Sukses, Salah Sesi, Tiket Duplikat, atau Tidak Valid).
+ */
+
+// Hook React untuk timer auto-dismiss saat pemindaian berhasil
 import React, { useEffect } from 'react';
+// Ikon Lucide untuk status berhasil, peringatan, gagal, reset, kursi, pembeli, tiket, dan pelanggaran sesi
 import {
   CheckCircle2,
   AlertTriangle,
@@ -9,14 +15,22 @@ import {
   Ticket,
   ShieldAlert,
 } from 'lucide-react';
+// Tipe objek hasil pemindaian dari modul scanner
 import type { ScannerScanResult } from '../../types';
 
+/**
+ * Properti komponen ScannerResultCard.
+ */
 export interface ScannerResultCardProps {
+  /** Objek hasil pemindaian QR terbaru; null atau berstatus idle menyembunyikan kartu. */
   result: ScannerScanResult | null;
+  /** Callback untuk mereset hasil pemindaian dan mengaktifkan pemindaian berikutnya. */
   onReset: () => void;
+  /** Durasi jeda sebelum kartu sukses otomatis ditutup (milidetik, default 2500ms). */
   autoDismissMs?: number; // default 2500ms
 }
 
+// Helper memformat timestamp ISO ke waktu WIB dengan detik
 const formatWibTime = (isoString?: string): string => {
   if (!isoString) return '';
   try {
@@ -33,6 +47,9 @@ const formatWibTime = (isoString?: string): string => {
   }
 };
 
+/**
+ * Pemetaan kode error API pemindai menjadi judul pesan yang mudah dibaca petugas gerbang.
+ */
 const INVALID_ERROR_TITLE_MAP: Record<string, string> = {
   CHECKIN_NOT_OPEN_YET: 'Gate Belum Dibuka',
   SESSION_EXPIRED: 'Sesi Telah Berakhir',
@@ -44,17 +61,21 @@ const INVALID_ERROR_TITLE_MAP: Record<string, string> = {
   ECONNABORTED: 'Koneksi Timeout',
 };
 
+// Mengembalikan judul kesalahan sesuai kode error atau fallback generik
 const getInvalidResultTitle = (errorCode?: string): string => {
   if (!errorCode) return 'Validasi Gagal';
   return INVALID_ERROR_TITLE_MAP[errorCode] ?? 'Validasi Gagal';
 };
 
+/**
+ * Kartu hasil verifikasi pemindaian e-tiket dengan tampilan berbeda sesuai status validasi.
+ */
 export function ScannerResultCard({
   result,
   onReset,
   autoDismissMs = 2500,
 }: ScannerResultCardProps): React.JSX.Element | null {
-  // Auto-dismiss countdown timer untuk status SUCCESS agar antrean berjalan cepat
+  // Timer auto-dismiss khusus status 'success' agar antrean pintu masuk tetap lancar
   useEffect(() => {
     if (!result || result.status !== 'success') return;
 
@@ -65,9 +86,10 @@ export function ScannerResultCard({
     return () => clearTimeout(timer);
   }, [result, onReset, autoDismissMs]);
 
+  // Tidak merender apa pun bila belum ada hasil atau status masih idle
   if (!result || result.status === 'idle') return null;
 
-  // 1. Status SUCCESS (Valid Check-in)
+  // 1. Kartu status SUCCESS (Check-in valid, mendukung tap/Enter untuk langsung lanjut)
   if (result.status === 'success' && result.ticket) {
     const t = result.ticket;
     return (
@@ -169,7 +191,7 @@ export function ScannerResultCard({
     );
   }
 
-  // 2. Status WRONG_SESSION (Strict Gate Violation)
+  // 2. Kartu status WRONG_SESSION (Pelanggaran Strict Gate — tiket milik sesi/studio lain)
   if (result.status === 'wrong_session') {
     const ws = result.wrongSessionInfo;
     return (
@@ -226,7 +248,7 @@ export function ScannerResultCard({
     );
   }
 
-  // 3. Status DUPLICATE (Double Check-in)
+  // 3. Kartu status DUPLICATE (Tiket sudah pernah di-check-in sebelumnya)
   if (result.status === 'duplicate') {
     const dup = result.duplicateInfo;
     return (
@@ -275,10 +297,11 @@ export function ScannerResultCard({
     );
   }
 
-  // 4. Status INVALID, UNPAID, or EXPIRED
+  // 4. Kartu status INVALID, UNPAID, EXPIRED, atau kendala jaringan
   const invalidTitle = getInvalidResultTitle(result.errorCode);
   const statusBadge = result.errorCode || (result.httpStatus ? `HTTP ${result.httpStatus}` : null);
 
+  // Merender kartu hasil kegagalan validasi beserta tombol pindai ulang
   return (
     <div className="mx-auto w-full max-w-sm rounded-2xl border border-neutral-800 bg-vercel-card/95 p-4 shadow-vercel-card backdrop-blur-md">
       <div className="flex items-center justify-between gap-2 border-b border-neutral-800 pb-2.5">

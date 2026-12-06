@@ -1,20 +1,41 @@
+/**
+ * Komponen kartu statistik kehadiran langsung (live stats) untuk sesi gerbang penayangan yang sedang dipindai.
+ */
+
+// Pustaka inti React
 import React from 'react';
+// Ikon Lucide untuk kalender, lokasi venue, jam tayang, tombol ganti sesi, dan lencana Strict Gate
 import { Calendar, MapPin, Clock, ArrowRightLeft, ShieldCheck } from 'lucide-react';
+// Tipe status gerbang pemindai tiket
 import type { ScannerGateStatus } from '../../types';
 
+/**
+ * Properti komponen ScannerLiveStats.
+ */
 export interface ScannerLiveStatsProps {
+  /** Judul acara atau film yang sedang dipindai. */
   eventTitle: string;
+  /** Jumlah penonton yang sudah berhasil melakukan check-in. */
   checkedInCount: number;
+  /** Total tiket yang terjual untuk sesi ini. */
   ticketsSold: number;
+  /** Kapasitas kursi maksimal pada studio/venue sesi ini. */
   totalCapacity: number;
+  /** Nama studio tempat penayangan (default: Studio Utama). */
   studioName?: string;
+  /** Nama lokasi venue atau bioskop. */
   venueName?: string;
+  /** Waktu jadwal penayangan dalam format ISO-8601. */
   showTime?: string;
+  /** Status pembukaan gerbang saat ini. */
   gateStatus?: ScannerGateStatus;
+  /** Menandakan apakah mode validasi Strict Gate aktif. */
   isStrictGate?: boolean;
+  /** Callback untuk membuka pemilih pergantian sesi gerbang. */
   onOpenSessionPicker: () => void;
 }
 
+// Helper memformat string tanggal ISO menjadi jam WIB dan tanggal singkat lokal Indonesia
 const formatWibDateTime = (isoString?: string): { time: string; date: string } => {
   if (!isoString) return { time: '', date: '' };
   try {
@@ -35,6 +56,9 @@ const formatWibDateTime = (isoString?: string): { time: string; date: string } =
   }
 };
 
+/**
+ * Kartu statistik real-time sesi gerbang aktif beserta progres kehadiran penonton dan tombol ganti sesi.
+ */
 export function ScannerLiveStats({
   eventTitle,
   checkedInCount,
@@ -47,14 +71,18 @@ export function ScannerLiveStats({
   isStrictGate = true,
   onOpenSessionPicker,
 }: ScannerLiveStatsProps): React.JSX.Element {
+  // Persentase kehadiran dihitung dari jumlah check-in dibanding total tiket terjual (maks 100%)
   const percentage =
     ticketsSold > 0 ? Math.min(100, Math.round((checkedInCount / ticketsSold) * 100)) : 0;
+  // Jumlah pemegang tiket yang belum melakukan check-in
   const pendingCount = Math.max(0, ticketsSold - checkedInCount);
+  // Format terpisah jam dan tanggal penayangan
   const { time: timeStr, date: dateStr } = formatWibDateTime(showTime);
 
+  // Merender kartu statistik sesi aktif
   return (
     <div className="mx-auto w-full max-w-sm rounded-2xl border border-neutral-800 bg-vercel-card p-4 transition-all">
-      {/* Active Session Header Bar */}
+      {/* Bagian header informasi sesi aktif dan tombol ganti sesi */}
       <div className="flex items-start justify-between gap-2 border-b border-neutral-800/80 pb-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -110,7 +138,7 @@ export function ScannerLiveStats({
           )}
         </div>
 
-        {/* Change Session Button */}
+        {/* Tombol untuk mengganti sesi gerbang penayangan */}
         <button
           type="button"
           onClick={onOpenSessionPicker}
@@ -122,7 +150,7 @@ export function ScannerLiveStats({
         </button>
       </div>
 
-      {/* Real-time Progress & Attendance Stats */}
+      {/* Bagian progres kehadiran penonton secara real-time beserta 3 metrik utama */}
       <div className="mt-3">
         <div className="flex items-center justify-between text-xs">
           <span className="text-[11px] font-medium text-neutral-400">Kehadiran Penonton</span>

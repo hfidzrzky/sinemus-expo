@@ -1,8 +1,16 @@
+/**
+ * Stylesheet Global Aplikasi (`index.css`)
+ * Mendefinisikan layer Tailwind CSS, variabel tema desain Vercel Obsidian Dark,
+ * aturan kompatibilitas smooth-scroll Lenis, fokus aksesibilitas, serta scrollbar kustom.
+ */
+
+/* Direktif dasar Tailwind untuk base reset, komponen, dan kelas utilitas */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* Token warna, kontras, dan radius utama yang dipakai oleh sistem tema dan komponen UI */
   :root {
     /* Mapping Tema Vercel Obsidian Dark ke CSS Variables Shadcn UI */
     --background: 0 0% 0%; /* #000000 (Vercel Pitch Black) */
@@ -33,32 +41,39 @@
     --radius: 0.625rem;
   }
 
+  /* Offset scroll untuk anchor link agar tidak tertutup header navbar tetap */
   html {
     scroll-padding-top: 5rem;
   }
 
+  /* Gaya dasar body: latar hitam pekat, tipografi halus, dan warna seleksi biru Sinemus */
   body {
     @apply bg-black font-sans text-neutral-200 antialiased selection:bg-[#0066FF] selection:text-white;
   }
 
   /* Lenis Smooth Scroll Compatibility Rules */
+  /* Memastikan tinggi dokumen mengikuti konten saat Lenis aktif */
   html.lenis,
   html.lenis body {
     height: auto;
   }
 
+  /* Menonaktifkan scroll-behavior CSS bawaan agar tidak bentrok dengan interpolasi Lenis */
   .lenis.lenis-smooth {
     scroll-behavior: auto !important;
   }
 
+  /* Mengisolasi area yang menonaktifkan Lenis (seperti modal/drawer) agar tetap bisa di-scroll independen */
   .lenis.lenis-smooth [data-lenis-prevent] {
     overscroll-behavior: contain;
   }
 
+  /* Mengunci scroll halaman ketika Lenis berada dalam status berhenti */
   .lenis.lenis-stopped {
     overflow: hidden;
   }
 
+  /* Menonaktifkan animasi scroll-reveal bagi pengguna yang memilih preferensi reduced motion */
   @media (prefers-reduced-motion: reduce) {
     [data-reveal],
     [data-reveal-item] {
@@ -67,11 +82,13 @@
     }
   }
 
+  /* Menghilangkan outline klik mouse agar tampilan tetap bersih tanpa mengorbankan navigasi keyboard */
   button:focus:not(:focus-visible),
   [role='button']:focus:not(:focus-visible) {
     outline: none;
   }
 
+  /* Menampilkan indikator fokus biru yang jelas saat pengguna bernavigasi dengan keyboard */
   button:focus-visible,
   a:focus-visible,
   [role='button']:focus-visible {
@@ -80,6 +97,7 @@
   }
 
   /* Global Sleek Minimalist Dark Scrollbar */
+  /* Gaya scrollbar tipis berwarna gelap untuk Firefox dan browser WebKit */
   * {
     scrollbar-width: thin;
     scrollbar-color: #27272a transparent;
@@ -180,6 +198,7 @@
   }
 
   /* Scanner Auto-Ready Countdown Animation */
+  /* Keyframe animasi bilah hitung mundur otomatis pada pemindai QR admin */
   @keyframes scanner-countdown {
     from {
       width: 100%;

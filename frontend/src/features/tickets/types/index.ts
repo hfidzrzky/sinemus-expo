@@ -1,14 +1,19 @@
 /**
  * Tickets & Access Domain Types
+ * Mendefinisikan seluruh tipe data TypeScript untuk e-tiket screening bioskop dan daftar film sewa pengguna.
  * Sinkron 100% dengan contracts/tickets.contract.json
  */
 
+// Jenis event penayangan fisik yang didukung saat ini
 export type EventType = 'regular';
 
+// Status pembayaran transaksi tiket di gateway Midtrans/backend
 export type TicketPaymentStatus = 'pending' | 'paid' | 'expired' | 'failed' | 'cancelled';
 
+// Status validasi kedatangan penonton saat pemindaian QR di venue
 export type TicketCheckinStatus = 'pending' | 'checked_in';
 
+// Struktur ringkasan tiket untuk halaman daftar tiket pengguna dan banner pembayaran tertunda
 export interface TicketItem {
   id: number;
   order_id: string;
@@ -30,6 +35,7 @@ export interface TicketItem {
   is_upcoming: boolean;
 }
 
+// Struktur detail lengkap satu e-tiket beserta identitas pembeli, alamat venue, dan rincian pembayaran
 export interface TicketDetail {
   id: number;
   order_id: string;
@@ -52,6 +58,7 @@ export interface TicketDetail {
   checkin_at?: string | null;
 }
 
+// Struktur item film VoD yang sedang atau pernah disewa oleh pengguna
 export interface MyFilmRentalItem {
   movie_id: number;
   slug: string;
@@ -64,4 +71,5 @@ export interface MyFilmRentalItem {
   is_expired: boolean;
 }
 
+// Opsi filter status daftar tiket pada permintaan GET /user/tickets
 export type TicketFilterStatus = 'upcoming' | 'past' | 'all' | 'pending';

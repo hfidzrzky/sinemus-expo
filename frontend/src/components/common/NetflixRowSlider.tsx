@@ -1,17 +1,39 @@
+/**
+ * @file NetflixRowSlider.tsx
+ * Berkas ini mendefinisikan komponen slider baris horizontal (carousel) bergaya Netflix untuk menampilkan daftar kartu film atau event.
+ * Dilengkapi deteksi batas scroll kiri/kanan otomatis dan tombol navigasi panah yang muncul saat kursor diarahkan (hover) pada desktop.
+ */
+
+// Mengimpor React serta hook useRef, useState, useEffect, dan useCallback untuk kontrol DOM scroll dan status tombol navigasi
 import React, { useRef, useState, useEffect, useCallback } from 'react';
+// Mengimpor ikon panah kiri, kanan, dan panah aksi header dari lucide-react
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+// Mengimpor utilitas penggabungan nama kelas Tailwind yang aman
 import { cn } from '@/lib/utils';
 
+/**
+ * Properti (props) untuk komponen NetflixRowSlider.
+ */
 interface NetflixRowSliderProps {
+  /** Judul utama baris katalog */
   title: string;
+  /** Subjudul penjelasan singkat di bawah judul utama (opsional) */
   subtitle?: string;
+  /** Label teks tombol aksi di sisi kanan header (misalnya "Lihat Semua") */
   actionText?: string;
+  /** Handler saat tombol aksi pada header diklik */
   onActionClick?: () => void;
+  /** Kumpulan kartu konten yang akan dirender di dalam jalur scroll horizontal */
   children: React.ReactNode;
+  /** Class CSS tambahan untuk kontainer section terluar */
   className?: string;
+  /** Class jarak (gap) antar elemen anak di dalam jalur scroll */
   gapClassName?: string;
 }
 
+/**
+ * Komponen baris slider horizontal responsif dengan kontrol gulir halus dan deteksi batas scroll.
+ */
 export const NetflixRowSlider: React.FC<NetflixRowSliderProps> = ({
   title,
   subtitle,
@@ -21,11 +43,18 @@ export const NetflixRowSlider: React.FC<NetflixRowSliderProps> = ({
   className,
   gapClassName = 'gap-4 sm:gap-6',
 }) => {
+  // Referensi elemen DOM track yang dapat digulir secara horizontal
   const rowRef = useRef<HTMLDivElement>(null);
+  // State untuk menampilkan tombol panah kiri bila posisi scroll belum di awal
   const [canScrollLeft, setCanScrollLeft] = useState(false);
+  // State untuk menampilkan tombol panah kanan bila masih ada konten di sebelah kanan
   const [canScrollRight, setCanScrollRight] = useState(false);
+  // State untuk melacak status hover pada seluruh section slider (menampilkan tombol panah desktop)
   const [isHovered, setIsHovered] = useState(false);
 
+  /**
+   * Memeriksa posisi dan lebar scroll kontainer untuk menentukan apakah slider masih bisa digeser ke kiri atau kanan.
+   */
   const checkScrollability = useCallback(() => {
     const el = rowRef.current;
     if (!el) return;
@@ -35,6 +64,9 @@ export const NetflixRowSlider: React.FC<NetflixRowSliderProps> = ({
     setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 4);
   }, []);
 
+  /**
+   * Mendaftarkan event listener scroll dan resize jendela untuk memperbarui visibilitas tombol panah secara real-time.
+   */
   useEffect(() => {
     checkScrollability();
     const el = rowRef.current;
@@ -43,17 +75,21 @@ export const NetflixRowSlider: React.FC<NetflixRowSliderProps> = ({
     el.addEventListener('scroll', checkScrollability, { passive: true });
     window.addEventListener('resize', checkScrollability);
 
+    // Membersihkan listener saat komponen di-unmount atau children berubah
     return () => {
       el.removeEventListener('scroll', checkScrollability);
       window.removeEventListener('resize', checkScrollability);
     };
   }, [checkScrollability, children]);
 
+  /**
+   * Menggulir jalur konten ke kiri atau ke kanan sebesar ~75% dari lebar viewport kontainer dengan animasi halus.
+   */
   const handleScroll = (direction: 'left' | 'right') => {
     const el = rowRef.current;
     if (!el) return;
 
-    // Scroll by ~75% of viewport width
+    // Menggulir sekitar 75% dari lebar area terlihat agar perpindahan kartu tetap nyaman
     const scrollAmount = el.clientWidth * 0.75;
     const targetScroll =
       direction === 'left' ? el.scrollLeft - scrollAmount : el.scrollLeft + scrollAmount;
@@ -65,12 +101,13 @@ export const NetflixRowSlider: React.FC<NetflixRowSliderProps> = ({
   };
 
   return (
+    // Kontainer utama baris slider yang memantau event hover mouse
     <section
       className={cn('group/slider relative space-y-2 sm:space-y-3', className)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Row Header */}
+      {/* Bagian Header Baris: Judul, Subjudul, dan Tombol Aksi Opsional */}
       <div data-reveal="heading" className="flex items-end justify-between px-1">
         <div className="space-y-0.5">
           <h3 className="flex items-center gap-2 font-display text-base font-bold tracking-tight text-white sm:text-2xl">
@@ -81,6 +118,7 @@ export const NetflixRowSlider: React.FC<NetflixRowSliderProps> = ({
           )}
         </div>
 
+        {/* Tombol aksi navigasi di ujung kanan header jika actionText disediakan */}
         {actionText && (
           <button
             type="button"
@@ -93,9 +131,9 @@ export const NetflixRowSlider: React.FC<NetflixRowSliderProps> = ({
         )}
       </div>
 
-      {/* Slider Viewport Container */}
+      {/* Kontainer Viewport Slider dan Tombol Kontrol Kiri/Kanan */}
       <div className="relative">
-        {/* Left Chevron Button (Desktop Hover - Ramping persis referensi) */}
+        {/* Tombol Panah Kiri (Hanya tampil pada layar sm+ saat di-hover dan bisa scroll ke kiri) */}
         {canScrollLeft && (
           <button
             type="button"
@@ -110,7 +148,7 @@ export const NetflixRowSlider: React.FC<NetflixRowSliderProps> = ({
           </button>
         )}
 
-        {/* Scrollable Track */}
+        {/* Jalur Kartu yang Dapat Digulir Horizontal dengan Snap */}
         <div
           ref={rowRef}
           data-reveal-stagger
@@ -125,7 +163,7 @@ export const NetflixRowSlider: React.FC<NetflixRowSliderProps> = ({
           {children}
         </div>
 
-        {/* Right Chevron Button (Desktop Hover - Ramping persis referensi) */}
+        {/* Tombol Panah Kanan (Hanya tampil pada layar sm+ saat di-hover dan masih ada konten di kanan) */}
         {canScrollRight && (
           <button
             type="button"

@@ -1,19 +1,37 @@
+/**
+ * Komponen kartu ringkasan acara screening untuk menampilkan jadwal tayang terdekat, lokasi venue,
+ * poster film, metadata sinematik, status siklus penjualan tiket, harga awal, dan tombol aksi.
+ */
+
+// Impor React dan useRef untuk referensi elemen DOM kartu
 import React, { useRef } from 'react';
+// Impor ikon kalender, pin lokasi, dan panah dari lucide-react
 import { Calendar, MapPin, ArrowRight } from 'lucide-react';
+// Impor utilitas penggabung class Tailwind (cn)
 import { cn } from '@/lib/utils';
+// Impor custom hook animasi hover kartu
 import { useCardHover } from '@/hooks';
+// Impor custom hook status siklus penjualan tiket acara
 import { useEventSalesStatus } from '../hooks/useEventSalesStatus';
+// Impor utilitas pemformat durasi film
 import { formatMovieDuration } from '../utils/formatters';
+// Impor tipe data ringkasan acara
 import type { EventSummary } from '../types';
 
+// Antarmuka properti komponen EventCard
 interface EventCardProps {
   event: EventSummary;
   onSelect?: (event: EventSummary) => void;
   className?: string;
 }
 
+/**
+ * Komponen kartu interaktif acara screening yang mendukung klik mouse dan navigasi keyboard.
+ */
 export const EventCard: React.FC<EventCardProps> = ({ event, onSelect, className }) => {
+  // Referensi elemen kartu untuk animasi efek hover
   const cardRef = useRef<HTMLDivElement>(null);
+  // Terapkan animasi hover mikro pada kartu
   useCardHover(cardRef, { yOffset: -4, scale: 1.015 });
 
   // Real-time sales lifecycle status (Universal with event_concludes_at)

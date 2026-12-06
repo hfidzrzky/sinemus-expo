@@ -1,3 +1,10 @@
+/**
+ * Definisi tipe TypeScript utama untuk domain Admin Sinemus.
+ * Mencakup struktur data dashboard, manajemen event & kursi, film VoD & hak akses,
+ * audit pesanan, voucher promo, banner beranda, pengguna, QR scanner, dan media Cloudflare.
+ */
+
+// Impor tipe event, jenis penataan kursi, tipe/status kursi, dan data venue dari fitur events
 import type {
   EventType,
   SeatingType,
@@ -5,18 +12,24 @@ import type {
   SeatStatus,
   EventVenueItem,
 } from '@/features/events';
+// Impor tipe peran pengguna (customer / super_admin) dari fitur auth
 import type { UserRole } from '@/features/auth';
+// Impor metadata paginasi standar respons API
 import type { PaginationMeta } from '@/types/api';
 
+// Ekspor ulang tipe UserRole dan EventVenueItem agar dapat diakses dari gateway domain admin
 export type { UserRole, EventVenueItem };
 
 // ---------------------------------------------------------------------------
 // 1. Dashboard & Analitik Types
 // ---------------------------------------------------------------------------
+/** Rentang periode filter statistik dashboard admin. */
 export type DashboardPeriod = 'today' | '7d' | '30d' | 'year' | 'custom';
 
+/** Jenis metrik utama yang ditampilkan pada grafik tren dashboard. */
 export type DashboardMetricType = 'revenue' | 'event_tickets' | 'film_tickets';
 
+/** Titik data tren pendapatan dan penjualan harian/periodik antara tiket bioskop dan sewa VoD. */
 export interface RevenueTrendDataPoint {
   date: string;
   label: string;
@@ -27,6 +40,7 @@ export interface RevenueTrendDataPoint {
   vod_rentals_sold?: number;
 }
 
+/** Item performa teratas untuk film VoD atau event pemutaran bioskop. */
 export interface TopPerformerItem {
   id: number;
   title: string;
@@ -40,6 +54,7 @@ export interface TopPerformerItem {
   growth_percentage: number;
 }
 
+/** Struktur ringkasan statistik utama pada halaman dashboard admin. */
 export interface AdminDashboardStats {
   total_revenue: number;
   formatted_total_revenue: string;
@@ -56,6 +71,7 @@ export interface AdminDashboardStats {
 // ---------------------------------------------------------------------------
 // 2. Event & Screening Management Types
 // ---------------------------------------------------------------------------
+/** Struktur data satu jadwal penayangan (showtime) milik sebuah event pada panel admin. */
 export interface AdminScheduleItem {
   id: number;
   event_id: number;
@@ -81,6 +97,7 @@ export interface AdminScheduleItem {
   seat_map_config?: BackendSeatMapConfig | null;
 }
 
+/** Konfigurasi peta kursi studio sesuai format payload backend Laravel. */
 export interface BackendSeatMapConfig {
   rows: number;
   columns: number;
@@ -90,6 +107,7 @@ export interface BackendSeatMapConfig {
   total_capacity?: number;
 }
 
+/** Representasi satu kursi individual hasil generate seat map di admin. */
 export interface AdminSeatConfig {
   id: number;
   row_label: string;
@@ -99,13 +117,16 @@ export interface AdminSeatConfig {
   seat_type: SeatType;
 }
 
+/** Struktur data pemeran beserta peran karakternya. */
 export interface CastMember {
   actor: string;
   role?: string | null;
 }
 
+/** Item pemeran yang dapat berupa nama string langsung atau objek CastMember. */
 export type CastItem = string | CastMember;
 
+/** Data lengkap item event pemutaran bioskop untuk kebutuhan daftar dan detail admin. */
 export interface AdminEventItem {
   id: number;
   slug: string;
@@ -155,8 +176,10 @@ export interface AdminEventItem {
   created_at: string;
 }
 
+/** Nama tab aktif pada form pembuatan/penyuntingan event. */
 export type EventFormTab = 'info' | 'venue' | 'schedules' | 'seatmap';
 
+/** Konfigurasi state peta kursi studio pada editor interaktif frontend. */
 export interface StudioSeatMapConfig {
   rows: number;
   columns: number;
@@ -171,6 +194,7 @@ export interface StudioSeatMapConfig {
   paidSeatCodes?: string[];
 }
 
+/** Input data satu slot jadwal penayangan pada form event admin. */
 export interface ShowtimeSlotInput {
   id?: number;
   client_uid?: string;
@@ -187,6 +211,7 @@ export interface ShowtimeSlotInput {
   seat_map_config?: BackendSeatMapConfig;
 }
 
+/** Input data satu lokasi venue beserta daftar jadwalnya pada form multi-venue event. */
 export interface EventVenueFormInput {
   id?: number;
   client_uid?: string;
@@ -198,6 +223,7 @@ export interface EventVenueFormInput {
   schedules?: ShowtimeSlotInput[];
 }
 
+/** Payload permintaan untuk membuat event pemutaran bioskop baru. */
 export interface CreateEventPayload {
   title: string;
   slug?: string;
@@ -232,8 +258,10 @@ export interface CreateEventPayload {
   schedules?: ShowtimeSlotInput[];
 }
 
+/** Payload pembaruan sebagian data event yang sudah ada. */
 export type UpdateEventPayload = Partial<CreateEventPayload>;
 
+/** Payload untuk menambahkan jadwal penayangan baru ke event tertentu. */
 export interface CreateSchedulePayload {
   show_time: string;
   ticket_price: number;
@@ -242,6 +270,7 @@ export interface CreateSchedulePayload {
   max_tickets_per_order?: number;
 }
 
+/** Payload permintaan untuk menghasilkan konfigurasi kursi pada suatu jadwal. */
 export interface GenerateSeatMapPayload {
   rows: number;
   columns: number;
@@ -253,6 +282,7 @@ export interface GenerateSeatMapPayload {
 // ---------------------------------------------------------------------------
 // 3. Movie VoD & Entitlement Types
 // ---------------------------------------------------------------------------
+/** Struktur data lengkap item film VoD dalam katalog manajemen admin. */
 export interface AdminMovieItem {
   id: number;
   slug: string;
@@ -282,8 +312,10 @@ export interface AdminMovieItem {
   created_at: string;
 }
 
+/** Nama tab aktif pada form pembuatan/penyuntingan film VoD. */
 export type MovieFormTab = 'metadata' | 'pricing' | 'media' | 'stream' | 'looks' | 'curation';
 
+/** Payload permintaan untuk menambahkan film VoD baru ke katalog. */
 export interface CreateMoviePayload {
   title: string;
   slug?: string;
@@ -308,8 +340,10 @@ export interface CreateMoviePayload {
   is_featured?: boolean;
 }
 
+/** Payload pembaruan sebagian data film VoD. */
 export type UpdateMoviePayload = Partial<CreateMoviePayload>;
 
+/** Data satu baris hak akses sewa film (entitlement) milik pengguna. */
 export interface AdminMovieAccessItem {
   id: number;
   user_id: number;
@@ -324,6 +358,7 @@ export interface AdminMovieAccessItem {
   created_at: string;
 }
 
+/** Ringkasan jumlah hak akses film berdasarkan statusnya. */
 export interface MovieAccessSummary {
   total: number;
   active: number;
@@ -331,16 +366,19 @@ export interface MovieAccessSummary {
   revoked: number;
 }
 
+/** Metadata paginasi daftar hak akses film beserta ringkasan status. */
 export interface MovieAccessMeta extends PaginationMeta {
   summary?: MovieAccessSummary;
 }
 
+/** Struktur hasil query daftar hak akses film beserta metadata dan waktu server. */
 export interface AdminMovieAccessResult {
   items: AdminMovieAccessItem[];
   meta: MovieAccessMeta;
   server_time: string;
 }
 
+/** Payload untuk memberikan akses sewa film secara manual oleh admin. */
 export interface GrantMovieAccessPayload {
   user_id: number;
   movie_id: number;
@@ -348,6 +386,7 @@ export interface GrantMovieAccessPayload {
   admin_notes?: string | null;
 }
 
+/** Respons API setelah admin berhasil memberikan akses sewa film manual. */
 export interface GrantMovieAccessResponse {
   access_id: number;
   user_email: string;
@@ -356,6 +395,7 @@ export interface GrantMovieAccessResponse {
   access_status: 'active';
 }
 
+/** Payload untuk mencabut hak akses sewa film pengguna beserta alasannya. */
 export interface RevokeMovieAccessPayload {
   revoke_reason: 'refund' | 'violation' | 'system_error' | 'manual_admin';
   admin_notes?: string | null;
@@ -364,6 +404,7 @@ export interface RevokeMovieAccessPayload {
 // ---------------------------------------------------------------------------
 // 4. Order & Financial Audit Types
 // ---------------------------------------------------------------------------
+/** Struktur ringkasan satu transaksi/pesanan (tiket bioskop atau sewa VoD) di tabel audit order. */
 export interface AdminOrderItem {
   order_id: string;
   order_type: 'ticket' | 'movie_rental';
@@ -386,6 +427,7 @@ export interface AdminOrderItem {
   checkin_status?: 'pending' | 'checked_in' | null;
 }
 
+/** Snapshot informasi pembeli pada detail transaksi admin. */
 export interface AdminOrderBuyerSnapshot {
   user_id: number;
   name: string;
@@ -395,6 +437,7 @@ export interface AdminOrderBuyerSnapshot {
   birth_date?: string | null;
 }
 
+/** Snapshot detail item yang dibeli (tiket event atau sewa film VoD) pada detail transaksi. */
 export interface AdminOrderItemDetailsSnapshot {
   event_id?: number | null;
   event_title?: string;
@@ -419,6 +462,7 @@ export interface AdminOrderItemDetailsSnapshot {
   rental_expires_at?: string | null;
 }
 
+/** Snapshot rincian finansial transaksi termasuk harga kotor, diskon, bersih, dan voucher terkait. */
 export interface AdminOrderFinancialsSnapshot {
   gross_amount: number;
   discount_amount: number;
@@ -434,6 +478,7 @@ export interface AdminOrderFinancialsSnapshot {
   } | null;
 }
 
+/** Snapshot log audit pembayaran dan riwayat pemindaian check-in e-tiket. */
 export interface AdminOrderAuditLogsSnapshot {
   payment_gateway?: string;
   payment_type?: string | null;
@@ -445,6 +490,7 @@ export interface AdminOrderAuditLogsSnapshot {
   }>;
 }
 
+/** Detail lengkap satu pesanan untuk modal/drawer inspeksi transaksi di panel admin. */
 export interface AdminOrderDetail extends AdminOrderItem {
   user_birth_date?: string | null;
   is_phone_locked?: boolean;
@@ -467,6 +513,7 @@ export interface AdminOrderDetail extends AdminOrderItem {
   audit_logs?: AdminOrderAuditLogsSnapshot;
 }
 
+/** Parameter filter dan paginasi untuk daftar transaksi pesanan admin. */
 export interface AdminOrdersFilterParams {
   type?: 'all' | 'ticket' | 'movie_rental';
   status?: 'all' | 'pending' | 'paid' | 'expired' | 'failed';
@@ -477,10 +524,12 @@ export interface AdminOrdersFilterParams {
   per_page?: number;
 }
 
+/** Payload permintaan pengiriman ulang notifikasi e-tiket atau akses film. */
 export interface ResendNotificationPayload {
   channel?: 'all' | 'email' | 'whatsapp';
 }
 
+/** Respons API setelah notifikasi transaksi berhasil dikirim ulang. */
 export interface ResendNotificationResponse {
   order_id: string;
   channel: string;
@@ -494,10 +543,13 @@ export interface ResendNotificationResponse {
 // ---------------------------------------------------------------------------
 // 5. Voucher & Promo Code Types
 // ---------------------------------------------------------------------------
+/** Jenis promo: diskon langsung atau menggunakan kode voucher. */
 export type PromoType = 'direct_discount' | 'voucher_code';
+/** Status siklus hidup voucher promo untuk filter dan badge tampilan. */
 export type VoucherStatus =
   'all' | 'active' | 'scheduled' | 'expired' | 'exhausted' | 'inactive' | 'archived';
 
+/** Struktur data satu voucher atau promo diskon di manajemen voucher admin. */
 export interface AdminVoucherItem {
   id: number;
   promo_type?: PromoType;
@@ -538,6 +590,7 @@ export interface AdminVoucherItem {
   formatted_max_discount?: string | null;
 }
 
+/** Payload permintaan pembuatan voucher atau promo diskon baru. */
 export interface CreateVoucherPayload {
   code?: string;
   promo_type?: PromoType;
@@ -557,11 +610,17 @@ export interface CreateVoucherPayload {
   is_active: boolean;
 }
 
+/** Payload pembaruan sebagian data voucher yang sudah ada. */
 export type UpdateVoucherPayload = Partial<CreateVoucherPayload>;
 
+// ---------------------------------------------------------------------------
+// 6. Hero Banner Management Types
+// ---------------------------------------------------------------------------
+/** Mode tampilan visual banner pada hero slider beranda. */
 export type AdminBannerDisplayMode =
   'spotlight' | 'rich_content' | 'image_only' | 'movie_spotlight' | 'sorotan';
 
+/** Struktur data satu item hero banner pada daftar manajemen banner admin. */
 export interface AdminBannerItem {
   id: number;
   title: string;
@@ -587,6 +646,7 @@ export interface AdminBannerItem {
   is_active: boolean;
 }
 
+/** Payload permintaan pembuatan hero banner baru. */
 export interface CreateBannerPayload {
   title: string;
   subtitle: string;
@@ -607,8 +667,10 @@ export interface CreateBannerPayload {
   is_active: boolean;
 }
 
+/** Payload pembaruan sebagian konfigurasi hero banner. */
 export type UpdateBannerPayload = Partial<CreateBannerPayload>;
 
+/** Payload untuk mengatur ulang urutan prioritas tampilnya banner. */
 export interface ReorderBannersPayload {
   items?: Array<{ id: number; order_priority: number }>;
   banner_ids?: number[];
@@ -617,6 +679,7 @@ export interface ReorderBannersPayload {
 // ---------------------------------------------------------------------------
 // 7. Users & Access Management Types
 // ---------------------------------------------------------------------------
+/** Ringkasan metrik total pengguna, super admin, dan status penguncian nomor telepon. */
 export interface AdminUsersSummary {
   total_users: number;
   super_admin_count: number;
@@ -624,6 +687,7 @@ export interface AdminUsersSummary {
   customer_count: number;
 }
 
+/** Data ringkas pengguna yang ditampilkan pada tabel manajemen user admin. */
 export interface AdminUserListItem {
   id: number;
   name: string;
@@ -645,6 +709,7 @@ export interface AdminUserListItem {
   created_at: string;
 }
 
+/** Riwayat transaksi tiket terbaru milik seorang pengguna pada detail user admin. */
 export interface AdminUserRecentTicket {
   id: number;
   order_id: string;
@@ -660,6 +725,7 @@ export interface AdminUserRecentTicket {
   created_at: string;
 }
 
+/** Riwayat transaksi sewa film terbaru milik seorang pengguna pada detail user admin. */
 export interface AdminUserRecentMovie {
   id: number;
   order_id: string;
@@ -672,6 +738,7 @@ export interface AdminUserRecentMovie {
   created_at: string;
 }
 
+/** Data akses sewa film VoD yang sedang aktif dimiliki seorang pengguna. */
 export interface AdminUserActiveMovieAccess {
   id: number;
   movie_id: number;
@@ -683,6 +750,7 @@ export interface AdminUserActiveMovieAccess {
   access_status: string;
 }
 
+/** Item riwayat pesanan gabungan terbaru milik pengguna. */
 export interface AdminUserRecentOrder {
   order_id: string;
   order_type: 'ticket' | 'movie_rental';
@@ -692,6 +760,7 @@ export interface AdminUserRecentOrder {
   created_at: string;
 }
 
+/** Detail lengkap profil pengguna beserta riwayat transaksi dan akses film aktifnya. */
 export interface AdminUserDetail extends AdminUserListItem {
   google_id_masked?: string | null;
   recent_orders: AdminUserRecentOrder[];
@@ -701,6 +770,7 @@ export interface AdminUserDetail extends AdminUserListItem {
   updated_at?: string;
 }
 
+/** Parameter filter dan paginasi untuk pencarian daftar pengguna admin. */
 export interface AdminUsersFilterParams {
   search?: string;
   role?: 'all' | 'customer' | 'super_admin';
@@ -710,6 +780,7 @@ export interface AdminUsersFilterParams {
   per_page?: number;
 }
 
+/** Payload perubahan peran pengguna (customer <-> super_admin) beserta catatan admin. */
 export interface UpdateUserRolePayload {
   role: UserRole;
   admin_notes?: string;
@@ -718,8 +789,10 @@ export interface UpdateUserRolePayload {
 // ---------------------------------------------------------------------------
 // 8. Mobile QR Scanner Types
 // ---------------------------------------------------------------------------
+/** Status gerbang check-in untuk satu sesi penayangan pada scanner venue. */
 export type ScannerGateStatus = 'open_now' | 'upcoming' | 'closing_soon';
 
+/** Statistik kapasitas dan progres check-in suatu jadwal penayangan. */
 export interface ScannerScheduleStats {
   total_seats: number;
   tickets_sold: number;
@@ -727,6 +800,7 @@ export interface ScannerScheduleStats {
   pending_checkin_count: number;
 }
 
+/** Item sesi penayangan yang dapat dipilih operator pada mobile QR scanner. */
 export interface ScannerSessionItem {
   id: number;
   event_id: number;
@@ -747,11 +821,13 @@ export interface ScannerSessionItem {
   occupancy_rate: number;
 }
 
+/** Parameter filter pencarian sesi jadwal pada QR scanner. */
 export interface ScannerSessionsFilterParams {
   scope?: 'all' | 'today' | 'upcoming';
   search?: string;
 }
 
+/** Informasi ketidakcocokan sesi ketika tiket dipindai pada jadwal/studio yang salah. */
 export interface WrongSessionInfo {
   expected_schedule_id?: number;
   actual_schedule_id?: number;
@@ -764,6 +840,7 @@ export interface WrongSessionInfo {
   };
 }
 
+/** Informasi detail ketika tiket terdeteksi sudah pernah melakukan check-in sebelumnya. */
 export interface DuplicateCheckinInfo {
   scannedAt?: string;
   gatekeeper?: string;
@@ -773,6 +850,7 @@ export interface DuplicateCheckinInfo {
   ticketQuantity?: number;
 }
 
+/** Payload validasi QR e-tiket yang dikirim dari scanner ke backend. */
 export interface TicketValidationPayload {
   qr_hash: string;
   schedule_id?: number | null;
@@ -781,6 +859,7 @@ export interface TicketValidationPayload {
   device_info: string;
 }
 
+/** Respons hasil validasi e-tiket yang berhasil check-in beserta statistik terbaru jadwal. */
 export interface TicketValidationResponse {
   ticket_code: string;
   event_title: string;
@@ -797,8 +876,10 @@ export interface TicketValidationResponse {
   schedule_stats?: ScannerScheduleStats | null;
 }
 
+/** Status hasil pemindaian QR pada antarmuka scanner venue. */
 export type ScannerResultStatus = 'idle' | 'success' | 'duplicate' | 'wrong_session' | 'invalid';
 
+/** Struktur hasil pemindaian QR lengkap untuk ditampilkan pada kartu hasil scanner. */
 export interface ScannerScanResult {
   status: ScannerResultStatus;
   message: string;
@@ -811,6 +892,7 @@ export interface ScannerScanResult {
   wrongSessionInfo?: WrongSessionInfo;
 }
 
+/** Item riwayat check-in terbaru pada sesi scanner yang sedang aktif. */
 export interface ScannerRecentCheckinItem {
   id: string;
   ticket_code: string;
@@ -824,6 +906,7 @@ export interface ScannerRecentCheckinItem {
 // ---------------------------------------------------------------------------
 // 9. Cloudflare Media Integration Types
 // ---------------------------------------------------------------------------
+/** Metadata status dan pemutaran video dari Cloudflare Stream. */
 export interface StreamVideoMetadata {
   uid: string;
   status: 'ready' | 'queued' | 'inprogress' | 'error' | string;
@@ -843,14 +926,17 @@ export interface StreamVideoMetadata {
   created_at?: string;
 }
 
+/** Payload permintaan verifikasi UID video pada Cloudflare Stream. */
 export interface VerifyStreamUidPayload {
   uid: string;
 }
 
+/** Respons URL direct upload untuk mengunggah gambar langsung ke Cloudflare Images. */
 export interface CloudflareDirectUploadResponse {
   image_id: string;
   upload_url: string;
   delivery_url: string;
 }
 
+// Ekspor ulang seluruh tipe konfigurasi pengaturan sistem
 export * from './settings.types';

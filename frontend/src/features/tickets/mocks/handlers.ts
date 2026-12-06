@@ -1,18 +1,23 @@
 /**
  * Mock Handlers untuk Domain Tiket Saya & Akses Sewa
+ * Mensimulasikan endpoint daftar tiket, detail e-tiket, dan daftar film sewa pengguna untuk MSW.
  * Sinkron 100% dengan contracts/tickets.contract.json
  */
 
+// Utilitas Mock Service Worker untuk mencegat permintaan HTTP dan mengembalikan respons JSON
 import { http, HttpResponse } from 'msw';
+// Data fixture statis daftar tiket, kamus detail tiket, dan daftar film sewa mock
 import { mockTicketItems, mockTicketDetails, mockFilmRentals } from './fixtures';
 
+// Kumpulan handler MSW untuk seluruh endpoint domain tiket dan akses sewa pengguna
 export const ticketsHandlers = [
-  // 1. listMyTickets: GET /api/v1/user/tickets
+  // 1. listMyTickets: Mock GET /api/v1/user/tickets dengan filter status upcoming, past, dan pending
   http.get('*/api/v1/user/tickets', ({ request }) => {
     const url = new URL(request.url);
     const statusParam = url.searchParams.get('status');
     const now = new Date();
 
+    // Saring daftar tiket sesuai parameter status yang diminta
     let filtered = [...mockTicketItems];
     if (statusParam === 'upcoming') {
       filtered = filtered.filter((t) => t.is_upcoming);
@@ -30,14 +35,14 @@ export const ticketsHandlers = [
     });
   }),
 
-  // 2. getTicketDetail: GET /api/v1/user/tickets/:ticket_code
+  // 2. getTicketDetail: Mock GET /api/v1/user/tickets/:ticket_code untuk mengambil detail lengkap e-tiket
   http.get('*/api/v1/user/tickets/:ticket_code', ({ params }) => {
     const ticketCode = String(params.ticket_code);
     const now = new Date();
 
     const detail = mockTicketDetails[ticketCode];
     if (!detail) {
-      // Cari di mockTicketItems jika tidak ada di dict detail
+      // Cari di mockTicketItems dan konstruksi detail fallback jika tidak ada di kamus mockTicketDetails
       const item = mockTicketItems.find((t) => t.ticket_code === ticketCode);
       if (item) {
         return HttpResponse.json({
@@ -68,6 +73,7 @@ export const ticketsHandlers = [
         });
       }
 
+      // Kembalikan HTTP 404 jika kode tiket tidak ditemukan
       return HttpResponse.json(
         {
           success: false,
@@ -87,7 +93,7 @@ export const ticketsHandlers = [
     });
   }),
 
-  // 3. listMyFilms: GET /api/v1/user/films
+  // 3. listMyFilms: Mock GET /api/v1/user/films untuk mengambil daftar film VoD yang disewa pengguna
   http.get('*/api/v1/user/films', () => {
     const now = new Date();
     return HttpResponse.json({

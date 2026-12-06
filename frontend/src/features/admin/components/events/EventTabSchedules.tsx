@@ -1,23 +1,39 @@
+/**
+ * Komponen tab manajemen daftar sesi dan jam tayang pemutaran event secara ringkas.
+ */
+
+// Impor React dan useState untuk state form penambahan sesi tayang baru
 import React, { useState } from 'react';
+// Impor ikon tambah, hapus, dan jam dari lucide-react
 import { Plus, Trash2, Clock } from 'lucide-react';
+// Impor komponen pemilih tanggal dan waktu 24 jam zona WIB
 import { DateTimePicker24 } from '../common';
+// Impor tipe payload event admin untuk tipe array schedules
 import type { CreateEventPayload } from '../../types';
 
+/**
+ * Properti komponen EventTabSchedules untuk daftar sesi tayang dan callback perubahannya.
+ */
 export interface EventTabSchedulesProps {
   schedules: NonNullable<CreateEventPayload['schedules']>;
   onChange: (schedules: NonNullable<CreateEventPayload['schedules']>) => void;
 }
 
+/**
+ * Komponen pengelola daftar jam tayang dengan formulir tambah slot dan daftar sesi terdaftar.
+ */
 export function EventTabSchedules({
   schedules,
   onChange,
 }: EventTabSchedulesProps): React.JSX.Element {
+  // State lokal input sesi baru: waktu tayang, tarif tiket, kapasitas kursi, nama studio, dan batas per order
   const [showTime, setShowTime] = useState('');
   const [ticketPrice, setTicketPrice] = useState(50000);
   const [totalSeats, setTotalSeats] = useState(75);
   const [studioName, setStudioName] = useState('Studio 1');
   const [maxTickets] = useState(6);
 
+  // Handler untuk menambahkan sesi pemutaran baru ke daftar schedules
   const handleAddSchedule = () => {
     if (!showTime) return;
 
@@ -35,6 +51,7 @@ export function EventTabSchedules({
     setShowTime('');
   };
 
+  // Handler untuk menghapus sesi pemutaran berdasarkan indeks daftar
   const handleRemoveSchedule = (index: number) => {
     onChange(schedules.filter((_, i) => i !== index));
   };
